@@ -17,3 +17,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-05 | Claude | Render now runs inside studio/ (first GitHub test failed there); checked with a local render | scripts/run-factory.mjs
 2026-12-05 | Claude | Second GitHub test run worked end to end (video made, story recorded) | TASKS.md
 2026-12-05 | Claude | Bigger pictures from Sky News (1900x1069) and BBC (1536) instead of thumbnails | scripts/fetchers/rss.mjs
+2026-12-05 | Claude | New motion graphics and fonts (Alexandria + IBM Plex Sans Arabic, bundled) in the video template | studio/src/NewsReel.tsx, studio/public/fonts, studio/package.json
