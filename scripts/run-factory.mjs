@@ -184,23 +184,31 @@ async function main() {
   if (!args.dryRun) {
     console.log(`\n🎬 Rendering 9:16 News Reel (${totalSec.toFixed(1)}s, ${durationInFrames} frames)...`);
     const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
+    // Run inside studio/: Remotion finds src/index.ts, remotion.config.ts and
+    // public/ (voice-over, images) relative to the folder it runs in.
+    // Output and props paths are absolute, so they still land in outputs/.
+    const isWin = process.platform === "win32";
+    const renderArgs = [
+      "remotion",
+      "render",
+      "src/index.ts",
+      "EreftEnNewsReel",
+      videoOutPath,
+      `--props=${propsPath}`,
+      "--codec=h264",
+      "--crf=19",
+      "--pixel-format=yuv420p",
+      `--concurrency=${args.concurrency}`,
+    ];
     execFileSync(
       npxCmd,
-      [
-        "--prefix",
-        path.join(ROOT, "studio"),
-        "remotion",
-        "render",
-        "src/index.ts",
-        "EreftEnNewsReel",
-        videoOutPath,
-        `--props=${propsPath}`,
-        "--codec=h264",
-        "--crf=19",
-        "--pixel-format=yuv420p",
-        `--concurrency=${args.concurrency}`,
-      ],
-      { stdio: "inherit" }
+      // Windows needs a shell to start npx.cmd, so quote paths with spaces there.
+      isWin ? renderArgs.map((a) => (a.includes(" ") ? `"${a}"` : a)) : renderArgs,
+      {
+        stdio: "inherit",
+        cwd: path.join(ROOT, "studio"),
+        shell: isWin,
+      }
     );
     console.log(`✅ Rendered video -> ${videoOutPath}`);
 
