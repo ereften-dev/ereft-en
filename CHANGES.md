@@ -21,3 +21,13 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-06 | Claude | Third GitHub test run with the new template worked; issues noted | TASKS.md
 2026-12-06 | Claude | Gemini script strictly fact-locked (no invented lines); shortest video 12 s | scripts/select-and-script.mjs, config/brand.json
 2026-12-06 | Claude | Pictures under 600 px (short side) are no longer used (Telegram 180-320 px stills looked blurry and carried other channels logos) | scripts/prepare-media.mjs
+2026-12-06 | Claude | Egypt first: Gemini prefers prices, government decisions and Egyptian football; 30 news sent (18 places kept for Egyptian channels) | scripts/select-and-script.mjs
+2026-12-06 | Claude | Egyptian sources added: اليوم السابع (3 sections), مصراوي (Egypt, economy, sports; old 404 link off), المصري اليوم; الشروق and الأهرام have no working RSS, added but off | config/sources.json
+2026-12-06 | Claude | RSS reader understands Arabic dates (اليوم السابع: "الأحد، 06 ديسمبر 2026 12:00 ص") | scripts/fetchers/rss.mjs
+2026-12-06 | Claude | Gemini also gives a hook question, a viewers' question, the key number and the place; code keeps the number/place only if written in the news | scripts/select-and-script.mjs
+2026-12-06 | Claude | Breaking news only if another outlet reports it (else Gemini picks again once, else no video) | scripts/select-and-script.mjs, scripts/run-factory.mjs
+2026-12-06 | Claude | Persian letters (ک ی) changed to Arabic in everything Gemini writes | scripts/select-and-script.mjs
+2026-12-06 | Claude | One fixed brand voice (Zephyr) instead of a random one | scripts/run-factory.mjs, workflow
+2026-12-06 | Claude | Pixabay stock video (full screen, looped) then stock photos when the news has no sharp picture; needs PIXABAY_API_KEY secret | scripts/prepare-media.mjs, workflow, .env.example, README.md
+2026-12-06 | Claude | Video: hook question in the first 2 s, counting number card, small map with pulsing pin, viewers' question before the outro, full-screen stock video | studio/src/NewsReel.tsx, studio/src/types.ts, studio/src/mena-map.json, scripts/tools/build-mena-map.mjs
+2026-12-06 | Claude | Daily segments: gold + dollar, Egyptian league results, top 5 news; new video template and a manual-only workflow with no publishing | scripts/segments.mjs, scripts/run-segment.mjs, config/segments.json, studio/src/SegmentReel.tsx, studio/src/Root.tsx, .github/workflows/daily-segments.yml

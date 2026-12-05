@@ -9,7 +9,110 @@ import { ROOT, readJson } from "./lib/env.mjs";
  *  4. Write a fact-locked 25–40s Cairo Egyptian Arabic script starting with "عرفت إن..."
  *  5. Generate headline, category, visual search keywords, and social copy for all platforms
  */
-export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "") {
+const MAX_CANDIDATES = 30;
+
+/**
+ * Owner 2026-12-06: Egypt first. Up to 30 news go to Gemini, newest first,
+ * with at least 18 places kept for Egyptian channels when they have news.
+ */
+export function pickCandidates(candidates) {
+  const egypt = candidates.filter((c) => c.region === "egypt");
+  const other = candidates.filter((c) => c.region !== "egypt");
+  const chosen = [...egypt.slice(0, 18), ...other.slice(0, MAX_CANDIDATES - Math.min(18, egypt.length))];
+  const rest = candidates.filter((c) => !chosen.includes(c));
+  return [...chosen, ...rest]
+    .slice(0, MAX_CANDIDATES)
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+}
+
+// Gemini sometimes writes Persian letters (e.g. "شارکنا" with ک). Arabic only.
+export function fixLetters(text) {
+  return String(text ?? "")
+    .replace(/ک/g, "ك")
+    .replace(/[یى](?=[\u0600-\u06FF])/g, "ي")
+    .replace(/ی/g, "ى")
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+}
+
+function fixAllLetters(value) {
+  if (typeof value === "string") return fixLetters(value);
+  if (Array.isArray(value)) return value.map(fixAllLetters);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fixAllLetters(v)]));
+  }
+  return value;
+}
+
+const toLatinDigits = (t) =>
+  String(t ?? "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/(\d)٫(?=\d)/g, "$1.");
+const normalizeAr = (t) =>
+  toLatinDigits(t)
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
+
+/** The big number is shown only if its digits are written in the news item itself. */
+export function checkKeyNumber(keyNumber, itemText) {
+  if (!keyNumber || keyNumber.value === undefined || keyNumber.value === null) return null;
+  const value = Number(toLatinDigits(String(keyNumber.value)).replace(/[,،٬\s]/g, ""));
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const digits = toLatinDigits(itemText).replace(/(\d)[,،٬](?=\d{3})/g, "$1");
+  const found = (digits.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  if (!found.includes(value)) return null;
+  if (value >= 1900 && value <= 2100 && Number.isInteger(value)) return null; // a year, not a story number
+  const label = String(keyNumber.label || "").trim();
+  if (!label) return null;
+  return {
+    value,
+    decimals: Number.isInteger(value) ? 0 : Math.min(2, String(value).split(".")[1].length),
+    prefix: String(keyNumber.prefix || "").trim().slice(0, 12),
+    suffix: String(keyNumber.suffix || "").trim().slice(0, 18),
+    label: label.slice(0, 60),
+  };
+}
+
+/** The map is shown only if the place name is written in the news item and the point makes sense. */
+export function checkLocation(location, itemText) {
+  if (!location || !location.name) return null;
+  const lat = Number(location.lat);
+  const lon = Number(location.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  // The map covers Egypt, the Middle East and North Africa.
+  if (lat < 5 || lat > 45 || lon < -20 || lon > 65) return null;
+  const name = String(location.name).trim();
+  const words = normalizeAr(name).split(/\s+/).filter((w) => w.length > 2);
+  const hay = normalizeAr(itemText);
+  if (!words.length || !words.some((w) => hay.includes(w.replace(/^ال/, "")))) return null;
+  return { name: name.slice(0, 30), lat, lon };
+}
+
+/**
+ * Owner 2026-12-06: breaking news only if at least 2 channels report it.
+ * A confirming item must come from another outlet (another source name) and
+ * share at least two meaningful words with the chosen item.
+ */
+export function confirmingSources(chosen, others) {
+  const words = (t) =>
+    new Set(
+      normalizeAr(t)
+        .split(/[^\u0600-\u06FF0-9a-z]+/i)
+        .map((w) => w.replace(/^(وال|بال|لل|فال|ال|و)/, ""))
+        .filter((w) => w.length >= 3)
+    );
+  const mine = words(`${chosen.title} ${chosen.text}`);
+  const names = new Set();
+  for (const o of others) {
+    if (!o || o.sourceName === chosen.sourceName) continue;
+    const theirs = words(`${o.title} ${o.text}`);
+    let shared = 0;
+    for (const w of theirs) if (mine.has(w)) shared++;
+    if (shared >= 2) names.add(o.sourceName);
+  }
+  return [...names];
+}
+
+export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is missing. Add it to .env or GitHub Secrets.");
@@ -19,6 +122,8 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   const isManual = Boolean(manualNews && manualNews.trim());
+  if (excludeIds.length) candidates = candidates.filter((c) => !excludeIds.includes(c.id));
+  const shown = isManual ? [] : pickCandidates(candidates);
   const topCandidates = isManual
     ? [
         {
@@ -34,7 +139,7 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
           hasImage: false,
         },
       ]
-    : candidates.slice(0, 20).map((item, idx) => ({
+    : shown.map((item, idx) => ({
         index: idx,
         id: item.id,
         sourceName: item.sourceName,
@@ -42,7 +147,7 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
         region: item.region,
         publishedAt: item.publishedAt,
         title: item.title,
-        text: item.text.slice(0, 650),
+        text: item.text.slice(0, 500),
         hasVideo: item.media.some((m) => m.type === "video" || m.type === "youtube-video"),
         hasImage: item.media.some((m) => m.type === "image"),
       }));
@@ -62,11 +167,13 @@ ${JSON.stringify(topCandidates, null, 2)}
 
 === YOUR TASK ===
 1. Pick the SINGLE best, freshest, highest-impact news story about Egypt or the Middle East.
-   - Prefer stories with strong relevance to Egyptian/Arab viewers (economy, major decisions, breaking regional events, tech, trending news, sports).
+   - EGYPT FIRST (owner's rule). Highest priority, in this order: prices in Egypt (gold, the dollar and the pound, petrol and fuel, bread, electricity, food), Egyptian government decisions that touch daily life (laws, fees, schools, salaries, pensions, transport), Egyptian football (Al Ahly, Zamalek, the national team, the league). Then other important Egypt news, then big Middle East events.
+   - A world or regional story beats an Egyptian one only if it is clearly much bigger.
    - Strongly prefer items that have video or image media when quality is similar.
    - REJECT ads, sponsored promos, unverified rumors, graphic gore, hate speech, or anything semantically duplicating RECENTLY PUBLISHED HEADLINES.
    - If ALL candidates are duplicates or unsafe, return { "skip": true, "reason": "..." }.
    - When two stories are similar in impact, prefer the one whose text gives MORE concrete facts.
+   - BREAKING ("isBreaking": true, category "عاجل") ONLY if at least one OTHER outlet in the list (a different sourceName) reports the same event. Put the indexes of those other items in "confirmingIndexes". If no other outlet has it, it is not breaking: set isBreaking false, confirmingIndexes [] and pick a normal category.
 
 2. Write a punchy, engaging short-form news script in **light, natural Cairo Egyptian Arabic (عامية مصرية خفيفة ومثقفة)**:
    - MUST start naturally with a hook like "عرفت إن..." (e.g. "عرفت إن البنك المركزي النهاردة..." or "عرفت إن فيه قرار جديد...").
@@ -83,7 +190,11 @@ ${JSON.stringify(topCandidates, null, 2)}
 
 3. Choose ONE category from: "عاجل", "مصر", "الشرق الأوسط", "اقتصاد", "تكنولوجيا", "رياضة", "ترند".
 4. Provide 2-3 clean English visual keywords (for stock photo fallback if the item has no media).
-5. Write tailored social media captions + hashtags in Egyptian Arabic for TikTok, Instagram, Facebook, YouTube Shorts, Threads, and X — do NOT mention the source or any news outlet name.
+5. HOOK: "hook" is a short bold QUESTION in Egyptian Arabic (3 to 7 words, ends with "؟") shown big on screen in the first 2 seconds, before the headline. It must come from the story's facts and make people want to know the answer, e.g. "الدهب هيغلى تاني؟" or "مين كسب ماتش القمة؟". No facts that are not in the item.
+6. ENGAGEMENT QUESTION: "engagementQuestion" is one short question (4 to 10 words, ends with "؟") asking viewers their opinion in the comments, shown on screen before the outro, e.g. "شايف القرار ده في صالحك؟". It asks an opinion; it must not state any new fact.
+7. KEY NUMBER: if the story's most important fact is a number written in the item (a price, a percentage, a count, a score, an amount), give it in "keyNumber": {"value": the number exactly as written in the item (Western digits, no commas), "prefix": text before it like "$" or "" , "suffix": unit after it like "جنيه" or "%" or "مليار دولار", "label": what it is in 2 to 6 words}. Never a year, a date or an hour. If there is no such number, "keyNumber": null.
+8. PLACE: if the story happens in one specific city, area or country written in the item (in Egypt, the Middle East or North Africa), give "location": {"name": the place in Arabic as written, "lat": latitude, "lon": longitude} (approximate coordinates of that place). Otherwise "location": null.
+9. Write tailored social media captions + hashtags in Egyptian Arabic for TikTok, Instagram, Facebook, YouTube Shorts, Threads, and X — do NOT mention the source or any news outlet name.
 
 Respond ONLY with valid JSON matching this exact schema (no markdown fences):
 {
@@ -91,6 +202,11 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   "selectedIndex": 0,
   "category": "مصر",
   "isBreaking": false,
+  "confirmingIndexes": [],
+  "hook": "سؤال قصير خاطف؟",
+  "engagementQuestion": "سؤال للتعليقات؟",
+  "keyNumber": {"value": 25, "prefix": "", "suffix": "%", "label": "نسبة الزيادة"},
+  "location": {"name": "القاهرة", "lat": 30.04, "lon": 31.24},
   "headline": "عنوان قصير وخاطف من 5 لـ 10 كلمات بالكتير",
   "subheadline": "جملة توضيحية قصيرة سطر واحد",
   "tickerText": "شريط أخبار قصير ملخص في جملة واحدة",
@@ -131,7 +247,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   const data = await res.json();
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-  const parsed = JSON.parse(cleaned);
+  const parsed = fixAllLetters(JSON.parse(cleaned));
 
   if (parsed.skip) {
     console.log(`⏭️  Gemini skipped all candidates: ${parsed.reason || "No suitable news"}`);
@@ -150,12 +266,42 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
         url: "",
         media: [],
       }
-    : candidates[parsed.selectedIndex] || candidates[0];
+    : shown[parsed.selectedIndex] || shown[0];
+
+  const itemText = `${chosen.title}\n${chosen.text}`;
+  let isBreaking = Boolean(parsed.isBreaking) || parsed.category === "عاجل";
+  let confirmedBy = [];
+  if (isBreaking && !isManual) {
+    const pointed = (Array.isArray(parsed.confirmingIndexes) ? parsed.confirmingIndexes : []).map((i) => shown[i]);
+    confirmedBy = confirmingSources(chosen, pointed);
+    if (confirmedBy.length === 0) confirmedBy = confirmingSources(chosen, candidates);
+    if (confirmedBy.length === 0) {
+      console.log(`⏭️  Breaking story reported by one channel only (${chosen.sourceName}), not used: "${parsed.headline}"`);
+      return { unconfirmedBreakingId: chosen.id };
+    }
+    console.log(`✅ Breaking story confirmed by: ${chosen.sourceName} + ${confirmedBy.join(", ")}`);
+  }
+  const keyNumber = checkKeyNumber(parsed.keyNumber, itemText);
+  if (parsed.keyNumber && !keyNumber) console.log(`ℹ️  Number card dropped (not found in the item): ${JSON.stringify(parsed.keyNumber)}`);
+  const location = checkLocation(parsed.location, itemText);
+  if (parsed.location && !location) console.log(`ℹ️  Map dropped (place not in the item or outside the map): ${JSON.stringify(parsed.location)}`);
+  const asQuestion = (q, maxWords) => {
+    const t = String(q || "").trim().replace(/[?؟]+$/, "");
+    if (!t || t.split(/\s+/).length > maxWords) return "";
+    return `${t}؟`;
+  };
+  let category = parsed.category || "مصر";
+  if (!isBreaking && category === "عاجل") category = chosen.region === "egypt" ? "مصر" : "الشرق الأوسط";
 
   return {
     sourceItem: chosen,
-    category: parsed.category || "مصر",
-    isBreaking: Boolean(parsed.isBreaking),
+    category,
+    isBreaking,
+    confirmedBy,
+    hook: asQuestion(parsed.hook, 9),
+    engagementQuestion: asQuestion(parsed.engagementQuestion, 12),
+    keyNumber,
+    location,
     headline: parsed.headline || chosen.title,
     subheadline: parsed.subheadline || "",
     tickerText: parsed.tickerText || parsed.headline || chosen.title,

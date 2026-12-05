@@ -1,0 +1,48 @@
+{
+  "_note": "Daily fixed segments (owner 2026-12-06). Built by scripts/run-segment.mjs; run by .github/workflows/daily-segments.yml.",
+  "prices": {
+    "label": "أسعار النهاردة",
+    "title": "سعر الدهب والدولار النهاردة",
+    "usdRateUrl": "https://open.er-api.com/v6/latest/USD",
+    "goldUsdOunceUrl": "https://api.gold-api.com/price/XAU",
+    "note": "أسعار عالمية محسوبة بالجنيه، من غير مصنعية، وممكن تختلف شوية عن البنوك ومحلات الصاغة"
+  },
+  "league": {
+    "label": "الدوري المصري",
+    "title": "نتايج الدوري المصري النهاردة",
+    "theSportsDbLeagueId": "4829",
+    "theSportsDbKey": "123",
+    "teamsAr": {
+      "Abou Qir Fertilizers": "أبو قير للأسمدة",
+      "Al Ahly": "الأهلي",
+      "Al Ittihad Alexandria": "الاتحاد السكندري",
+      "Al Masry": "المصري",
+      "Al-Mokawloon al-Arab": "المقاولون العرب",
+      "Asyut Petroleum": "بترول أسيوط",
+      "Ceramica Cleopatra": "سيراميكا كليوباترا",
+      "ENPPI": "إنبي",
+      "El Gouna": "الجونة",
+      "El Qanah": "القناة",
+      "Ghazl El Mahalla": "غزل المحلة",
+      "Modern Sport": "مودرن سبورت",
+      "National Bank of Egypt": "البنك الأهلي",
+      "Petrojet": "بتروجت",
+      "Pyramids": "بيراميدز",
+      "Smouha": "سموحة",
+      "Tala'ea El Gaish": "طلائع الجيش",
+      "Wadi Degla": "وادي دجلة",
+      "ZED": "زد",
+      "Zamalek": "الزمالك",
+      "Ismaily": "الإسماعيلي",
+      "Pharco": "فاركو",
+      "Haras El Hodoud": "حرس الحدود",
+      "El Dakhleya": "الداخلية",
+      "Kahraba Ismailia": "كهرباء الإسماعيلية"
+    }
+  },
+  "top5": {
+    "label": "أهم 5 أخبار",
+    "title": "أهم 5 أخبار النهاردة",
+    "maxAgeHours": 16
+  }
+}

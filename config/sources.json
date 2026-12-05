@@ -82,7 +82,82 @@
       "type": "rss",
       "url": "https://www.masrawy.com/rss/rssfeeds?sectionid=35",
       "region": "egypt",
+      "enabled": false,
+      "note": "Old link, answers 404 (2026-12-06). Replaced by the rss-masrawy-* links below."
+    },
+    {
+      "id": "rss-youm7-egypt",
+      "name": "اليوم السابع",
+      "type": "rss",
+      "url": "https://www.youm7.com/rss/SectionRss?SectionID=65",
+      "region": "egypt",
       "enabled": true
+    },
+    {
+      "id": "rss-youm7-latest",
+      "name": "اليوم السابع",
+      "type": "rss",
+      "url": "https://www.youm7.com/rss/SectionRss?SectionID=97",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-youm7-world",
+      "name": "اليوم السابع",
+      "type": "rss",
+      "url": "https://www.youm7.com/rss/SectionRss?SectionID=12",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-masrawy-egypt",
+      "name": "مصراوي",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/feed/35/%D9%85%D8%B5%D8%B1",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-masrawy-economy",
+      "name": "مصراوي",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/feed/206/%D8%A5%D9%82%D8%AA%D8%B5%D8%A7%D8%AF",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-masrawy-sports",
+      "name": "مصراوي",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/feed/27/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-almasryalyoum",
+      "name": "المصري اليوم",
+      "type": "rss",
+      "url": "https://www.almasryalyoum.com/rss/rssfeed",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-shorouk",
+      "name": "الشروق",
+      "type": "rss",
+      "url": "https://www.shorouknews.com/rss/news",
+      "region": "egypt",
+      "enabled": false,
+      "note": "2026-12-06: every Shorouk RSS link tried gives a web page, no news items. Off until a working link is found."
+    },
+    {
+      "id": "rss-ahram",
+      "name": "بوابة الأهرام",
+      "type": "rss",
+      "url": "https://gate.ahram.org.eg/rss/1.aspx",
+      "region": "egypt",
+      "enabled": false,
+      "note": "2026-12-06: Ahram Gate RSS links answer 404. Off until a working link is found."
     },
     {
       "id": "yt-alqahera-news",

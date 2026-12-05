@@ -29,6 +29,20 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [ ] Seen in run 2: Gemini wrote a Persian letter in the caption ("شارکنا" with ک); the same Sky News story was picked again because run 1 failed before recording it (expected).
 - [x] Claude 2026-12-05: "اقفله لحد ما نجرب" — the 3-hour automatic run is off (commented out in `.github/workflows/news-factory.yml`); runs only by hand from Actions until the owner says to turn it back on.
 - [ ] Owner decides: start with the channel list in `config/sources.json` or with a local test render (`reel-9x16.mp4`).
+- [x] Claude 2026-12-06: "نفذهم كلهم واوعا تنسا حاجه منهم" — the 8 content ideas:
+  1. Egypt first: Gemini prefers prices, dollar, gold, petrol, government decisions, Egyptian football; add Egyptian sources (اليوم السابع, مصراوي fixed link, الشروق, الأهرام).
+  2. Fixed daily segments: gold + dollar price in the morning (animated numbers), Egyptian league results at night, "أهم 5 أخبار النهاردة" at the end of the day.
+  3. Stock video/photo backgrounds instead of the plain background: Pixabay (Pexels stopped giving keys); the owner adds the `PIXABAY_API_KEY` secret.
+  4. A big counting number when the story has a number; a small map with a pulsing pin when it is about a place.
+  5. Hook in the first 2 seconds: a big bold question from the story before the headline.
+  6. Breaking news only if at least 2 channels report it.
+  7. One fixed brand voice instead of a random one.
+  8. An engagement question on screen before the outro.
+  Done (details in CHANGES.md). Checked on the PC: Egyptian feeds fetch (اليوم السابع with pictures; مصراوي and المصري اليوم text only), test renders of hook / number / map / question / stock video, a full prices video and a league frame.
+  Not tested yet (keys are only on GitHub): Gemini's new fields and Egypt-first choice, the 2-channel breaking rule with real news, Pixabay (no key yet), the top 5 (needs Gemini).
+  Limits: الشروق and الأهرام have no working RSS (off). Gold is the world price in pounds without workmanship, and the dollar is the world mid rate updated once a day, not the bank rate; both say so on screen. The free league data (TheSportsDB) has only the Egyptian Premier League.
+- [ ] Owner: make a free Pixabay account, copy the key from https://pixabay.com/api/docs/ and add it as the `PIXABAY_API_KEY` repository secret.
+- [ ] Owner decides: turn on the daily segment times (9:00 prices, 22:00 top 5, 23:30 league, Cairo) in `.github/workflows/daily-segments.yml` after testing them by hand.
 - [!] Postiz (which Postiz, publishing, its schedule): owner said "متعملش اى حاجه فى موضوع جدوله postiz". Do not touch until he brings it up.
 
 ## Later / ideas (not started, the owner decides)

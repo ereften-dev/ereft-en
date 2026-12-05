@@ -5,7 +5,11 @@ import { fetchRssSource } from "./rss.mjs";
 import { fetchYouTubeSource } from "./youtube.mjs";
 import { fetchApifySource } from "./apify.mjs";
 
-export async function fetchAllFreshNews() {
+/**
+ * options.includeSeen: keep news already made into videos (for "أهم 5 أخبار النهاردة").
+ * options.maxAgeHours: override the age limit in config/sources.json.
+ */
+export async function fetchAllFreshNews(options = {}) {
   const cfg = readJson(path.join(ROOT, "config", "sources.json"), { sources: [] });
   const state = readJson(path.join(ROOT, "state", "seen-news.json"), {
     seenIds: [],
@@ -14,7 +18,7 @@ export async function fetchAllFreshNews() {
 
   const seenSet = new Set(state.seenIds || []);
   const maxItemsPerSource = cfg.maxItemsPerSource || 8;
-  const maxAgeMs = (cfg.maxAgeHours || 18) * 60 * 60 * 1000;
+  const maxAgeMs = (options.maxAgeHours || cfg.maxAgeHours || 18) * 60 * 60 * 1000;
   const nowMs = Date.now();
 
   const enabledSources = (cfg.sources || []).filter((s) => s.enabled);
@@ -42,7 +46,7 @@ export async function fetchAllFreshNews() {
 
   // Filter out seen items & old items
   const fresh = allItems.filter((item) => {
-    if (seenSet.has(item.id)) return false;
+    if (!options.includeSeen && seenSet.has(item.id)) return false;
     const ts = new Date(item.publishedAt).getTime();
     if (!Number.isNaN(ts) && nowMs - ts > maxAgeMs) return false;
     return true;

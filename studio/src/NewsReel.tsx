@@ -12,7 +12,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadFont } from "@remotion/fonts";
-import type { CaptionCue, NewsReelProps } from "./types";
+import type { CaptionCue, KeyNumber, NewsReelProps, StoryLocation } from "./types";
+import menaMap from "./mena-map.json";
 
 // Fonts ship inside the project (studio/public/fonts, from Google Fonts, OFL),
 // so a render never depends on downloading them. Remotion waits until they load.
@@ -38,10 +39,10 @@ for (const subset of ["arabic", "latin"] as const) {
     });
   }
 }
-const DISPLAY_FONT = `'${DISPLAY}', Tahoma, Arial, sans-serif`;
-const BODY_FONT = `'${BODY}', Tahoma, Arial, sans-serif`;
+export const DISPLAY_FONT = `'${DISPLAY}', Tahoma, Arial, sans-serif`;
+export const BODY_FONT = `'${BODY}', Tahoma, Arial, sans-serif`;
 
-const C = {
+export const C = {
   bg: "#0B0F19",
   card: "#131A2A",
   red: "#E63946",
@@ -51,14 +52,14 @@ const C = {
 };
 
 // Main content waits for the intro to finish.
-const INTRO = 22;
+export const INTRO = 22;
 
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /* ------------------------------------------------------------------ */
 /* Intro: gold "؟" pops in, two bars sweep across and wipe it away     */
 /* ------------------------------------------------------------------ */
-const Intro: React.FC<{ accent: string }> = ({ accent }) => {
+export const Intro: React.FC<{ accent: string }> = ({ accent }) => {
   const frame = useCurrentFrame();
   const { fps, width } = useVideoConfig();
   if (frame > INTRO + 10) return null;
@@ -172,7 +173,7 @@ const ImageSlides: React.FC<{ images: string[]; endFrame: number }> = ({ images,
   );
 };
 
-const KineticBackground: React.FC = () => {
+export const KineticBackground: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill
@@ -234,11 +235,13 @@ const HeadlineCard: React.FC<{
   headline: string;
   subheadline: string;
   accent: string;
+  start: number;
   hideFrom: number;
-}> = ({ headline, subheadline, accent, hideFrom }) => {
+}> = ({ headline, subheadline, accent, start, hideFrom }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const f = frame - INTRO;
+  const f = frame - start;
+  if (frame >= hideFrom + 6) return null;
 
   const panel = interpolate(f, [0, 14], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const barGrow = interpolate(f, [4, 18], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
@@ -362,7 +365,7 @@ const HeadlineCard: React.FC<{
 /* ------------------------------------------------------------------ */
 /* Captions: the box pops per line, words light up as they are spoken */
 /* ------------------------------------------------------------------ */
-const Captions: React.FC<{ captions: CaptionCue[]; hideFrom: number }> = ({ captions, hideFrom }) => {
+export const Captions: React.FC<{ captions: CaptionCue[]; hideFrom: number }> = ({ captions, hideFrom }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -435,7 +438,7 @@ const Captions: React.FC<{ captions: CaptionCue[]; hideFrom: number }> = ({ capt
 /* ------------------------------------------------------------------ */
 /* News ticker at the bottom                                          */
 /* ------------------------------------------------------------------ */
-const Ticker: React.FC<{ text: string; label: string; date: string; accent: string; fg: string; hideFrom: number }> = ({
+export const Ticker: React.FC<{ text: string; label: string; date: string; accent: string; fg: string; hideFrom: number }> = ({
   text,
   label,
   date,
@@ -521,7 +524,7 @@ const Ticker: React.FC<{ text: string; label: string; date: string; accent: stri
 /* ------------------------------------------------------------------ */
 /* Outro                                                               */
 /* ------------------------------------------------------------------ */
-const Outro: React.FC<{ start: number; brandName: string; cta: string; tagline: string }> = ({
+export const Outro: React.FC<{ start: number; brandName: string; cta: string; tagline: string }> = ({
   start,
   brandName,
   cta,
@@ -638,6 +641,381 @@ const Outro: React.FC<{ start: number; brandName: string; cta: string; tagline: 
 };
 
 /* ------------------------------------------------------------------ */
+/* Hook: a big bold question in the first 2 seconds                    */
+/* ------------------------------------------------------------------ */
+const HOOK_FRAMES = 56;
+
+const Hook: React.FC<{ text: string; accent: string }> = ({ text, accent }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const f = frame - INTRO + 6;
+  const end = HOOK_FRAMES + 6;
+  if (f < 0 || f > end + 10) return null;
+  const words = text.replace(/[?؟]+$/, "").split(/\s+/).filter(Boolean);
+  const dim = interpolate(f, [0, 6, end - 2, end + 8], [0, 1, 1, 0], clamp);
+  const qPop = spring({ frame: f - 4, fps, config: { damping: 9, stiffness: 150 } });
+  const out = interpolate(f, [end - 4, end + 6], [1, 0], clamp);
+  const zoom = interpolate(f, [0, end], [1, 1.06]);
+  return (
+    <AbsoluteFill style={{ backgroundColor: `rgba(11,15,25,${0.72 * dim})`, alignItems: "center", justifyContent: "center" }}>
+      <div
+        style={{
+          width: 920,
+          textAlign: "center",
+          opacity: out,
+          transform: `scale(${zoom}) translateY(${interpolate(out, [0, 1], [-40, 0])}px)`,
+        }}
+      >
+        <div
+          style={{
+            fontFamily: DISPLAY_FONT,
+            fontSize: 250,
+            fontWeight: 900,
+            lineHeight: 1,
+            color: C.gold,
+            transform: `scale(${qPop}) rotate(${interpolate(qPop, [0, 1], [-25, 0])}deg)`,
+            textShadow: "0 12px 40px rgba(0,0,0,0.6)",
+            marginBottom: 10,
+          }}
+        >
+          ؟
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: "0 22px",
+            fontFamily: DISPLAY_FONT,
+            fontSize: words.length > 5 ? 84 : 98,
+            fontWeight: 900,
+            lineHeight: 1.3,
+            color: C.white,
+            textShadow: "0 8px 30px rgba(0,0,0,0.7)",
+          }}
+        >
+          {words.map((w, i) => {
+            const sp = spring({ frame: f - 8 - i * 3, fps, config: { damping: 12, stiffness: 190 } });
+            const last = i === words.length - 1;
+            return (
+              <span
+                key={i}
+                style={{
+                  display: "inline-block",
+                  opacity: sp,
+                  transform: `translateY(${interpolate(sp, [0, 1], [60, 0])}px) scale(${interpolate(sp, [0, 1], [1.4, 1])})`,
+                }}
+              >
+                {w}
+                {last ? <span style={{ color: accent }}>؟</span> : null}
+              </span>
+            );
+          })}
+        </div>
+        <div
+          style={{
+            margin: "26px auto 0",
+            height: 10,
+            width: `${interpolate(f, [14, 34], [0, 62], clamp)}%`,
+            backgroundColor: accent,
+            borderRadius: 6,
+          }}
+        />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Key number: a big number that counts up                              */
+/* ------------------------------------------------------------------ */
+export function formatNumber(value: number, decimals: number) {
+  return value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+const NumberCard: React.FC<{ data: KeyNumber; from: number; to: number; accent: string }> = ({ data, from, to, accent }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const f = frame - from;
+  if (f < 0 || frame > to + 10) return null;
+  const pop = spring({ frame: f, fps, config: { damping: 13, stiffness: 150 } });
+  const out = interpolate(frame, [to - 6, to + 6], [1, 0], clamp);
+  const count = interpolate(f, [4, 4 + fps * 1.3], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const done = f > 4 + fps * 1.3;
+  const shown = formatNumber(data.value * count, data.decimals);
+  const flash = done ? interpolate(f - (4 + fps * 1.3), [0, 10], [1, 0], clamp) : 0;
+  const digits = (data.prefix + shown + data.suffix).length;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 540,
+        left: 70,
+        right: 70,
+        display: "flex",
+        justifyContent: "center",
+        opacity: pop * out,
+        transform: `scale(${interpolate(pop, [0, 1], [0.6, 1]) * interpolate(out, [0, 1], [0.9, 1])})`,
+      }}
+    >
+      <div
+        style={{
+          position: "relative",
+          minWidth: 560,
+          padding: "26px 54px 30px",
+          backgroundColor: "rgba(11,15,25,0.9)",
+          border: `4px solid ${C.gold}`,
+          borderRadius: 28,
+          textAlign: "center",
+          boxShadow: `0 24px 60px rgba(0,0,0,0.6), 0 0 ${50 * flash}px rgba(255,183,3,${0.9 * flash})`,
+        }}
+      >
+        <div
+          style={{
+            direction: "rtl",
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "center",
+            gap: 14,
+            fontFamily: DISPLAY_FONT,
+            fontWeight: 900,
+            color: C.gold,
+            lineHeight: 1.1,
+          }}
+        >
+          {data.prefix ? <span style={{ fontSize: 80 }}>{data.prefix}</span> : null}
+          <span style={{ fontSize: digits > 11 ? 120 : 160, fontVariantNumeric: "tabular-nums", direction: "ltr", unicodeBidi: "isolate" }}>{shown}</span>
+          {data.suffix ? (
+            <span style={{ fontSize: data.suffix.length > 4 ? 54 : 80, color: C.white, direction: "rtl" }}>{data.suffix}</span>
+          ) : null}
+        </div>
+        <div
+          style={{
+            marginTop: 8,
+            fontFamily: DISPLAY_FONT,
+            fontSize: 44,
+            fontWeight: 800,
+            color: C.white,
+          }}
+        >
+          {data.label}
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            bottom: -4,
+            right: 40,
+            left: 40,
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: accent,
+            transformOrigin: "right",
+            transform: `scaleX(${count})`,
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Map: Egypt / Middle East outline, zooms in, pin pulses on the place  */
+/* ------------------------------------------------------------------ */
+type MapRing = { id: string; egypt: boolean; pts: [number, number][] };
+const MAP_PATH = (menaMap.rings as unknown as MapRing[])
+  .map((r) => "M" + r.pts.map(([x, y]) => `${x},${-y}`).join("L") + "Z")
+  .join("");
+
+const MapCard: React.FC<{ place: StoryLocation; from: number; to: number; accent: string }> = ({ place, from, to, accent }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const f = frame - from;
+  if (f < 0 || frame > to + 10) return null;
+  const W = 360;
+  const H = 300;
+  const inP = spring({ frame: f, fps, config: { damping: 15, stiffness: 140 } });
+  const out = interpolate(frame, [to - 6, to + 6], [1, 0], clamp);
+  // Zoom from a wide view (about 44 degrees) to a close one (about 14 degrees).
+  const span = interpolate(f, [0, fps * 1.4], [44, 14], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const cosLat = Math.cos((place.lat * Math.PI) / 180);
+  const k = W / span;
+  const sx = k * cosLat;
+  const tx = W / 2 - place.lon * sx;
+  const ty = H / 2 + place.lat * k;
+  const pinIn = spring({ frame: f - fps * 1.2, fps, config: { damping: 8, stiffness: 160 } });
+  const ring = (offset: number) => ((f - fps * 1.3 + offset) % 36) / 36;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 190,
+        left: 44,
+        width: W,
+        opacity: inP * out,
+        transform: `translateX(${interpolate(inP, [0, 1], [-80, 0])}px)`,
+      }}
+    >
+      <div
+        style={{
+          width: W,
+          height: H,
+          borderRadius: 22,
+          overflow: "hidden",
+          border: `3px solid ${C.gold}`,
+          boxShadow: "0 18px 44px rgba(0,0,0,0.6)",
+          backgroundColor: "#0A1E33",
+          position: "relative",
+        }}
+      >
+        <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
+          <g transform={`translate(${tx},${ty}) scale(${sx},${k})`}>
+            <path d={MAP_PATH} fill="#2A3550" stroke="#8FA3C7" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+          </g>
+          {f > fps * 1.2
+            ? [0, 12, 24].map((o) => (
+                <circle
+                  key={o}
+                  cx={W / 2}
+                  cy={H / 2}
+                  r={10 + 46 * ring(o)}
+                  fill="none"
+                  stroke={accent}
+                  strokeWidth={4}
+                  opacity={1 - ring(o)}
+                />
+              ))
+            : null}
+          <g transform={`translate(${W / 2},${H / 2}) scale(${pinIn})`}>
+            <circle r={13} fill={accent} stroke="#fff" strokeWidth={4} />
+          </g>
+        </svg>
+      </div>
+      <div
+        style={{
+          marginTop: -24,
+          marginRight: 24,
+          marginLeft: 24,
+          position: "relative",
+          backgroundColor: accent,
+          color: C.white,
+          borderRadius: 999,
+          padding: "8px 18px",
+          textAlign: "center",
+          fontFamily: DISPLAY_FONT,
+          fontSize: 32,
+          fontWeight: 800,
+          boxShadow: "0 10px 24px rgba(0,0,0,0.5)",
+        }}
+      >
+        📍 {place.name}
+      </div>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Engagement question before the outro                                 */
+/* ------------------------------------------------------------------ */
+const QuestionCard: React.FC<{ text: string; from: number; to: number; accent: string }> = ({ text, from, to, accent }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const f = frame - from;
+  if (f < 0 || frame > to + 4) return null;
+  const pop = spring({ frame: f, fps, config: { damping: 12, stiffness: 150 } });
+  const out = interpolate(frame, [to - 6, to + 2], [1, 0], clamp);
+  const bob = Math.sin((f / fps) * Math.PI * 2) * 6;
+  const words = text.replace(/[?؟]+$/, "").split(/\s+/).filter(Boolean);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 560,
+        left: 60,
+        right: 60,
+        opacity: pop * out,
+        transform: `scale(${interpolate(pop, [0, 1], [0.7, 1])})`,
+      }}
+    >
+      <div
+        style={{
+          position: "relative",
+          backgroundColor: C.gold,
+          color: C.bg,
+          borderRadius: 34,
+          padding: "40px 44px 44px",
+          textAlign: "center",
+          boxShadow: "0 28px 70px rgba(0,0,0,0.6)",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: -46,
+            right: "50%",
+            transform: `translateX(50%) translateY(${bob}px)`,
+            width: 92,
+            height: 92,
+            borderRadius: "50%",
+            backgroundColor: accent,
+            color: C.white,
+            border: "6px solid #fff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: DISPLAY_FONT,
+            fontSize: 60,
+            fontWeight: 900,
+          }}
+        >
+          ؟
+        </div>
+        <div style={{ fontFamily: BODY_FONT, fontSize: 34, fontWeight: 700, marginTop: 18, opacity: 0.8 }}>
+          رأيك إيه؟
+        </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: "0 16px",
+            fontFamily: DISPLAY_FONT,
+            fontSize: 64,
+            fontWeight: 900,
+            lineHeight: 1.35,
+            marginTop: 6,
+          }}
+        >
+          {words.map((w, i) => {
+            const sp = spring({ frame: f - 4 - i * 2, fps, config: { damping: 14, stiffness: 180 } });
+            return (
+              <span key={i} style={{ display: "inline-block", opacity: sp, transform: `translateY(${interpolate(sp, [0, 1], [26, 0])}px)` }}>
+                {w}
+                {i === words.length - 1 ? "؟" : ""}
+              </span>
+            );
+          })}
+        </div>
+        <div
+          style={{
+            marginTop: 18,
+            display: "inline-block",
+            backgroundColor: C.bg,
+            color: C.white,
+            borderRadius: 999,
+            padding: "10px 30px",
+            fontFamily: BODY_FONT,
+            fontSize: 32,
+            fontWeight: 700,
+          }}
+        >
+          اكتب رأيك في الكومنتات 👇
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* The reel                                                            */
 /* ------------------------------------------------------------------ */
 export const NewsReel: React.FC<NewsReelProps> = (props) => {
@@ -648,6 +1026,17 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
   const outroStart = Math.max(0, durationInFrames - outroFrames);
   const accent = props.isBreaking ? C.red : C.gold;
   const images = props.imageFiles || [];
+
+  // Timeline: intro -> hook question (2 s) -> story -> viewers' question -> outro.
+  const hook = (props.hook || "").trim();
+  const contentStart = hook ? INTRO + HOOK_FRAMES : INTRO;
+  const question = (props.engagementQuestion || "").trim();
+  const questionFrames = Math.round(fps * 3.2);
+  const questionStart =
+    question && outroStart - questionFrames > contentStart + fps * 4 ? outroStart - questionFrames : outroStart;
+  const span = Math.max(1, questionStart - contentStart);
+  const numberFrom = contentStart + Math.round(span * 0.28);
+  const numberTo = Math.max(numberFrom + Math.round(fps * 3), contentStart + Math.round(span * 0.82));
 
   const hud = spring({ frame: frame - INTRO + 2, fps, config: { damping: 14, stiffness: 130 } });
   const pulse = 0.6 + 0.4 * Math.sin((frame / fps) * Math.PI * 3.5);
@@ -703,6 +1092,20 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
               style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           </div>
+        </AbsoluteFill>
+      ) : props.mediaMode === "stock-video" && props.videoFile ? (
+        <AbsoluteFill>
+          <OffthreadVideo
+            src={staticFile(props.videoFile)}
+            muted
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              filter: "brightness(0.78) saturate(1.05)",
+              transform: `scale(${interpolate(frame, [0, durationInFrames], [1.02, 1.1])})`,
+            }}
+          />
         </AbsoluteFill>
       ) : props.mediaMode === "image" && images.length > 0 ? (
         <ImageSlides images={images} endFrame={outroStart} />
@@ -802,8 +1205,17 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         headline={props.headline}
         subheadline={props.subheadline}
         accent={accent}
-        hideFrom={outroStart}
+        start={contentStart}
+        hideFrom={questionStart}
       />
+
+      {props.keyNumber ? <NumberCard data={props.keyNumber} from={numberFrom} to={numberTo} accent={accent} /> : null}
+      {props.location ? (
+        <MapCard place={props.location} from={contentStart + 8} to={questionStart} accent={accent} />
+      ) : null}
+      {questionStart < outroStart ? (
+        <QuestionCard text={question} from={questionStart} to={outroStart} accent={accent} />
+      ) : null}
 
       <Captions captions={props.captions} hideFrom={outroStart} />
 
@@ -822,6 +1234,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
       </div>
 
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
+      {hook ? <Hook text={hook} accent={accent} /> : null}
       <Intro accent={accent} />
     </AbsoluteFill>
   );
