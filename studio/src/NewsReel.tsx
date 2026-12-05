@@ -354,7 +354,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         </div>
       ) : null}
 
-      {/* === SOURCE & DATE FOOTER === */}
+      {/* === DATE FOOTER (no source name on screen, owner's choice) === */}
       <div
         style={{
           position: "absolute",
@@ -362,7 +362,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
           left: 48,
           right: 48,
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: "flex-end",
           alignItems: "center",
           fontSize: 24,
           fontWeight: 700,
@@ -370,15 +370,6 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
           opacity: inOutro ? 1 - outroOpacity : 0.92,
         }}
       >
-        <div
-          style={{
-            backgroundColor: "rgba(255,255,255,0.1)",
-            padding: "8px 18px",
-            borderRadius: 12,
-          }}
-        >
-          المصدر: {props.sourceName}
-        </div>
         <div>{props.dateLabel}</div>
       </div>
 

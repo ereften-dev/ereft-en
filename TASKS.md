@@ -9,6 +9,8 @@ Write every request here **before** starting. Keep the owner's own words where p
 - [ ] Owner decides: start with the channel list in `config/sources.json` or with a local test render (`reel-9x16.mp4`).
 - [ ] Owner decides: Postiz Cloud, or the Postiz already used by the owner's other project (then `POSTIZ_ALLOWED_INTEGRATION_IDS` = only the "عرفت إن؟" channels).
 
+- [x] Claude 2026-12-05: "مش محتاجين نكتب مصدر الخبر" — remove the source line from the video (`studio/src/NewsReel.tsx`); keep the date.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.
