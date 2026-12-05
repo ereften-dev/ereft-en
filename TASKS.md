@@ -7,7 +7,8 @@ Write every request here **before** starting. Keep the owner's own words where p
 
 ## Now
 Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time, each only after the owner's OK.
-- [~] Claude: owner made a new GitHub account and a new Gmail for "عرفت إن؟" (2026-12-05) and the private repo https://github.com/ereften-dev/ereft-en. Push this folder there; the owner signs in himself; never use the other GitHub sign-in already saved on this PC.
+- [x] Claude 2026-12-05: owner made a new GitHub account and a new Gmail for "عرفت إن؟" and the private repo https://github.com/ereften-dev/ereft-en. Folder pushed there (remote `origin`, branch `main`, signed in as `ereften-dev`). The other GitHub sign-in saved on this PC is not used here. No secrets added yet. `assets/brand/` (3 images, not ours) is not pushed.
+- [ ] Next step (owner's OK first): a Gemini API key from the new Gmail (Google AI Studio), added by the owner as the `GEMINI_API_KEY` secret on GitHub.
 - [x] Claude 2026-12-05: "اقفله لحد ما نجرب" — the 3-hour automatic run is off (commented out in `.github/workflows/news-factory.yml`); runs only by hand from Actions until the owner says to turn it back on.
 - [ ] Owner decides: start with the channel list in `config/sources.json` or with a local test render (`reel-9x16.mp4`).
 - [!] Postiz (which Postiz, publishing, its schedule): owner said "متعملش اى حاجه فى موضوع جدوله postiz". Do not touch until he brings it up.

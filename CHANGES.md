@@ -8,3 +8,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-05 | Claude | Social captions no longer mention the source (Gemini prompt + fallback) | scripts/select-and-script.mjs
 2026-12-05 | Claude | TASKS: owner wants one step at a time; new GitHub + Gmail accounts noted; Postiz on hold | TASKS.md
 2026-12-05 | Claude | 3-hour automatic run turned off until the owner tests by hand | .github/workflows/news-factory.yml
+2026-12-05 | Claude | Pushed to GitHub ereften-dev/ereft-en (private), branch main | git remote origin
