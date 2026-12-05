@@ -10,6 +10,7 @@ Write every request here **before** starting. Keep the owner's own words where p
 - [ ] Owner decides: Postiz Cloud, or the Postiz already used by the owner's other project (then `POSTIZ_ALLOWED_INTEGRATION_IDS` = only the "عرفت إن؟" channels).
 
 - [x] Claude 2026-12-05: "مش محتاجين نكتب مصدر الخبر" — remove the source line from the video (`studio/src/NewsReel.tsx`); keep the date.
+- [x] Claude 2026-12-05: "شيله منها كمان" — no source in the social captions either (`scripts/select-and-script.mjs`). The internal `social-copy.md` still notes the source for the owner.
 
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.

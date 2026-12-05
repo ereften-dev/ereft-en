@@ -5,3 +5,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-05 | Gemini | Factory built: scripts, studio, config, GitHub workflow (recorded by Claude) | ereft-en
 2026-12-05 | Claude | Project files added (AGENTS, CLAUDE, GEMINI, TASKS, CHANGES), git started | ereft-en
 2026-12-05 | Claude | Removed the source name from the video footer; date stays | studio/src/NewsReel.tsx
+2026-12-05 | Claude | Social captions no longer mention the source (Gemini prompt + fallback) | scripts/select-and-script.mjs
