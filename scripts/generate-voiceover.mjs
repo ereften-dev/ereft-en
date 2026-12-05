@@ -83,7 +83,7 @@ async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
 
-  const model = process.env.GEMINI_TTS_MODEL || voiceCfg.model || "gemini-2.5-flash-preview-tts";
+  const model = process.env.GEMINI_TTS_MODEL || voiceCfg.model || "gemini-3.8-flash-lite-tts";
   const voiceName = voiceCfg.voiceId || voiceCfg.defaultVoice || "Zephyr";
   const styleInstructions =
     voiceCfg.styleInstructions ||

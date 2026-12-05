@@ -10,3 +10,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-05 | Claude | 3-hour automatic run turned off until the owner tests by hand | .github/workflows/news-factory.yml
 2026-12-05 | Claude | Pushed to GitHub ereften-dev/ereft-en (private), branch main | git remote origin
 2026-12-05 | Claude | GEMINI_API_KEY secret added on GitHub by the owner (recorded) | TASKS.md
+2026-12-05 | Claude | Gemini models -> gemini-3.5-flash-lite (text) and gemini-3.8-flash-lite-tts (voice); old ones shut down | .env.example, workflow, brand.json, scripts
