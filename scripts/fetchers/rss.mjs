@@ -3,7 +3,10 @@ import { decodeHtmlEntities, fetchWithTimeout, stripHtml } from "../lib/env.mjs"
 function extractTag(xml, tagName) {
   const rx = new RegExp(`<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tagName}>`, "i");
   const match = xml.match(rx);
-  return match ? match[1] : "";
+  if (!match) return "";
+  // Unwrap <![CDATA[...]]> (BBC Arabic and many other feeds), otherwise
+  // stripHtml() treats the whole CDATA block as one tag and deletes the text.
+  return match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
 }
 
 function extractMediaFromItem(itemXml) {

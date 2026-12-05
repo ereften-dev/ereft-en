@@ -4,10 +4,34 @@
   "sources": [
     {
       "id": "tg-aljazeera",
-      "name": "الجزيرة عاجل",
+      "name": "الجزيرة",
       "type": "telegram",
-      "handle": "AJA_Egypt",
+      "handle": "ajanews",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "tg-alarabiya",
+      "name": "العربية",
+      "type": "telegram",
+      "handle": "AlArabiya",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "tg-alqaheranews",
+      "name": "القاهرة الإخبارية",
+      "type": "telegram",
+      "handle": "alqaheranews",
       "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "tg-alhadath-brk",
+      "name": "الحدث عاجل",
+      "type": "telegram",
+      "handle": "alhadath_brk",
+      "region": "middle-east",
       "enabled": true
     },
     {
@@ -16,7 +40,8 @@
       "type": "telegram",
       "handle": "AlArabiya_Eg",
       "region": "egypt",
-      "enabled": true
+      "enabled": true,
+      "note": "Last post 2026-11-17 (channel looks inactive)"
     },
     {
       "id": "tg-skynewsarabia",
@@ -24,7 +49,8 @@
       "type": "telegram",
       "handle": "skynewsarabia",
       "region": "middle-east",
-      "enabled": true
+      "enabled": false,
+      "note": "No public Telegram channel found under any Sky News Arabia name (2026-12-05); Sky News is pulled by RSS instead"
     },
     {
       "id": "rss-aljazeera",

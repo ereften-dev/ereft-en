@@ -12,3 +12,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-05 | Claude | GEMINI_API_KEY secret added on GitHub by the owner (recorded) | TASKS.md
 2026-12-05 | Claude | Gemini models -> gemini-3.5-flash-lite (text) and gemini-3.8-flash-lite-tts (voice); old ones shut down | .env.example, workflow, brand.json, scripts
 2026-12-05 | Claude | Noted: chosen Gemini models are free tier; keep billing off | TASKS.md
+2026-12-05 | Claude | RSS reader unwraps CDATA (BBC works); Telegram channels fixed: ajanews, AlArabiya, alqaheranews, alhadath_brk; Sky News Telegram off | scripts/fetchers/rss.mjs, config/sources.json
