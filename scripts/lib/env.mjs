@@ -41,6 +41,12 @@ export function decodeHtmlEntities(str = "") {
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&nbsp;/g, " ")
+    // Invisible direction marks (Al Hadath posts start with &rlm;)
+    .replace(/&(rlm|lrm);|&#x200[ef];|&#820[67];|[‎‏]/gi, "")
+    .replace(/&laquo;/g, "«")
+    .replace(/&raquo;/g, "»")
+    .replace(/&hellip;/g, "…")
+    .replace(/&[mn]dash;/g, "-")
     .replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num)))
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }

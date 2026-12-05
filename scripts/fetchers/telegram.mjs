@@ -34,23 +34,42 @@ export async function fetchTelegramSource(source, maxItems = 8) {
     );
     const text = textMatch ? stripHtml(textMatch[1]) : "";
 
+    // First outside link in the post (e.g. the article on ara.tv / hdth.tv),
+    // used later to fetch the article's own picture.
+    const articleUrl =
+      (textMatch?.[1] || "")
+        .match(/<a[^>]+href="(https?:\/\/[^"]+)"/gi)
+        ?.map((a) => a.match(/href="([^"]+)"/i)[1].replace(/&amp;/g, "&"))
+        .find((href) => !/^https?:\/\/(t\.me|telegram\.me)\//i.test(href)) || "";
+
     // Extract media (videos & photos)
     const media = [];
+    const addMedia = (type, rawUrl) => {
+      const url = String(rawUrl || "").replace(/&amp;/g, "&");
+      if (url && !media.some((m) => m.url === url)) media.push({ type, url });
+    };
 
-    const videoRegex = /<video[^>]+src="([^"]+)"/g;
-    let vMatch;
-    while ((vMatch = videoRegex.exec(block)) !== null) {
-      if (vMatch[1] && !media.some((m) => m.url === vMatch[1])) {
-        media.push({ type: "video", url: vMatch[1].replace(/&amp;/g, "&") });
-      }
+    // Small videos come with a direct <video src>. Big ones show
+    // "Media is too big" in the web preview: there is no video file then.
+    for (const m of block.matchAll(/<video[^>]+src="([^"]+)"/g)) addMedia("video", m[1]);
+
+    // Photos (single photos and albums)
+    for (const m of block.matchAll(
+      /tgme_widget_message_photo_wrap[^>]+style="[^"]*background-image:url\('([^']+)'\)/g
+    )) {
+      addMedia("image", m[1]);
     }
 
-    const photoRegex = /tgme_widget_message_photo_wrap[^>]+style="[^"]*background-image:url\('([^']+)'\)/g;
-    let pMatch;
-    while ((pMatch = photoRegex.exec(block)) !== null) {
-      if (pMatch[1] && !media.some((m) => m.url === pMatch[1])) {
-        media.push({ type: "image", url: pMatch[1].replace(/&amp;/g, "&") });
-      }
+    // Still frame of a video (used as a picture when the video itself is not available)
+    for (const m of block.matchAll(
+      /tgme_widget_message_video_thumb"[^>]*style="[^"]*background-image:url\('([^']+)'\)/g
+    )) {
+      addMedia("image", m[1]);
+    }
+
+    // Picture of a shared article link (Al Arabiya, Al Hadath post links like this)
+    for (const m of block.matchAll(/link_preview_image"[^>]*style="[^"]*background-image:url\('([^']+)'\)/g)) {
+      addMedia("image", m[1]);
     }
 
     if (!text && media.length === 0) continue;
@@ -68,6 +87,7 @@ export async function fetchTelegramSource(source, maxItems = 8) {
       title: firstLine.slice(0, 160),
       text: text.slice(0, 1500),
       url: `https://t.me/${postKey}`,
+      articleUrl,
       media,
     });
   }

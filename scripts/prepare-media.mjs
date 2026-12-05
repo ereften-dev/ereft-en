@@ -147,8 +147,13 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
   }
 
   // 2b. If RSS item had no image, try og:image from the article page
-  if (downloadedImages.length === 0 && sourceItem?.url) {
-    const ogUrl = await fetchOgImage(sourceItem.url);
+  // A Telegram post page (t.me) gives the channel's logo, never use it as a picture:
+  // use the article linked inside the post instead, if there is one.
+  const ogPageUrl =
+    sourceItem?.articleUrl ||
+    (/^https?:\/\/(t\.me|telegram\.me)\//i.test(sourceItem?.url || "") ? "" : sourceItem?.url);
+  if (downloadedImages.length === 0 && ogPageUrl) {
+    const ogUrl = await fetchOgImage(ogPageUrl);
     if (ogUrl) {
       try {
         await downloadBinary(ogUrl, path.join(mediaPublicDir, "bg-image-0.jpg"));
