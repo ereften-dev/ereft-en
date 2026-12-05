@@ -15,6 +15,29 @@ function extractTag(xml, tagName) {
  *  - Sky News Arabia: .../images/v1/YYYY/MM/DD/<id>/95/53/<file>  -> 1900/1069
  *  - BBC Arabic:      ichef.bbci.co.uk/ace/ws/240/...             -> ws/1536
  */
+const AR_MONTHS = {
+  "يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "إبريل": 4, "مايو": 5, "يونيو": 6,
+  "يوليو": 7, "أغسطس": 8, "اغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12,
+};
+
+/**
+ * Feed dates: normal English dates, or Arabic ones like "الأحد، 06 ديسمبر 2026 12:00 ص"
+ * (اليوم السابع), which are Cairo time. Arabic digits are accepted too.
+ */
+export function parseFeedDate(raw) {
+  const text = String(raw).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  const m = text.match(/(\d{1,2})\s+([؀-ۿ]+)\s+(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*([صم])?)?/);
+  if (m && AR_MONTHS[m[2]]) {
+    let hour = Number(m[4] || 0);
+    if (m[6] === "م" && hour < 12) hour += 12;
+    if (m[6] === "ص" && hour === 12) hour = 0;
+    // Cairo is UTC+2 (no summer time since 2024 changes aside, close enough for "how old is it").
+    const utc = Date.UTC(Number(m[3]), AR_MONTHS[m[2]] - 1, Number(m[1]), hour - 2, Number(m[5] || 0));
+    return new Date(utc);
+  }
+  return new Date(text);
+}
+
 export function biggerImageUrl(url) {
   return String(url || "")
     .replace(
@@ -102,7 +125,7 @@ export async function fetchRssSource(source, maxItems = 8) {
       stripHtml(extractTag(block, "pubDate")) ||
       stripHtml(extractTag(block, "published")) ||
       stripHtml(extractTag(block, "updated"));
-    const parsedDate = rawDate ? new Date(rawDate) : new Date();
+    const parsedDate = rawDate ? parseFeedDate(rawDate) : new Date();
     const publishedAt = Number.isNaN(parsedDate.getTime())
       ? new Date().toISOString()
       : parsedDate.toISOString();

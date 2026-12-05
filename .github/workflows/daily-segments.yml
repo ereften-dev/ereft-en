@@ -1,0 +1,89 @@
+name: عرفت إن؟ — Daily Segments (prices, league, top 5)
+
+# Daily fixed segments (owner 2026-12-06). Makes the video only: nothing is published
+# here (no Postiz step). Download it from the run's Artifacts.
+on:
+  # Automatic times: OFF until the owner tests them by hand.
+  # To turn them on, remove the "# " from the lines below (times are UTC; Cairo is UTC+2).
+  # schedule:
+  #   - cron: "0 7 * * *"    # 9:00 Cairo  -> prices (gold + dollar)
+  #   - cron: "0 20 * * *"   # 22:00 Cairo -> top 5 news of the day
+  #   - cron: "30 21 * * *"  # 23:30 Cairo -> Egyptian league results
+  workflow_dispatch:
+    inputs:
+      segment:
+        description: "الفقرة"
+        type: choice
+        required: true
+        default: "prices"
+        options:
+          - prices
+          - league
+          - top5
+      league_date:
+        description: "تاريخ ماتشات الدوري YYYY-MM-DD (فاضي = النهاردة)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  segment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install studio dependencies
+        run: npm --prefix studio install
+
+      - name: Install Remotion headless browser deps
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || true
+          npx --prefix studio remotion browser ensure
+
+      - name: Pick the segment
+        id: pick
+        run: |
+          SEG="${{ github.event.inputs.segment }}"
+          if [ -z "$SEG" ]; then
+            case "${{ github.event.schedule }}" in
+              "0 7 * * *") SEG=prices ;;
+              "0 20 * * *") SEG=top5 ;;
+              "30 21 * * *") SEG=league ;;
+            esac
+          fi
+          echo "segment=$SEG" >> "$GITHUB_OUTPUT"
+
+      - name: Build and render the segment video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          SEGMENT: ${{ steps.pick.outputs.segment }}
+          LEAGUE_DATE: ${{ github.event.inputs.league_date }}
+        run: |
+          DATE_ARG=""
+          if echo "$LEAGUE_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then DATE_ARG="--date=$LEAGUE_DATE"; fi
+          node scripts/run-segment.mjs --type="$SEGMENT" $DATE_ARG --concurrency=2
+
+      - name: Upload the video and captions as Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ereft-en-${{ steps.pick.outputs.segment }}-${{ github.run_number }}
+          path: |
+            outputs/*/*.mp4
+            outputs/*/social-copy.md
+            outputs/*/social-copy.json
+            outputs/*/segment-job.json
+          retention-days: 14
+          if-no-files-found: ignore

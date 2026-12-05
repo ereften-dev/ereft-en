@@ -1,0 +1,169 @@
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
+import { generateNewsVoiceover } from "./generate-voiceover.mjs";
+import { generateStudioAudio } from "./generate-sfx.mjs";
+import { buildLeagueSegment, buildPricesSegment, buildTop5Segment, cairoDateLabel } from "./segments.mjs";
+
+/**
+ * Daily fixed segments (owner 2026-12-06), one video each:
+ *   node scripts/run-segment.mjs --type=prices   gold and dollar (morning)
+ *   node scripts/run-segment.mjs --type=league   Egyptian league results (night)
+ *   node scripts/run-segment.mjs --type=top5     "أهم 5 أخبار النهاردة" (end of day)
+ * Options: --date=YYYY-MM-DD (league only), --voice=Name, --dry-run (no render).
+ * Output: outputs/<segment-...>/reel-9x16.mp4 + social-copy.md/json + segment-job.json.
+ * Nothing is published here.
+ */
+
+loadEnvFile();
+
+function parseArgs(argv) {
+  const args = { type: "", date: "", voice: "auto", concurrency: "2", dryRun: false };
+  for (const arg of argv.slice(2)) {
+    if (arg.startsWith("--type=")) args.type = arg.slice(7);
+    else if (arg.startsWith("--date=")) args.date = arg.slice(7);
+    else if (arg.startsWith("--voice=")) args.voice = arg.slice(8);
+    else if (arg.startsWith("--concurrency=")) args.concurrency = arg.slice(14);
+    else if (arg === "--dry-run") args.dryRun = true;
+  }
+  return args;
+}
+
+/** Row i is read by scriptLines[i + 1]; it appears when that line starts. */
+function rowStartTimes(scriptLines, rowCount, durationSec) {
+  const counts = scriptLines.map((l) => l.split(/\s+/).filter(Boolean).length);
+  const total = counts.reduce((a, b) => a + b, 0) || 1;
+  const starts = [];
+  let before = counts[0];
+  for (let i = 0; i < rowCount; i++) {
+    starts.push(Number(((before / total) * durationSec).toFixed(2)));
+    before += counts[i + 1] || 0;
+  }
+  return starts;
+}
+
+async function main() {
+  const args = parseArgs(process.argv);
+  const builders = {
+    prices: () => buildPricesSegment(),
+    league: () => buildLeagueSegment(args.date || undefined),
+    top5: () => buildTop5Segment(),
+  };
+  if (!builders[args.type]) {
+    throw new Error(`Unknown --type "${args.type}". Use prices, league or top5.`);
+  }
+
+  const brand = readJson(path.join(ROOT, "config", "brand.json"));
+  const segment = await builders[args.type]();
+  if (!segment) {
+    console.log("ℹ️  Nothing to make for this segment now. Exiting cleanly.");
+    return;
+  }
+
+  const jobId = `segment-${args.type}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
+  const outputDir = path.join(ROOT, "outputs", jobId);
+  fs.mkdirSync(outputDir, { recursive: true });
+  console.log(`\n📅 Segment "${segment.title}" with ${segment.rows.length} row(s)`);
+
+  // Same fixed brand voice as the news videos.
+  const voice = args.voice && args.voice !== "auto" ? args.voice : brand.voice?.defaultVoice || "Zephyr";
+  const voiceResult = await generateNewsVoiceover(segment.scriptLines, { ...(brand.voice || {}), voiceId: voice }, outputDir);
+
+  const audioPublicDir = path.join(ROOT, "studio", "public", "audio");
+  fs.rmSync(audioPublicDir, { recursive: true, force: true });
+  fs.mkdirSync(audioPublicDir, { recursive: true });
+  fs.copyFileSync(voiceResult.audioPath, path.join(audioPublicDir, voiceResult.audioFilename));
+
+  const fps = brand.video?.fps || 30;
+  const outroSec = brand.video?.outroSec || 2.4;
+  const totalSec = Math.min(
+    brand.video?.maxDurationSec || 50,
+    Math.max(brand.video?.minDurationSec || 12, voiceResult.durationSec + outroSec + 0.6)
+  );
+  generateStudioAudio(audioPublicDir, totalSec + 3);
+
+  const starts = rowStartTimes(segment.scriptLines, segment.rows.length, voiceResult.durationSec);
+  const props = {
+    brandName: brand.name,
+    tagline: brand.tagline,
+    outroCta: brand.outroCta,
+    segmentLabel: segment.label,
+    title: segment.title,
+    note: segment.note,
+    dateLabel: cairoDateLabel(),
+    rows: segment.rows.map((r, i) => ({ ...r, startSec: starts[i] })),
+    voiceoverFile: `audio/${voiceResult.audioFilename}`,
+    newsBedFile: "audio/news-bed.wav",
+    introStingFile: "audio/intro-sting.wav",
+    captions: voiceResult.captions,
+    durationInFrames: Math.ceil(totalSec * fps),
+    outroFrames: Math.ceil(outroSec * fps),
+  };
+
+  const propsPath = path.join(outputDir, "props.json");
+  writeJson(propsPath, props);
+  writeJson(path.join(outputDir, "segment-job.json"), {
+    jobId,
+    type: args.type,
+    createdAt: new Date().toISOString(),
+    voice,
+    durationSec: Number(totalSec.toFixed(2)),
+    dataSources: segment.sourceNote,
+    ...segment,
+  });
+  writeJson(path.join(outputDir, "social-copy.json"), { jobId, ...segment.social });
+  fs.writeFileSync(
+    path.join(outputDir, "social-copy.md"),
+    [
+      `# ${segment.title}`,
+      "",
+      `**الفقرة:** ${segment.label} | **البيانات من:** ${segment.sourceNote}`,
+      "",
+      "## السكريبت",
+      segment.scriptLines.map((l) => `- ${l}`).join("\n"),
+      "",
+      "## الكابشن",
+      segment.social.caption,
+      "",
+      "## الكابشن المختصر",
+      segment.social.shortCaption,
+      "",
+      "## الهاشتاجات",
+      segment.social.hashtags.join(" "),
+    ].join("\n"),
+    "utf8"
+  );
+
+  if (args.dryRun) {
+    console.log(`🧪 Dry run: props written to ${propsPath}, no render.`);
+    return;
+  }
+
+  const videoOutPath = path.join(outputDir, "reel-9x16.mp4");
+  const isWin = process.platform === "win32";
+  const renderArgs = [
+    "remotion",
+    "render",
+    "src/index.ts",
+    "EreftEnSegment",
+    videoOutPath,
+    `--props=${propsPath}`,
+    "--codec=h264",
+    "--crf=19",
+    "--pixel-format=yuv420p",
+    `--concurrency=${args.concurrency}`,
+  ];
+  console.log(`\n🎬 Rendering segment (${totalSec.toFixed(1)}s)...`);
+  execFileSync(isWin ? "npx.cmd" : "npx", isWin ? renderArgs.map((a) => (a.includes(" ") ? `"${a}"` : a)) : renderArgs, {
+    stdio: "inherit",
+    cwd: path.join(ROOT, "studio"),
+    shell: isWin,
+  });
+  console.log(`✅ Rendered segment -> ${videoOutPath}`);
+}
+
+main().catch((err) => {
+  console.error("❌ Segment Error:", err.message);
+  process.exit(1);
+});

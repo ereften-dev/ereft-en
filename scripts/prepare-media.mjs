@@ -97,10 +97,116 @@ async function fetchPexelsPhoto(keywords, destPath) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Pixabay (owner 2026-12-06): free stock videos and photos, commercial use OK.
+// Used only when the news itself has no sharp picture or video. Needs the
+// PIXABAY_API_KEY secret; without it this step is skipped.
+// ---------------------------------------------------------------------------
+async function pixabaySearch(kind, query) {
+  const apiKey = process.env.PIXABAY_API_KEY;
+  if (!apiKey || !query) return [];
+  const base = kind === "video" ? "https://pixabay.com/api/videos/" : "https://pixabay.com/api/";
+  const params = new URLSearchParams({ key: apiKey, q: query.slice(0, 100), safesearch: "true", per_page: "20" });
+  if (kind === "photo") {
+    params.set("image_type", "photo");
+    params.set("min_width", "1080");
+  }
+  try {
+    const res = await fetchWithTimeout(`${base}?${params}`, {}, 15000);
+    if (!res.ok) {
+      console.warn(`⚠️  Pixabay ${kind} search failed (${res.status})`);
+      return [];
+    }
+    const data = await res.json();
+    return Array.isArray(data?.hits) ? data.hits : [];
+  } catch (err) {
+    console.warn(`⚠️  Pixabay ${kind} search failed: ${err.message}`);
+    return [];
+  }
+}
+
+/** Search words from most to least specific: "a b c" -> "a b c", "a b", "a". */
+function queryLadder(keywords) {
+  const words = String(keywords || "").replace(/[^a-z0-9s-]/gi, " ").split(/s+/).filter(Boolean).slice(0, 4);
+  const out = [];
+  for (let n = words.length; n >= 1; n--) out.push(words.slice(0, n).join(" "));
+  return out;
+}
+
+async function fetchPixabayVideo(keywords, mediaPublicDir, clipDuration) {
+  if (!process.env.PIXABAY_API_KEY || !hasCommand("ffmpeg")) return null;
+  for (const q of queryLadder(keywords)) {
+    const hits = await pixabaySearch("video", q);
+    // Long enough clips first; skip tiny or huge files.
+    const usable = hits
+      .map((h) => {
+        const v = h.videos?.large?.url && h.videos.large.size < 60e6 ? h.videos.large : h.videos?.medium;
+        return v?.url && v.height >= 720 ? { hit: h, v } : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => Number(b.hit.duration >= 8) - Number(a.hit.duration >= 8));
+    for (const { hit, v } of usable.slice(0, 3)) {
+      const rawPath = path.join(mediaPublicDir, "raw-stock.mp4");
+      const finalPath = path.join(mediaPublicDir, "bg-video.mp4");
+      try {
+        await downloadBinary(v.url, rawPath);
+        // Fill the 1080x1920 frame (crop the sides) and loop short clips to the full length.
+        execFileSync(
+          "ffmpeg",
+          ["-y", "-stream_loop", "-1", "-i", rawPath, "-t", String(clipDuration), "-an",
+            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920", "-r", "30",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", finalPath],
+          { stdio: "ignore" }
+        );
+        fs.rmSync(rawPath, { force: true });
+        console.log(`✅ Pixabay stock video "${q}" (id ${hit.id}, by ${hit.user}) -> media/bg-video.mp4`);
+        return { file: "media/bg-video.mp4", credit: `Pixabay: فيديو ${hit.id} (${hit.user})` };
+      } catch (err) {
+        fs.rmSync(rawPath, { force: true });
+        console.warn(`⚠️  Pixabay video ${hit.id} failed: ${err.message}`);
+      }
+    }
+  }
+  return null;
+}
+
+async function fetchPixabayPhotos(keywords, mediaPublicDir) {
+  if (!process.env.PIXABAY_API_KEY) return null;
+  for (const q of queryLadder(keywords)) {
+    const hits = (await pixabaySearch("photo", q)).filter((h) => h.largeImageURL);
+    // Tall pictures first, they fill a 9:16 frame best.
+    hits.sort((a, b) => b.imageHeight / b.imageWidth - a.imageHeight / a.imageWidth);
+    const files = [];
+    const credits = [];
+    for (const hit of hits.slice(0, 5)) {
+      if (files.length >= 3) break;
+      const filename = `bg-image-${files.length}.jpg`;
+      const dest = path.join(mediaPublicDir, filename);
+      try {
+        await downloadBinary(hit.largeImageURL, dest);
+        if (!isSharpEnough(dest)) {
+          fs.rmSync(dest, { force: true });
+          continue;
+        }
+        files.push(`media/${filename}`);
+        credits.push(`${hit.id} (${hit.user})`);
+      } catch {
+        fs.rmSync(dest, { force: true });
+      }
+    }
+    if (files.length) {
+      console.log(`✅ ${files.length} Pixabay stock photo(s) for "${q}"`);
+      return { files, credit: `Pixabay: صور ${credits.join("، ")}` };
+    }
+  }
+  return null;
+}
+
 /**
  * Prepares visual media for Remotion inside studio/public/media/:
  *  - Mode "video":   downloads direct video or YouTube clip, trims/normalizes with ffmpeg (muted)
  *  - Mode "image":   downloads 1-3 news images (or article og:image, or Pexels portrait fallback)
+ *  - Mode "stock-video": Pixabay stock clip, already cropped to 1080x1920 (full screen)
  *  - Mode "kinetic": clean Remotion breaking-news motion graphics (guaranteed fallback!)
  */
 export async function prepareNewsMedia(sourceItem, visualKeywords, targetDurationSec, mediaPublicDir) {
@@ -217,7 +323,19 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
     }
   }
 
-  // 2c. If still no image, try Pexels stock photo fallback (if API key configured)
+  // 2c. No sharp picture from the news: Pixabay stock video, then Pixabay photos.
+  if (downloadedImages.length === 0) {
+    const stockVideo = await fetchPixabayVideo(visualKeywords, mediaPublicDir, clipDuration);
+    if (stockVideo) {
+      return { mediaMode: "stock-video", videoFile: stockVideo.file, imageFiles: [], credit: stockVideo.credit };
+    }
+    const stockPhotos = await fetchPixabayPhotos(visualKeywords, mediaPublicDir);
+    if (stockPhotos) {
+      return { mediaMode: "image", videoFile: null, imageFiles: stockPhotos.files, credit: stockPhotos.credit };
+    }
+  }
+
+  // 2d. If still no image, try Pexels stock photo fallback (if API key configured)
   if (downloadedImages.length === 0) {
     const pexelsDest = path.join(mediaPublicDir, "bg-image-0.jpg");
     const saved = await fetchPexelsPhoto(visualKeywords, pexelsDest);

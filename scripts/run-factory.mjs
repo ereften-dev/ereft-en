@@ -59,11 +59,15 @@ async function main() {
   }
 
   // 1. Select best story & generate Egyptian Arabic script
-  const scripted = await selectAndScriptNews(
-    candidates,
-    state.recentHeadlines || [],
-    args.manualNews
-  );
+  let scripted = await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews);
+  // Breaking news reported by one channel only is not used (owner 2026-12-06):
+  // ask Gemini once more without that story.
+  if (scripted?.unconfirmedBreakingId) {
+    scripted = await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [
+      scripted.unconfirmedBreakingId,
+    ]);
+    if (scripted?.unconfirmedBreakingId) scripted = null;
+  }
   if (!scripted) {
     console.log("ℹ️  No suitable news story selected this cycle. Exiting cleanly.");
     return;
@@ -77,11 +81,9 @@ async function main() {
   console.log(`   "${scripted.headline}"\n`);
 
   // 2. Choose voice & generate Egyptian Arabic voiceover
-  const voices = brand.voice?.voices || ["Zephyr"];
+  // One fixed brand voice (owner 2026-12-06); another voice only if picked by hand.
   const chosenVoice =
-    args.voice && args.voice !== "auto"
-      ? args.voice
-      : voices[Math.floor(Math.random() * voices.length)];
+    args.voice && args.voice !== "auto" ? args.voice : brand.voice?.defaultVoice || "Zephyr";
 
   const voiceResult = await generateNewsVoiceover(
     scripted.scriptLines,
@@ -124,7 +126,7 @@ async function main() {
     category: scripted.category,
     categoryBg: catStyle.bg,
     categoryFg: catStyle.fg,
-    isBreaking: scripted.isBreaking || scripted.category === "عاجل",
+    isBreaking: scripted.isBreaking,
     headline: scripted.headline,
     subheadline: scripted.subheadline,
     tickerText: scripted.tickerText,
@@ -137,6 +139,11 @@ async function main() {
     newsBedFile: "audio/news-bed.wav",
     introStingFile: "audio/intro-sting.wav",
     captions: voiceResult.captions,
+    hook: scripted.hook || "",
+    engagementQuestion: scripted.engagementQuestion || "",
+    keyNumber: scripted.keyNumber || null,
+    location: scripted.location || null,
+    mediaCredit: mediaPrep.credit || "",
     durationInFrames,
     outroFrames,
   };
@@ -167,6 +174,14 @@ async function main() {
     "",
     "## السكريبت (عامية مصرية)",
     scripted.scriptLines.map((l) => `- ${l}`).join("\n"),
+    "",
+    "## على الشاشة",
+    `- سؤال البداية: ${scripted.hook || "(مفيش)"}`,
+    `- الرقم: ${scripted.keyNumber ? `${scripted.keyNumber.prefix}${scripted.keyNumber.value} ${scripted.keyNumber.suffix} (${scripted.keyNumber.label})` : "(مفيش)"}`,
+    `- المكان: ${scripted.location ? scripted.location.name : "(مفيش)"}`,
+    `- سؤال التفاعل: ${scripted.engagementQuestion || "(مفيش)"}`,
+    ...(scripted.confirmedBy?.length ? [`- عاجل، أكدته كمان: ${scripted.confirmedBy.join("، ")}`] : []),
+    ...(mediaPrep.credit ? [`- الخلفية: ${mediaPrep.credit}`] : []),
     "",
     "## الكابشن (TikTok / Reels / Facebook / YouTube)",
     socialBundle.caption,

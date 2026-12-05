@@ -1,7 +1,8 @@
 import React from "react";
 import { Composition } from "remotion";
 import { NewsReel } from "./NewsReel";
-import type { NewsReelProps } from "./types";
+import { SegmentReel } from "./SegmentReel";
+import type { NewsReelProps, SegmentReelProps } from "./types";
 
 const defaultProps: NewsReelProps = {
   brandName: "عرفت إن؟",
@@ -30,8 +31,46 @@ const defaultProps: NewsReelProps = {
   outroFrames: 72,
 };
 
+const segmentDefaults: SegmentReelProps = {
+  brandName: "عرفت إن؟",
+  tagline: "أخبار مصر والشرق الأوسط في السريع",
+  outroCta: "عشان تبقى أول واحد يعرف… تابع عرفت إن؟",
+  segmentLabel: "أسعار النهاردة",
+  title: "سعر الدهب والدولار النهاردة",
+  note: "أسعار عالمية محسوبة بالجنيه",
+  dateLabel: "اليوم",
+  rows: [
+    { kind: "price", label: "الدولار", value: 53.92, decimals: 2, suffix: "جنيه", startSec: 2 },
+    { kind: "price", label: "جرام دهب عيار 21", value: 5757, decimals: 0, suffix: "جنيه", startSec: 4 },
+  ],
+  voiceoverFile: null,
+  newsBedFile: null,
+  introStingFile: null,
+  captions: [],
+  durationInFrames: 300,
+  outroFrames: 72,
+};
+
+const clampFrames = (n: unknown) => Math.max(180, Math.min(2100, Number(n) || 300));
+
 export const RemotionRoot: React.FC = () => {
   return (
+    <>
+    <Composition
+      id="EreftEnSegment"
+      component={SegmentReel}
+      durationInFrames={segmentDefaults.durationInFrames}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={segmentDefaults}
+      calculateMetadata={({ props }) => ({
+        durationInFrames: clampFrames(props.durationInFrames),
+        fps: 30,
+        width: 1080,
+        height: 1920,
+      })}
+    />
     <Composition
       id="EreftEnNewsReel"
       component={NewsReel}
@@ -50,5 +89,6 @@ export const RemotionRoot: React.FC = () => {
         };
       }}
     />
+    </>
   );
 };
