@@ -76,7 +76,7 @@ ${JSON.stringify(topCandidates, null, 2)}
 
 3. Choose ONE category from: "عاجل", "مصر", "الشرق الأوسط", "اقتصاد", "تكنولوجيا", "رياضة", "ترند".
 4. Provide 2-3 clean English visual keywords (for stock photo fallback if the item has no media).
-5. Write tailored social media captions + hashtags in Egyptian Arabic for TikTok, Instagram, Facebook, YouTube Shorts, Threads, and X — always crediting the source ("المصدر: <sourceName>").
+5. Write tailored social media captions + hashtags in Egyptian Arabic for TikTok, Instagram, Facebook, YouTube Shorts, Threads, and X — do NOT mention the source or any news outlet name.
 
 Respond ONLY with valid JSON matching this exact schema (no markdown fences):
 {
@@ -96,8 +96,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   ],
   "socialCopy": {
     "title": "عنوان مناسب ليوتيوب وتيك توك (أقل من 85 حرف)",
-    "caption": "كابشن جذاب بالعامية المصرية + سؤال للتفاعل في التعليقات + المصدر",
-    "shortCaption": "نسخة مختصرة أقل من 220 حرف لـ X و Threads + المصدر",
+    "caption": "كابشن جذاب بالعامية المصرية + سؤال للتفاعل في التعليقات (من غير ذكر المصدر)",
+    "shortCaption": "نسخة مختصرة أقل من 220 حرف لـ X و Threads (من غير ذكر المصدر)",
     "hashtags": ["#عرفت_إن", "#أخبار_مصر", "#الشرق_الأوسط", "#عاجل"]
   }
 }
@@ -156,8 +156,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     scriptLines: Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : [],
     socialCopy: parsed.socialCopy || {
       title: parsed.headline,
-      caption: `${parsed.headline}\n\nالمصدر: ${chosen.sourceName}`,
-      shortCaption: `${parsed.headline} — المصدر: ${chosen.sourceName}`,
+      caption: parsed.headline,
+      shortCaption: parsed.headline,
       hashtags: ["#عرفت_إن", "#أخبار_مصر", "#الشرق_الأوسط"],
     },
   };
