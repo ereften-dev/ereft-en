@@ -20,3 +20,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-05 | Claude | New motion graphics and fonts (Alexandria + IBM Plex Sans Arabic, bundled) in the video template | studio/src/NewsReel.tsx, studio/public/fonts, studio/package.json
 2026-12-06 | Claude | Third GitHub test run with the new template worked; issues noted | TASKS.md
 2026-12-06 | Claude | Gemini script strictly fact-locked (no invented lines); shortest video 12 s | scripts/select-and-script.mjs, config/brand.json
+2026-12-06 | Claude | Pictures under 600 px (short side) are no longer used (Telegram 180-320 px stills looked blurry and carried other channels logos) | scripts/prepare-media.mjs
