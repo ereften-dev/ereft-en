@@ -1,0 +1,238 @@
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
+import { fetchAllFreshNews } from "./fetchers/index.mjs";
+import { selectAndScriptNews } from "./select-and-script.mjs";
+import { generateNewsVoiceover } from "./generate-voiceover.mjs";
+import { prepareNewsMedia } from "./prepare-media.mjs";
+import { generateStudioAudio } from "./generate-sfx.mjs";
+
+loadEnvFile();
+
+function parseArgs(argv) {
+  const args = {
+    manualNews: "",
+    voice: "auto",
+    concurrency: "2",
+    dryRun: false,
+  };
+  for (const arg of argv.slice(2)) {
+    if (arg.startsWith("--manual-news=")) args.manualNews = arg.slice("--manual-news=".length);
+    else if (arg.startsWith("--voice=")) args.voice = arg.slice("--voice=".length);
+    else if (arg.startsWith("--concurrency=")) args.concurrency = arg.slice("--concurrency=".length);
+    else if (arg === "--dry-run") args.dryRun = true;
+  }
+  return args;
+}
+
+function formatCairoDate() {
+  try {
+    return new Intl.DateTimeFormat("ar-EG", {
+      timeZone: "Africa/Cairo",
+      day: "numeric",
+      month: "long",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+async function main() {
+  const args = parseArgs(process.argv);
+  const brand = readJson(path.join(ROOT, "config", "brand.json"));
+  const statePath = path.join(ROOT, "state", "seen-news.json");
+  const state = readJson(statePath, { seenIds: [], recentHeadlines: [], lastRunAt: null });
+
+  let candidates = [];
+  if (!args.manualNews) {
+    const fetched = await fetchAllFreshNews();
+    candidates = fetched.fresh;
+    if (candidates.length === 0) {
+      console.log("ℹ️  No fresh unseen news found in this cycle. Exiting cleanly.");
+      return;
+    }
+  } else {
+    console.log("✍️  Running in manual news mode.");
+  }
+
+  // 1. Select best story & generate Egyptian Arabic script
+  const scripted = await selectAndScriptNews(
+    candidates,
+    state.recentHeadlines || [],
+    args.manualNews
+  );
+  if (!scripted) {
+    console.log("ℹ️  No suitable news story selected this cycle. Exiting cleanly.");
+    return;
+  }
+
+  const jobId = `news-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
+  const outputDir = path.join(ROOT, "outputs", jobId);
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  console.log(`\n📰 Selected Story [${scripted.category}] from ${scripted.sourceItem.sourceName}:`);
+  console.log(`   "${scripted.headline}"\n`);
+
+  // 2. Choose voice & generate Egyptian Arabic voiceover
+  const voices = brand.voice?.voices || ["Zephyr"];
+  const chosenVoice =
+    args.voice && args.voice !== "auto"
+      ? args.voice
+      : voices[Math.floor(Math.random() * voices.length)];
+
+  const voiceResult = await generateNewsVoiceover(
+    scripted.scriptLines,
+    { ...(brand.voice || {}), voiceId: chosenVoice },
+    outputDir
+  );
+
+  // 3. Prepare audio & visual media inside studio/public/
+  const audioPublicDir = path.join(ROOT, "studio", "public", "audio");
+  const mediaPublicDir = path.join(ROOT, "studio", "public", "media");
+  fs.rmSync(audioPublicDir, { recursive: true, force: true });
+  fs.mkdirSync(audioPublicDir, { recursive: true });
+
+  fs.copyFileSync(voiceResult.audioPath, path.join(audioPublicDir, voiceResult.audioFilename));
+
+  const fps = brand.video?.fps || 30;
+  const outroSec = brand.video?.outroSec || 2.4;
+  const totalSec = Math.min(
+    brand.video?.maxDurationSec || 50,
+    Math.max(brand.video?.minDurationSec || 18, voiceResult.durationSec + outroSec + 0.6)
+  );
+  const durationInFrames = Math.ceil(totalSec * fps);
+  const outroFrames = Math.ceil(outroSec * fps);
+
+  generateStudioAudio(audioPublicDir, totalSec + 3);
+
+  const mediaPrep = await prepareNewsMedia(
+    scripted.sourceItem,
+    scripted.visualKeywords,
+    totalSec,
+    mediaPublicDir
+  );
+
+  // 4. Build Remotion props & save metadata
+  const catStyle = brand.categories?.[scripted.category] || { bg: "#E63946", fg: "#FFFFFF" };
+  const remotionProps = {
+    brandName: brand.name,
+    tagline: brand.tagline,
+    outroCta: brand.outroCta,
+    category: scripted.category,
+    categoryBg: catStyle.bg,
+    categoryFg: catStyle.fg,
+    isBreaking: scripted.isBreaking || scripted.category === "عاجل",
+    headline: scripted.headline,
+    subheadline: scripted.subheadline,
+    tickerText: scripted.tickerText,
+    sourceName: scripted.sourceItem.sourceName,
+    dateLabel: formatCairoDate(),
+    mediaMode: mediaPrep.mediaMode,
+    videoFile: mediaPrep.videoFile,
+    imageFiles: mediaPrep.imageFiles,
+    voiceoverFile: `audio/${voiceResult.audioFilename}`,
+    newsBedFile: "audio/news-bed.wav",
+    introStingFile: "audio/intro-sting.wav",
+    captions: voiceResult.captions,
+    durationInFrames,
+    outroFrames,
+  };
+
+  const propsPath = path.join(outputDir, "props.json");
+  writeJson(propsPath, remotionProps);
+  writeJson(path.join(outputDir, "news-job.json"), {
+    jobId,
+    createdAt: new Date().toISOString(),
+    voice: chosenVoice,
+    mediaMode: mediaPrep.mediaMode,
+    durationSec: Number(totalSec.toFixed(2)),
+    ...scripted,
+  });
+
+  // Save social copy bundle (JSON + readable Markdown)
+  const socialBundle = {
+    jobId,
+    sourceName: scripted.sourceItem.sourceName,
+    sourceUrl: scripted.sourceItem.url,
+    ...scripted.socialCopy,
+  };
+  writeJson(path.join(outputDir, "social-copy.json"), socialBundle);
+  const md = [
+    `# ${scripted.headline}`,
+    "",
+    `**التصنيف:** ${scripted.category} | **المصدر:** ${scripted.sourceItem.sourceName}`,
+    "",
+    "## السكريبت (عامية مصرية)",
+    scripted.scriptLines.map((l) => `- ${l}`).join("\n"),
+    "",
+    "## الكابشن (TikTok / Reels / Facebook / YouTube)",
+    socialBundle.caption,
+    "",
+    "## الكابشن المختصر (X / Threads)",
+    socialBundle.shortCaption,
+    "",
+    "## الهاشتاجات",
+    (socialBundle.hashtags || []).join(" "),
+  ].join("\n");
+  fs.writeFileSync(path.join(outputDir, "social-copy.md"), md, "utf8");
+
+  // 5. Render 9:16 video with Remotion
+  const videoOutPath = path.join(outputDir, "reel-9x16.mp4");
+  if (!args.dryRun) {
+    console.log(`\n🎬 Rendering 9:16 News Reel (${totalSec.toFixed(1)}s, ${durationInFrames} frames)...`);
+    const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
+    execFileSync(
+      npxCmd,
+      [
+        "--prefix",
+        path.join(ROOT, "studio"),
+        "remotion",
+        "render",
+        "src/index.ts",
+        "EreftEnNewsReel",
+        videoOutPath,
+        `--props=${propsPath}`,
+        "--codec=h264",
+        "--crf=19",
+        "--pixel-format=yuv420p",
+        `--concurrency=${args.concurrency}`,
+      ],
+      { stdio: "inherit" }
+    );
+    console.log(`✅ Rendered video -> ${videoOutPath}`);
+
+    // Mark latest job for Postiz publisher
+    fs.writeFileSync(
+      path.join(ROOT, "outputs", ".latest-job"),
+      path.relative(ROOT, outputDir).replace(/\\/g, "/"),
+      "utf8"
+    );
+
+    // Update seen-news.json so this story is never repeated
+    const nextSeenIds = [
+      scripted.sourceItem.id,
+      ...(state.seenIds || []).filter((id) => id !== scripted.sourceItem.id),
+    ].slice(0, 400);
+    const nextHeadlines = [
+      scripted.headline,
+      ...(state.recentHeadlines || []).filter((h) => h !== scripted.headline),
+    ].slice(0, 40);
+
+    writeJson(statePath, {
+      seenIds: nextSeenIds,
+      recentHeadlines: nextHeadlines,
+      lastRunAt: new Date().toISOString(),
+    });
+    console.log(`💾 Updated state/seen-news.json`);
+  } else {
+    console.log("🧪 Dry run complete — skipped Remotion render & state update.");
+  }
+}
+
+main().catch((err) => {
+  console.error("❌ News Factory Error:", err.message);
+  process.exit(1);
+});

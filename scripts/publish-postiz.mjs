@@ -1,0 +1,218 @@
+/**
+ * Postiz Auto-Publisher for عرفت إن؟ (Ereft En)
+ * Uploads the 9:16 news reel once to Postiz and publishes/schedules/drafts
+ * across connected social channels.
+ *
+ * Required Env Vars / GitHub Secrets:
+ *   POSTIZ_URL                      e.g. https://social.yourdomain.com
+ *   POSTIZ_API_KEY                  from Postiz Settings -> API
+ *   POSTIZ_MODE                     "now" (default), "schedule" (+5m), or "draft"
+ *   POSTIZ_ALLOWED_INTEGRATION_IDS  (recommended if sharing Postiz with the owner's other project)
+ *                                   comma-separated Postiz integration IDs for عرفت إن؟
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { ROOT, loadEnvFile, readJson } from "./lib/env.mjs";
+
+loadEnvFile();
+
+function normalizeApiBase(baseUrl) {
+  const clean = baseUrl.replace(/\/+$/, "");
+  if (clean.endsWith("/public/v1")) return clean;
+  if (clean.endsWith("/api")) return `${clean}/public/v1`;
+  return `${clean}/api/public/v1`;
+}
+
+async function postizFetch(baseUrl, apiKey, endpoint, options = {}) {
+  const url = `${normalizeApiBase(baseUrl)}${endpoint}`;
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      Authorization: apiKey,
+      ...(options.headers || {}),
+    },
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Postiz API ${endpoint} (${res.status}): ${errText}`);
+  }
+  return res.json();
+}
+
+async function uploadMediaToPostiz(baseUrl, apiKey, filePath) {
+  const form = new FormData();
+  const buffer = fs.readFileSync(filePath);
+  const blob = new Blob([buffer], { type: "video/mp4" });
+  form.append("file", blob, path.basename(filePath));
+
+  const res = await fetch(`${normalizeApiBase(baseUrl)}/upload`, {
+    method: "POST",
+    headers: { Authorization: apiKey },
+    body: form,
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Postiz upload failed (${res.status}): ${errText}`);
+  }
+  return res.json();
+}
+
+function buildProviderSettings(integIdentifier, copyBundle) {
+  const id = (integIdentifier || "").toLowerCase();
+  const rawTitle = (copyBundle.title || "عرفت إن؟").replace(/\s+/g, " ").trim();
+
+  if (id === "youtube") {
+    return {
+      __type: integIdentifier,
+      title: rawTitle.slice(0, 100),
+      type: process.env.YOUTUBE_PRIVACY || "public",
+      selfDeclaredMadeForKids: "no",
+    };
+  }
+  if (id === "instagram" || id === "instagram-standalone") {
+    return { __type: integIdentifier, post_type: "post" };
+  }
+  if (id === "tiktok" || id === "tiktok-business") {
+    return {
+      __type: integIdentifier,
+      title: rawTitle.slice(0, 90),
+      privacy_level: process.env.TIKTOK_PRIVACY_LEVEL || "PUBLIC_TO_EVERYONE",
+      duet: true,
+      stitch: true,
+      comment: true,
+      autoAddMusic: "no",
+      brand_content_toggle: false,
+      brand_organic_toggle: false,
+      content_posting_method: "DIRECT_POST",
+    };
+  }
+  if (id === "facebook") {
+    return { __type: integIdentifier, post_type: "post", title: rawTitle.slice(0, 100) };
+  }
+  return { __type: integIdentifier };
+}
+
+function formatCaptionForProvider(integIdentifier, copyBundle) {
+  const id = (integIdentifier || "").toLowerCase();
+  const tags = Array.isArray(copyBundle.hashtags) ? copyBundle.hashtags.join(" ") : "";
+  const isShort = id === "x" || id === "threads";
+  const base = isShort ? copyBundle.shortCaption || copyBundle.caption : copyBundle.caption;
+  const full = [base, tags].filter(Boolean).join("\n\n");
+
+  const limits = { x: 275, threads: 495, tiktok: 1950, instagram: 2150 };
+  const limit = limits[id];
+  if (!limit || full.length <= limit) return full;
+  return `${full.slice(0, limit - 1).trimEnd()}…`;
+}
+
+async function main() {
+  const outputDirArg = process.argv[2];
+  if (!outputDirArg) {
+    console.error("Usage: node scripts/publish-postiz.mjs <outputs/jobId>");
+    process.exit(1);
+  }
+
+  const baseUrl = process.env.POSTIZ_URL;
+  const apiKey = process.env.POSTIZ_API_KEY;
+  const mode = (process.env.POSTIZ_MODE || "now").toLowerCase();
+
+  if (!baseUrl || !apiKey) {
+    console.log("ℹ️  POSTIZ_URL or POSTIZ_API_KEY not set — skipping Postiz publish.");
+    return;
+  }
+
+  const outputDir = path.resolve(ROOT, outputDirArg);
+  const routing = readJson(path.join(ROOT, "config", "postiz-routing.json"));
+  const copyBundle = readJson(path.join(outputDir, "social-copy.json"));
+  const videoPath = path.join(outputDir, routing.videoFile || "reel-9x16.mp4");
+
+  if (!fs.existsSync(videoPath)) {
+    throw new Error(`Rendered video not found at ${videoPath}`);
+  }
+
+  console.log(`📡 Connecting to Postiz at ${baseUrl}...`);
+  const allIntegrations = await postizFetch(baseUrl, apiKey, "/integrations");
+  if (!Array.isArray(allIntegrations) || allIntegrations.length === 0) {
+    console.warn("⚠️  No connected social channels found in Postiz.");
+    return;
+  }
+
+  // Optional allow-list so sharing Postiz with the owner's other project never cross-posts!
+  const envAllowed = (process.env.POSTIZ_ALLOWED_INTEGRATION_IDS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const allowedIds = new Set([...(routing.allowedIntegrationIds || []), ...envAllowed]);
+  const namePatterns = (routing.allowedAccountNamePatterns || []).map((p) => p.toLowerCase());
+
+  const integrations = allIntegrations.filter((i) => {
+    if (i.disabled) return false;
+    if (allowedIds.size > 0 && !allowedIds.has(String(i.id))) return false;
+    if (
+      namePatterns.length > 0 &&
+      !namePatterns.some((pat) => String(i.name || "").toLowerCase().includes(pat))
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  if (integrations.length === 0) {
+    console.warn("⚠️  No Postiz integrations matched allowed filters.");
+    return;
+  }
+  console.log(
+    `   ↳ Target channels: ${integrations.map((i) => `${i.identifier}(${i.name}:${i.id})`).join(", ")}`
+  );
+
+  console.log(`⬆️  Uploading ${path.basename(videoPath)} to Postiz...`);
+  const mediaObj = await uploadMediaToPostiz(baseUrl, apiKey, videoPath);
+
+  const postType = mode === "draft" ? "draft" : mode === "schedule" ? "schedule" : "now";
+  const publishDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+
+  let createdCount = 0;
+  for (const [channelKey, route] of Object.entries(routing.channels || {})) {
+    const matching = integrations.filter((i) => {
+      const id = (i.identifier || "").toLowerCase();
+      return id === route.postizIntegration || id.startsWith(`${route.postizIntegration}-`);
+    });
+    if (matching.length === 0) continue;
+
+    const payload = {
+      type: postType,
+      date: publishDate,
+      shortLink: false,
+      tags: [],
+      posts: matching.map((integ) => ({
+        integration: { id: integ.id },
+        value: [
+          {
+            content: formatCaptionForProvider(integ.identifier, copyBundle),
+            image: [{ id: mediaObj.id, path: mediaObj.path }],
+          },
+        ],
+        settings: buildProviderSettings(integ.identifier, copyBundle),
+      })),
+    };
+
+    try {
+      await postizFetch(baseUrl, apiKey, "/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      createdCount += matching.length;
+      console.log(`   ✅ [${postType.toUpperCase()}] ${channelKey} -> ${matching.length} account(s)`);
+    } catch (err) {
+      console.warn(`   ⚠️  Failed to post to ${channelKey}: ${err.message}`);
+    }
+  }
+
+  console.log(`\n🚀 Postiz publishing done: ${createdCount} post(s) sent as [${postType}].`);
+}
+
+main().catch((err) => {
+  console.error("❌ Postiz publisher error:", err.message);
+  process.exit(1);
+});
