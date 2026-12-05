@@ -19,7 +19,8 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [ ] Not asked yet: Masrawy link or another Egyptian site; turn off AlArabiya_Eg.
 - [x] Claude 2026-12-05: first manual run on GitHub (run 47570979613, Postiz off): fetch, Gemini script (`gemini-3.5-flash-lite`) and Gemini voice (`gemini-3.8-flash-lite-tts`, voice Sulafat) all worked; the render failed because Remotion was started from the repo root, not `studio/`. Fixed in `scripts/run-factory.mjs` (runs inside `studio/`; also works on Windows). Checked by rendering the same story on the PC: 23 s video OK.
 - [ ] Seen in the test: Sky News RSS gives a tiny picture (95x53 in its URL), so the background is blurry; a bigger size can likely be asked for.
-- [ ] Next step (owner's OK first): run it again on GitHub with Postiz off.
+- [x] Claude 2026-12-05: second GitHub run (Postiz off) worked end to end: 25 s video `reel-9x16.mp4` (4.5 MB) in the artifact; the bot recorded the story in `state/seen-news.json` (pulled to the PC). Render took about 1.5 minutes.
+- [ ] Seen in run 2: Gemini wrote a Persian letter in the caption ("شارکنا" with ک); the same Sky News story was picked again because run 1 failed before recording it (expected).
 - [x] Claude 2026-12-05: "اقفله لحد ما نجرب" — the 3-hour automatic run is off (commented out in `.github/workflows/news-factory.yml`); runs only by hand from Actions until the owner says to turn it back on.
 - [ ] Owner decides: start with the channel list in `config/sources.json` or with a local test render (`reel-9x16.mp4`).
 - [!] Postiz (which Postiz, publishing, its schedule): owner said "متعملش اى حاجه فى موضوع جدوله postiz". Do not touch until he brings it up.
