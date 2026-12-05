@@ -21,6 +21,50 @@ async function downloadBinary(url, destPath) {
   return destPath;
 }
 
+/** Width and height of a JPEG, PNG or WebP file (null if unknown). */
+export function imageSize(filePath) {
+  try {
+    const b = fs.readFileSync(filePath);
+    if (b[0] === 0x89 && b.toString("ascii", 1, 4) === "PNG") {
+      return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    }
+    if (b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
+      const kind = b.toString("ascii", 12, 16);
+      if (kind === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+      if (kind === "VP8 ") return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+      if (kind === "VP8L") {
+        const bits = b.readUInt32LE(21);
+        return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+      }
+    }
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i < b.length - 9) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+          return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+        }
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch {
+    // unreadable: treat as unknown
+  }
+  return null;
+}
+
+// The video is 1080x1920 and pictures fill it. A picture whose short side is
+// under this many pixels would be blown up more than ~2x and look blurry
+// (Telegram's public pages give 180-320 px pictures), so it is not used.
+const MIN_IMAGE_SHORT_SIDE = 600;
+
+function isSharpEnough(filePath) {
+  const size = imageSize(filePath);
+  if (!size) return false;
+  return Math.min(size.w, size.h) >= MIN_IMAGE_SHORT_SIDE;
+}
+
 async function fetchOgImage(articleUrl) {
   if (!articleUrl) return null;
   try {
@@ -138,8 +182,15 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
   const downloadedImages = [];
   for (let i = 0; i < imageItems.length; i++) {
     try {
-      const filename = `bg-image-${i}.jpg`;
-      await downloadBinary(imageItems[i].url, path.join(mediaPublicDir, filename));
+      const filename = `bg-image-${downloadedImages.length}.jpg`;
+      const dest = path.join(mediaPublicDir, filename);
+      await downloadBinary(imageItems[i].url, dest);
+      if (!isSharpEnough(dest)) {
+        const s = imageSize(dest);
+        console.log(`ℹ️  Image #${i} skipped: too small (${s ? `${s.w}x${s.h}` : "unknown size"}), it would look blurry.`);
+        fs.rmSync(dest, { force: true });
+        continue;
+      }
       downloadedImages.push(`media/${filename}`);
     } catch (err) {
       console.warn(`⚠️  Image #${i} download failed: ${err.message}`);
@@ -156,8 +207,10 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
     const ogUrl = await fetchOgImage(ogPageUrl);
     if (ogUrl) {
       try {
-        await downloadBinary(ogUrl, path.join(mediaPublicDir, "bg-image-0.jpg"));
-        downloadedImages.push("media/bg-image-0.jpg");
+        const dest = path.join(mediaPublicDir, "bg-image-0.jpg");
+        await downloadBinary(ogUrl, dest);
+        if (isSharpEnough(dest)) downloadedImages.push("media/bg-image-0.jpg");
+        else fs.rmSync(dest, { force: true });
       } catch {
         // ignore and continue to fallback
       }
