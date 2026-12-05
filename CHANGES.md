@@ -16,3 +16,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-05 | Claude | Telegram: photos, video frames, link pictures, article link; no t.me logo as picture; &rlm; removed | scripts/fetchers/telegram.mjs, scripts/prepare-media.mjs, scripts/lib/env.mjs
 2026-12-05 | Claude | Render now runs inside studio/ (first GitHub test failed there); checked with a local render | scripts/run-factory.mjs
 2026-12-05 | Claude | Second GitHub test run worked end to end (video made, story recorded) | TASKS.md
+2026-12-05 | Claude | Bigger pictures from Sky News (1900x1069) and BBC (1536) instead of thumbnails | scripts/fetchers/rss.mjs

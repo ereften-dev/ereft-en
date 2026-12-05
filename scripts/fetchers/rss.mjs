@@ -9,6 +9,21 @@ function extractTag(xml, tagName) {
   return match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
 }
 
+/**
+ * Feeds send small thumbnails; the video is 1080x1920, so ask the site for a
+ * big copy of the same picture (checked 2026-12-05):
+ *  - Sky News Arabia: .../images/v1/YYYY/MM/DD/<id>/95/53/<file>  -> 1900/1069
+ *  - BBC Arabic:      ichef.bbci.co.uk/ace/ws/240/...             -> ws/1536
+ */
+export function biggerImageUrl(url) {
+  return String(url || "")
+    .replace(
+      /^(https?:\/\/images\.skynewsarabia\.com\/images\/v1\/\d{4}\/\d{2}\/\d{2}\/\d+\/)\d+\/\d+\//i,
+      "$11900/1069/"
+    )
+    .replace(/^(https?:\/\/ichef\.bbci\.co\.uk\/ace\/ws\/)\d+\//i, "$11536/");
+}
+
 function extractMediaFromItem(itemXml) {
   const media = [];
 
@@ -22,7 +37,7 @@ function extractMediaFromItem(itemXml) {
     if (url) {
       media.push({
         type: /video/i.test(type) ? "video" : "image",
-        url: decodeHtmlEntities(url),
+        url: biggerImageUrl(decodeHtmlEntities(url)),
       });
     }
   }
@@ -36,7 +51,7 @@ function extractMediaFromItem(itemXml) {
     if (url && !media.some((x) => x.url === url)) {
       media.push({
         type: /video/i.test(medium) ? "video" : "image",
-        url: decodeHtmlEntities(url),
+        url: biggerImageUrl(decodeHtmlEntities(url)),
       });
     }
   }
@@ -44,8 +59,8 @@ function extractMediaFromItem(itemXml) {
   // Inline <img src="..."> inside description/content
   const decoded = decodeHtmlEntities(itemXml);
   const imgMatch = decoded.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-  if (imgMatch && !media.some((x) => x.url === imgMatch[1])) {
-    media.push({ type: "image", url: imgMatch[1] });
+  if (imgMatch && !media.some((x) => x.url === biggerImageUrl(imgMatch[1]))) {
+    media.push({ type: "image", url: biggerImageUrl(imgMatch[1]) });
   }
 
   return media;
