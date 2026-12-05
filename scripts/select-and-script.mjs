@@ -66,13 +66,20 @@ ${JSON.stringify(topCandidates, null, 2)}
    - Strongly prefer items that have video or image media when quality is similar.
    - REJECT ads, sponsored promos, unverified rumors, graphic gore, hate speech, or anything semantically duplicating RECENTLY PUBLISHED HEADLINES.
    - If ALL candidates are duplicates or unsafe, return { "skip": true, "reason": "..." }.
+   - When two stories are similar in impact, prefer the one whose text gives MORE concrete facts.
 
 2. Write a punchy, engaging short-form news script in **light, natural Cairo Egyptian Arabic (عامية مصرية خفيفة ومثقفة)**:
-   - Length: 55 to 85 Arabic words (about 25 to 38 seconds spoken).
    - MUST start naturally with a hook like "عرفت إن..." (e.g. "عرفت إن البنك المركزي النهاردة..." or "عرفت إن فيه قرار جديد...").
-   - FACT-LOCKED: ONLY report facts explicitly present in the chosen candidate item. NEVER invent statistics, quotes, or details.
-   - Break the script into 4 to 6 short spoken lines (each 8–16 words).
-   - End the final line with a natural CTA like: "${brand.outroCta}"
+   - STRICTLY FACT-LOCKED (most important rule):
+     * Every sentence must restate a fact that is written in the chosen item's title or text. You may only rephrase it in Egyptian Arabic.
+     * NEVER add anything that is not written there: no investigations, officials, reactions, reasons, consequences, numbers, places, times, names, background or "expected" next steps.
+     * NEVER use filler that sounds like news, e.g. "التحقيقات جارية", "الجهات المختصة بتتابع", "وسط حالة من القلق", "ومتوقع إن", unless the item itself says it.
+     * If the item gives only one or two facts, write a SHORT script. Do not stretch it.
+   - Length: as long as the facts allow, from about 20 up to 85 Arabic words. Fewer facts = fewer words.
+   - Break the script into 2 to 6 short spoken lines (each 6–16 words), plus the final CTA line.
+   - End with the CTA as its own final line: "${brand.outroCta}"
+   - The same fact lock applies to headline, subheadline, tickerText and the social captions: nothing that is not in the item.
+   - Before answering, check each line against the item text and delete any line that adds information.
 
 3. Choose ONE category from: "عاجل", "مصر", "الشرق الأوسط", "اقتصاد", "تكنولوجيا", "رياضة", "ترند".
 4. Provide 2-3 clean English visual keywords (for stock photo fallback if the item has no media).

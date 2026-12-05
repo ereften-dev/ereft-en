@@ -34,7 +34,7 @@
     "fps": 30,
     "width": 1080,
     "height": 1920,
-    "minDurationSec": 18,
+    "minDurationSec": 12,
     "maxDurationSec": 50,
     "outroSec": 2.4
   }
