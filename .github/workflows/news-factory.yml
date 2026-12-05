@@ -1,9 +1,10 @@
 name: عرفت إن؟ — Autonomous News Video Factory
 
 on:
-  # Runs automatically every 3 hours (Egypt & Middle East news cycles)
-  schedule:
-    - cron: "0 */3 * * *"
+  # Automatic run every 3 hours: OFF until the owner tests it by hand (owner 2026-12-05).
+  # To turn it back on, remove the "# " from the next two lines.
+  # schedule:
+  #   - cron: "0 */3 * * *"
 
   # Manual trigger in GitHub Actions tab
   workflow_dispatch:
