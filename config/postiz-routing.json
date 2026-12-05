@@ -1,0 +1,32 @@
+{
+  "brandName": "عرفت إن؟",
+  "videoFile": "reel-9x16.mp4",
+  "allowedIntegrationIds": [],
+  "allowedAccountNamePatterns": [],
+  "channels": {
+    "tiktok": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "tiktok"
+    },
+    "instagram_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "instagram"
+    },
+    "facebook_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "facebook"
+    },
+    "youtube_shorts": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "youtube"
+    },
+    "threads": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "threads"
+    },
+    "x": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "x"
+    }
+  }
+}

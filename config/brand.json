@@ -1,0 +1,41 @@
+{
+  "name": "عرفت إن؟",
+  "englishName": "Ereft En",
+  "slug": "ereft-en",
+  "tagline": "أخبار مصر والشرق الأوسط في السريع",
+  "outroCta": "عشان تبقى أول واحد يعرف… تابع عرفت إن؟",
+  "regionFocus": "مصر والشرق الأوسط",
+  "colors": {
+    "bgDark": "#0B0F19",
+    "bgCard": "#131A2A",
+    "accentRed": "#E63946",
+    "accentGold": "#FFB703",
+    "textPrimary": "#FFFFFF",
+    "textMuted": "#CBD5E1"
+  },
+  "categories": {
+    "عاجل": { "bg": "#E63946", "fg": "#FFFFFF" },
+    "مصر": { "bg": "#D90429", "fg": "#FFFFFF" },
+    "الشرق الأوسط": { "bg": "#F77F00", "fg": "#0B0F19" },
+    "اقتصاد": { "bg": "#2A9D8F", "fg": "#FFFFFF" },
+    "تكنولوجيا": { "bg": "#3A86FF", "fg": "#FFFFFF" },
+    "رياضة": { "bg": "#10B981", "fg": "#0B0F19" },
+    "ترند": { "bg": "#FFB703", "fg": "#0B0F19" }
+  },
+  "voice": {
+    "engine": "gemini",
+    "model": "gemini-2.5-flash-preview-tts",
+    "voices": ["Aoede", "Zephyr", "Kore", "Sulafat"],
+    "defaultVoice": "Zephyr",
+    "edgeFallbackVoice": "ar-EG-ShakirNeural",
+    "styleInstructions": "Read aloud in energetic, clear, natural Cairo Egyptian Arabic like a smart, engaging Egyptian short-form news explainer. Crisp pacing, lively curiosity on the opening question 'عرفت إن', confident delivery on facts, never robotic or monotone."
+  },
+  "video": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "minDurationSec": 18,
+    "maxDurationSec": 50,
+    "outroSec": 2.4
+  }
+}

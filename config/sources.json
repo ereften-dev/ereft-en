@@ -1,0 +1,89 @@
+{
+  "maxItemsPerSource": 8,
+  "maxAgeHours": 18,
+  "sources": [
+    {
+      "id": "tg-aljazeera",
+      "name": "الجزيرة عاجل",
+      "type": "telegram",
+      "handle": "AJA_Egypt",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "tg-alarabiya-eg",
+      "name": "العربية مصر",
+      "type": "telegram",
+      "handle": "AlArabiya_Eg",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "tg-skynewsarabia",
+      "name": "سكاي نيوز عربية",
+      "type": "telegram",
+      "handle": "skynewsarabia",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-aljazeera",
+      "name": "الجزيرة نت",
+      "type": "rss",
+      "url": "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-skynews",
+      "name": "سكاي نيوز عربية",
+      "type": "rss",
+      "url": "https://www.skynewsarabia.com/rss.xml",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-bbc-arabic",
+      "name": "بي بي سي عربي",
+      "type": "rss",
+      "url": "https://feeds.bbci.co.uk/arabic/rss.xml",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-masrawy",
+      "name": "مصراوي",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/rssfeeds?sectionid=35",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "yt-alqahera-news",
+      "name": "القاهرة الإخبارية",
+      "type": "youtube",
+      "channelId": "UCF3pH2lL9eA5L5lY4Y8w6jQ",
+      "region": "egypt",
+      "enabled": false,
+      "note": "Replace channelId with any YouTube channel ID (starts with UC...) and set enabled: true"
+    },
+    {
+      "id": "fb-example-rsshub",
+      "name": "صفحة فيسبوك (عبر RSSHub)",
+      "type": "rss",
+      "url": "https://your-rsshub-domain.com/facebook/page/examplepage",
+      "region": "egypt",
+      "enabled": false,
+      "note": "Point to your RSSHub URL for any Facebook Page or X account and set enabled: true"
+    },
+    {
+      "id": "x-example-apify",
+      "name": "حساب X (عبر Apify)",
+      "type": "apify-x",
+      "handle": "AlArabiya_Brk",
+      "region": "middle-east",
+      "enabled": false,
+      "note": "Requires APIFY_TOKEN in GitHub Secrets"
+    }
+  ]
+}

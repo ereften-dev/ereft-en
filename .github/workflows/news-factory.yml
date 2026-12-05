@@ -1,0 +1,119 @@
+name: عرفت إن؟ — Autonomous News Video Factory
+
+on:
+  # Runs automatically every 3 hours (Egypt & Middle East news cycles)
+  schedule:
+    - cron: "0 */3 * * *"
+
+  # Manual trigger in GitHub Actions tab
+  workflow_dispatch:
+    inputs:
+      manual_news:
+        description: "خبر يدوي اختياري (سيبه فاضي عشان السيستم يسحب تلقائياً من القنوات)"
+        required: false
+        default: ""
+      voice:
+        description: "صوت Gemini TTS"
+        type: choice
+        required: false
+        default: "auto"
+        options:
+          - auto
+          - Zephyr
+          - Aoede
+          - Kore
+          - Sulafat
+      publish_to_postiz:
+        description: "نشر تلقائي على Postiz بعد الريندر؟"
+        type: boolean
+        required: false
+        default: true
+      postiz_mode:
+        description: "وضع النشر على Postiz"
+        type: choice
+        required: false
+        default: "now"
+        options:
+          - now
+          - schedule
+          - draft
+
+permissions:
+  contents: write
+
+jobs:
+  news-factory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install studio dependencies
+        run: npm --prefix studio install
+
+      - name: Install ffmpeg, yt-dlp & Remotion headless browser deps
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg python3-pip libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || true
+          pip3 install --break-system-packages yt-dlp || true
+          npx --prefix studio remotion browser ensure
+
+      - name: Fetch News, Script, Voiceover & Render 9:16 Video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts' }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          MANUAL_NEWS="${{ github.event.inputs.manual_news }}"
+          VOICE="${{ github.event.inputs.voice || 'auto' }}"
+          if [ -n "$MANUAL_NEWS" ]; then
+            node scripts/run-factory.mjs --manual-news="$MANUAL_NEWS" --voice="$VOICE" --concurrency=2
+          else
+            node scripts/run-factory.mjs --voice="$VOICE" --concurrency=2
+          fi
+
+      - name: Auto-Publish to Postiz (if video generated & Postiz configured)
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.publish_to_postiz != 'false' }}
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          POSTIZ_MODE: ${{ github.event.inputs.postiz_mode || vars.POSTIZ_MODE || 'now' }}
+          POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
+        run: |
+          if [ -f outputs/.latest-job ]; then
+            LATEST_DIR=$(cat outputs/.latest-job)
+            node scripts/publish-postiz.mjs "$LATEST_DIR"
+          else
+            echo "No new video rendered in this run — skipping Postiz."
+          fi
+
+      - name: Upload rendered video & social copy as Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ereft-en-news-${{ github.run_number }}
+          path: |
+            outputs/*/*.mp4
+            outputs/*/social-copy.md
+            outputs/*/social-copy.json
+            outputs/*/news-job.json
+            outputs/*/voiceover.*
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Commit updated seen-news.json to prevent duplicate stories
+        run: |
+          git config user.name "Ereft En News Bot"
+          git config user.email "bot@ereft-en.local"
+          git add state/seen-news.json
+          git diff --staged --quiet || git commit -m "chore: record published news story [skip ci]"
+          git push

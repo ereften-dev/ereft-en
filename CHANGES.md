@@ -1,0 +1,6 @@
+# ereft-en ("عرفت إن؟") change log
+
+Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what changed | where`.
+
+2026-12-05 | Gemini | Factory built: scripts, studio, config, GitHub workflow (recorded by Claude) | ereft-en
+2026-12-05 | Claude | Project files added (AGENTS, CLAUDE, GEMINI, TASKS, CHANGES), git started | ereft-en
