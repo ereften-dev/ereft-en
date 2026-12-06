@@ -1,0 +1,48 @@
+name: عرفت إن؟ — Voice samples (girl voices to choose from)
+
+# Owner 2026-12-06: same Egyptian sentence in every female Gemini voice + the Edge
+# backup voice, to listen and pick one. Manual only; nothing is published.
+# Takes about 10 minutes (it waits between voices to stay in the free limit).
+on:
+  workflow_dispatch:
+    inputs:
+      voices:
+        description: "الأصوات (فاضي = كل أصوات البنات)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install studio dependencies
+        run: npm --prefix studio install
+
+      - name: Record the samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          VOICES: ${{ github.event.inputs.voices }}
+        run: |
+          if [ -n "$VOICES" ]; then node scripts/voice-samples.mjs --voices="$VOICES"; else node scripts/voice-samples.mjs; fi
+
+      - name: Upload the samples
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ereft-en-voice-samples-${{ github.run_number }}
+          path: outputs/voice-samples/*.wav
+          retention-days: 14
+          if-no-files-found: ignore

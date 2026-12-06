@@ -90,7 +90,7 @@ export function shortenPauses(pcm, sampleRate, { maxPauseSec = 0.3, keepPauseSec
   return Buffer.concat(parts);
 }
 
-function speedUp(inputPath, outputPath, speed) {
+export function speedUp(inputPath, outputPath, speed) {
   const ffmpeg = findFfmpeg();
   if (!ffmpeg || !speed || Math.abs(speed - 1) < 0.01) return false;
   try {
@@ -161,7 +161,7 @@ function numberToEgyptianArabic(n) {
   return String(n);
 }
 
-function prepareTextForEgyptianTTS(text) {
+export function prepareTextForEgyptianTTS(text) {
   return text
     .replace(/%/g, " في المية ")
     .replace(/(^|\s)(\d{1,2})(?=\s|[.,،!؟]|$)/g, (_, pre, d) => `${pre}${numberToEgyptianArabic(Number(d))}`)
@@ -170,7 +170,7 @@ function prepareTextForEgyptianTTS(text) {
     .trim();
 }
 
-async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
+export async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
 
@@ -235,7 +235,7 @@ async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
   return { audioPath, ext, durationSec };
 }
 
-async function generateWithEdgeTTS(fullText, voiceCfg, outputDir) {
+export async function generateWithEdgeTTS(fullText, voiceCfg, outputDir) {
   const { EdgeTTS } = require("../studio/node_modules/node-edge-tts");
   const voiceId = voiceCfg.edgeFallbackVoice || "ar-EG-SalmaNeural";
   const audioPath = path.join(outputDir, "voiceover.mp3");

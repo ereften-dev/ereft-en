@@ -36,3 +36,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-06 | Claude | Wide pictures in a frame; Pixabay vertical only, landmarks and people filtered; search-word split bug fixed | studio/src/NewsReel.tsx, studio/src/types.ts, scripts/prepare-media.mjs
 2026-12-06 | Claude | Caption fallback for misspelled field; hook adds no describing words; shorter script limits | scripts/select-and-script.mjs
 2026-12-06 | Claude | Segments: shorter prices script, top 5 in عامية, league date + results ticker, bigger rows | scripts/segments.mjs, scripts/run-segment.mjs, studio/src/SegmentReel.tsx
+2026-12-06 | Claude | Voice samples workflow: same sentence in every female Gemini voice + Edge Salma, to pick one | .github/workflows/voice-samples.yml, scripts/voice-samples.mjs, scripts/generate-voiceover.mjs (exports)

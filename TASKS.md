@@ -58,6 +58,9 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] Claude 2026-12-06: "أنا عايز أثبت صوت واحد يكون صوت بنت مصري عاميه" + "مش محتاج خالص إن الأخبار تتقال بالإنجليش في الأول" — the English style note was sent inside the voice text, so it was read aloud; removed. Voice fixed to Zephyr (female); the workflow has no voice choice; the Edge backup voice is now ar-EG-SalmaNeural (Egyptian female).
 - [ ] Owner: run news, top5, prices and league again on GitHub and listen to the voice (Claude cannot hear audio). Not tested on the PC (keys only on GitHub): Gemini voice without the style note (accent), top 5 in عامية, Pixabay filter, caption fallback.
 
+- [~] Claude 2026-12-06: "عايز تبعتلي كذا voice over لصوت بنت بتتكلم باللغة المصرية العامية عشان اختار منهم" — new manual workflow "Voice samples" (`.github/workflows/voice-samples.yml`, `scripts/voice-samples.mjs`): the same Egyptian sentence in all 14 female Gemini voices + Edge Salma, same 1.15x speed as the videos. Owner runs it from Actions, listens, picks; then set `defaultVoice` in `config/brand.json`.
+- [ ] Seen in news-6 / top5-5 / prices-4 / league-6 (new code worked: Zephyr, no cut, prices 22 s): (a) Riyadh story showed a Dubai tower from Pixabay; (b) a caption chunk crossed two sentences; (c) league results were from 25 Nov (11 days old). Owner to say whether to fix.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.
