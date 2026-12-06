@@ -142,5 +142,7 @@ jobs:
           git config user.name "Ereft En News Bot"
           git config user.email "bot@ereft-en.local"
           git add state/seen-news.json
-          git diff --staged --quiet || git commit -m "chore: record published news story [skip ci]"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: record published news story [skip ci]"
+            git pull --rebase --autostash -q origin main && git push
+          fi
