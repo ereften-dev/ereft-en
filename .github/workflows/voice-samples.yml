@@ -10,6 +10,10 @@ on:
         description: "الأصوات (فاضي = كل أصوات البنات)"
         required: false
         default: ""
+      models:
+        description: "موديلات الصوت (auto = كل موديلات Gemini للصوت بصوتين Autonoe و Gacrux، فاضي = الموديل العادي)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -35,8 +39,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           VOICES: ${{ github.event.inputs.voices }}
+          MODELS: ${{ github.event.inputs.models }}
         run: |
-          if [ -n "$VOICES" ]; then node scripts/voice-samples.mjs --voices="$VOICES"; else node scripts/voice-samples.mjs; fi
+          ARGS=()
+          if [ -n "$VOICES" ]; then ARGS+=("--voices=$VOICES"); fi
+          if [ -n "$MODELS" ]; then ARGS+=("--models=$MODELS"); fi
+          node scripts/voice-samples.mjs "${ARGS[@]}"
 
       - name: Upload the samples
         if: always()

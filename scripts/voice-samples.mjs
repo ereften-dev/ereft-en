@@ -31,7 +31,27 @@ const SAMPLE = [
 ].join(" ");
 
 const voicesArg = process.argv.find((a) => a.startsWith("--voices="));
-const voices = voicesArg ? voicesArg.slice(9).split(",").map((v) => v.trim()).filter(Boolean) : FEMALE_VOICES;
+let voices = voicesArg ? voicesArg.slice(9).split(",").map((v) => v.trim()).filter(Boolean) : FEMALE_VOICES;
+
+// --models=auto (or a comma list): the same voices on every Gemini voice model. Owner 2026-12-06:
+// each model has its own free limit (10 voices a day), so 2-3 models with the same voices give 20-30 a day.
+const modelsArg = process.argv.find((a) => a.startsWith("--models="));
+let models = [process.env.GEMINI_TTS_MODEL || ""];
+if (modelsArg) {
+  const want = modelsArg.slice(9).trim();
+  if (want === "auto") {
+    const key = encodeURIComponent(process.env.GEMINI_API_KEY || "");
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=${key}`);
+    const list = (await res.json()).models || [];
+    models = list.map((m) => String(m.name).replace(/^models\//, "")).filter((n) => /tts/i.test(n));
+  } else {
+    models = want.split(",").map((m) => m.trim()).filter(Boolean);
+  }
+  console.log(`🎛️  Voice models: ${models.join(", ")}`);
+  if (!voicesArg) voices = ["Autonoe", "Gacrux"];
+}
+const jobs = models.flatMap((model) => voices.map((voice) => ({ model, voice })));
+const skipModels = new Set();
 
 const outDir = path.join(ROOT, "outputs", "voice-samples");
 fs.mkdirSync(outDir, { recursive: true });
@@ -47,9 +67,11 @@ function finish(rawPath, name) {
   console.log(`✅ ${name}`);
 }
 
-for (let i = 0; i < voices.length; i++) {
-  const voice = voices[i];
-  const name = `${String(i + 1).padStart(2, "0")}-${voice}`;
+for (let i = 0; i < jobs.length; i++) {
+  const { model, voice } = jobs[i];
+  if (skipModels.has(model)) continue;
+  if (model) process.env.GEMINI_TTS_MODEL = model;
+  const name = `${String(i + 1).padStart(2, "0")}-${modelsArg ? `${model}-` : ""}${voice}`;
   const tmpDir = path.join(outDir, `tmp-${voice}`);
   fs.mkdirSync(tmpDir, { recursive: true });
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -60,12 +82,17 @@ for (let i = 0; i < voices.length; i++) {
     } catch (err) {
       const limited = /\b429\b|RESOURCE_EXHAUSTED/.test(err.message);
       console.warn(`⚠️  ${voice} try ${attempt}: ${err.message.slice(0, 200)}`);
+      if (/PerDay/.test(err.message)) {
+        skipModels.add(model); // daily limit used up: no point waiting
+        console.warn(`   ↳ ${model}: daily limit used up today, skipped`);
+        break;
+      }
       if (!limited || attempt === 3) break;
       await sleep(65000); // free tier: wait for the per-minute limit to reset
     }
   }
   fs.rmSync(tmpDir, { recursive: true, force: true });
-  if (i < voices.length - 1) await sleep(21000); // stay under the free per-minute limit
+  if (i < jobs.length - 1) await sleep(21000); // stay under the free per-minute limit
 }
 
 try {
