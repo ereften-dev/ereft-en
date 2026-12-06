@@ -34,6 +34,10 @@ export interface NewsReelProps {
   mediaMode: "video" | "stock-video" | "image" | "kinetic";
   videoFile: string | null;
   imageFiles: string[];
+  /** Per picture: "cover" fills the screen, "frame" shows a wide picture whole in a frame. */
+  imageFits?: ("cover" | "frame")[];
+  /** Per picture: width / height. */
+  imageRatios?: number[];
   voiceoverFile: string | null;
   newsBedFile: string | null;
   introStingFile: string | null;
@@ -80,6 +84,8 @@ export interface SegmentReelProps {
   title: string;
   note: string;
   dateLabel: string;
+  /** Crawling text at the bottom (headlines, results or the price note). */
+  tickerText?: string;
   rows: SegmentRow[];
   voiceoverFile: string | null;
   newsBedFile: string | null;

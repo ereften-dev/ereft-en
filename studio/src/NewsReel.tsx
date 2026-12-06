@@ -140,7 +140,15 @@ export const Intro: React.FC<{ accent: string }> = ({ accent }) => {
 /* ------------------------------------------------------------------ */
 /* Background media                                                    */
 /* ------------------------------------------------------------------ */
-const ImageSlides: React.FC<{ images: string[]; endFrame: number }> = ({ images, endFrame }) => {
+// Wide pictures (owner 2026-12-06: a 1200x675 picture stretched to fill the tall
+// screen looked blurry) are shown whole in a frame at about their own size, over a
+// blurred copy of themselves. Tall pictures still fill the screen.
+const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ratios?: number[]; endFrame: number }> = ({
+  images,
+  fits,
+  ratios,
+  endFrame,
+}) => {
   const frame = useCurrentFrame();
   const per = Math.max(1, Math.floor(endFrame / images.length));
   const xfade = 14;
@@ -155,6 +163,49 @@ const ImageSlides: React.FC<{ images: string[]; endFrame: number }> = ({ images,
         const scale = interpolate(local, [0, per], [1.06, 1.18], clamp);
         const dir = i % 2 === 0 ? 1 : -1;
         const x = interpolate(local, [0, per], [-24 * dir, 24 * dir], clamp);
+        if (fits?.[i] === "frame") {
+          const ratio = ratios?.[i] || 16 / 9; // width / height
+          const w = 1080 - 88;
+          const h = Math.min(760, Math.round(w / ratio));
+          return (
+            <AbsoluteFill key={src} style={{ opacity }}>
+              <Img
+                src={staticFile(src)}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  filter: "blur(30px) brightness(0.45)",
+                  transform: "scale(1.15)",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  top: 545,
+                  left: 44,
+                  width: w,
+                  height: h,
+                  borderRadius: 22,
+                  overflow: "hidden",
+                  border: "3px solid rgba(255,183,3,0.7)",
+                  boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
+                  backgroundColor: "#000",
+                }}
+              >
+                <Img
+                  src={staticFile(src)}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    transform: `scale(${interpolate(local, [0, per], [1.0, 1.08], clamp)})`,
+                  }}
+                />
+              </div>
+            </AbsoluteFill>
+          );
+        }
         return (
           <AbsoluteFill key={src} style={{ opacity }}>
             <Img
@@ -1108,7 +1159,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
           />
         </AbsoluteFill>
       ) : props.mediaMode === "image" && images.length > 0 ? (
-        <ImageSlides images={images} endFrame={outroStart} />
+        <ImageSlides images={images} fits={props.imageFits} ratios={props.imageRatios} endFrame={outroStart} />
       ) : (
         <KineticBackground />
       )}

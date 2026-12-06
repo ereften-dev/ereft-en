@@ -30,13 +30,21 @@ function parseArgs(argv) {
   return args;
 }
 
-/** Row i is read by scriptLines[i + 1]; it appears when that line starts. */
+/**
+ * Row i is read by scriptLines[i + 1]; it appears when that line starts.
+ * Rows with no spoken line (the world ounce price) appear 0.8 s after the row before.
+ */
 function rowStartTimes(scriptLines, rowCount, durationSec) {
   const counts = scriptLines.map((l) => l.split(/\s+/).filter(Boolean).length);
   const total = counts.reduce((a, b) => a + b, 0) || 1;
+  const spokenRows = Math.max(0, scriptLines.length - 2); // minus opener and call to action
   const starts = [];
   let before = counts[0];
   for (let i = 0; i < rowCount; i++) {
+    if (i >= spokenRows && i > 0) {
+      starts.push(Number((starts[i - 1] + 0.8).toFixed(2)));
+      continue;
+    }
     starts.push(Number(((before / total) * durationSec).toFixed(2)));
     before += counts[i + 1] || 0;
   }
@@ -77,10 +85,11 @@ async function main() {
 
   const fps = brand.video?.fps || 30;
   const outroSec = brand.video?.outroSec || 2.4;
-  const totalSec = Math.min(
-    brand.video?.maxDurationSec || 50,
-    Math.max(brand.video?.minDurationSec || 12, voiceResult.durationSec + outroSec + 0.6)
-  );
+  // Never cut the voice: the video is as long as the voice.
+  const totalSec = Math.max(brand.video?.minDurationSec || 12, voiceResult.durationSec + outroSec + 0.6);
+  if (totalSec > (brand.video?.maxDurationSec || 60)) {
+    console.warn(`⚠️  Segment is ${totalSec.toFixed(1)} s, longer than the ${brand.video?.maxDurationSec || 60} s target (voice not cut).`);
+  }
   generateStudioAudio(audioPublicDir, totalSec + 3);
 
   const starts = rowStartTimes(segment.scriptLines, segment.rows.length, voiceResult.durationSec);
@@ -91,7 +100,8 @@ async function main() {
     segmentLabel: segment.label,
     title: segment.title,
     note: segment.note,
-    dateLabel: cairoDateLabel(),
+    dateLabel: segment.dateLabel || cairoDateLabel(),
+    tickerText: segment.tickerText || segment.note,
     rows: segment.rows.map((r, i) => ({ ...r, startSec: starts[i] })),
     voiceoverFile: `audio/${voiceResult.audioFilename}`,
     newsBedFile: "audio/news-bed.wav",

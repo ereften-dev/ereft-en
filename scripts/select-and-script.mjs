@@ -112,6 +112,27 @@ export function confirmingSources(chosen, others) {
   return [...names];
 }
 
+/**
+ * Run 5: Gemini wrote "catption" instead of "caption", so the long caption was empty.
+ * Every field falls back to a close one, so no caption is ever empty.
+ */
+export function cleanSocialCopy(raw, headline) {
+  const sc = raw && typeof raw === "object" ? raw : {};
+  const pick = (re) => {
+    const key = Object.keys(sc).find((k) => re.test(k) && typeof sc[k] === "string" && sc[k].trim());
+    return key ? sc[key].trim() : "";
+  };
+  const shortCaption = String(sc.shortCaption || "").trim() || pick(/short/i);
+  const caption = String(sc.caption || "").trim() || pick(/^(?!short)c\w*p\w*tion$|^(?!short).*cap/i) || shortCaption || headline;
+  const hashtags = Array.isArray(sc.hashtags) && sc.hashtags.length ? sc.hashtags : ["#عرفت_إن", "#أخبار_مصر"];
+  return {
+    title: String(sc.title || "").trim() || headline,
+    caption,
+    shortCaption: shortCaption || caption.slice(0, 220),
+    hashtags,
+  };
+}
+
 export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -182,15 +203,15 @@ ${JSON.stringify(topCandidates, null, 2)}
      * NEVER add anything that is not written there: no investigations, officials, reactions, reasons, consequences, numbers, places, times, names, background or "expected" next steps.
      * NEVER use filler that sounds like news, e.g. "التحقيقات جارية", "الجهات المختصة بتتابع", "وسط حالة من القلق", "ومتوقع إن", unless the item itself says it.
      * If the item gives only one or two facts, write a SHORT script. Do not stretch it.
-   - Length: as long as the facts allow, from about 20 up to 85 Arabic words. Fewer facts = fewer words.
-   - Break the script into 2 to 6 short spoken lines (each 6–16 words), plus the final CTA line.
+   - Length: as long as the facts allow, from about 20 up to 60 Arabic words (the video should stay under about 35 seconds). Fewer facts = fewer words.
+   - Break the script into 2 to 5 short spoken lines (each 6–14 words), plus the final CTA line.
    - End with the CTA as its own final line: "${brand.outroCta}"
    - The same fact lock applies to headline, subheadline, tickerText and the social captions: nothing that is not in the item.
    - Before answering, check each line against the item text and delete any line that adds information.
 
 3. Choose ONE category from: "عاجل", "مصر", "الشرق الأوسط", "اقتصاد", "تكنولوجيا", "رياضة", "ترند".
-4. Provide 2-3 clean English visual keywords (for stock photo fallback if the item has no media).
-5. HOOK: "hook" is a short bold QUESTION in Egyptian Arabic (3 to 7 words, ends with "؟") shown big on screen in the first 2 seconds, before the headline. It must come from the story's facts and make people want to know the answer, e.g. "الدهب هيغلى تاني؟" or "مين كسب ماتش القمة؟". No facts that are not in the item.
+4. "visualKeywords": 2-3 simple English words for a STOCK background video that shows the TYPE of scene, e.g. "rain window storm", "gold jewelry shop", "football stadium night", "oil tanker sea", "money banknotes", "hospital corridor", "fighter jet sky". NEVER a place name, a country, a landmark (no pyramids, temples, mosques) or people; never a sound or an abstract idea.
+5. HOOK: "hook" is a short bold QUESTION in Egyptian Arabic (3 to 7 words, ends with "؟") shown big on screen in the first 2 seconds, before the headline. It must come from the story's facts and make people want to know the answer, e.g. "الدهب هيغلى تاني؟" or "مين كسب ماتش القمة؟". No facts that are not in the item, and NO added describing words that the item does not use (no "مرعبة", "صادم", "خطير", "كارثة", "غامض" unless the item itself says so).
 6. ENGAGEMENT QUESTION: "engagementQuestion" is one short question (4 to 10 words, ends with "؟") asking viewers their opinion in the comments, shown on screen before the outro, e.g. "شايف القرار ده في صالحك؟". It asks an opinion; it must not state any new fact.
 7. KEY NUMBER: if the story's most important fact is a number written in the item (a price, a percentage, a count, a score, an amount), give it in "keyNumber": {"value": the number exactly as written in the item (Western digits, no commas), "prefix": text before it like "$" or "" , "suffix": unit after it like "جنيه" or "%" or "مليار دولار", "label": what it is in 2 to 6 words}. Never a year, a date or an hour. If there is no such number, "keyNumber": null.
 8. PLACE: if the story happens in one specific city, area or country written in the item (in Egypt, the Middle East or North Africa), give "location": {"name": the place in Arabic as written, "lat": latitude, "lon": longitude} (approximate coordinates of that place). Otherwise "location": null.
@@ -307,11 +328,6 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     tickerText: parsed.tickerText || parsed.headline || chosen.title,
     visualKeywords: parsed.visualKeywords || "middle east breaking news city",
     scriptLines: Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : [],
-    socialCopy: parsed.socialCopy || {
-      title: parsed.headline,
-      caption: parsed.headline,
-      shortCaption: parsed.headline,
-      hashtags: ["#عرفت_إن", "#أخبار_مصر", "#الشرق_الأوسط"],
-    },
+    socialCopy: cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title),
   };
 }

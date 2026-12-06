@@ -101,10 +101,12 @@ async function main() {
 
   const fps = brand.video?.fps || 30;
   const outroSec = brand.video?.outroSec || 2.4;
-  const totalSec = Math.min(
-    brand.video?.maxDurationSec || 50,
-    Math.max(brand.video?.minDurationSec || 18, voiceResult.durationSec + outroSec + 0.6)
-  );
+  // Never cut the voice (owner 2026-12-06: the top 5 lost its last story).
+  // The video is as long as the voice; maxDurationSec only warns.
+  const totalSec = Math.max(brand.video?.minDurationSec || 12, voiceResult.durationSec + outroSec + 0.6);
+  if (totalSec > (brand.video?.maxDurationSec || 60)) {
+    console.warn(`⚠️  Video is ${totalSec.toFixed(1)} s, longer than the ${brand.video?.maxDurationSec || 60} s target (voice not cut).`);
+  }
   const durationInFrames = Math.ceil(totalSec * fps);
   const outroFrames = Math.ceil(outroSec * fps);
 
@@ -135,6 +137,8 @@ async function main() {
     mediaMode: mediaPrep.mediaMode,
     videoFile: mediaPrep.videoFile,
     imageFiles: mediaPrep.imageFiles,
+    imageFits: mediaPrep.imageFits || [],
+    imageRatios: mediaPrep.imageRatios || [],
     voiceoverFile: `audio/${voiceResult.audioFilename}`,
     newsBedFile: "audio/news-bed.wav",
     introStingFile: "audio/intro-sting.wav",
