@@ -99,6 +99,8 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
   Owner said the dollar is 53.2 today; the video said 53.92. Checked: open.er-api 53.92, currency-api 53.92, Google Finance 53.96, so the video matched the market. Owner to say where 53.2 came from if it should be another source.
 - [ ] Watch the first automatic day: Gemini free-tier limits with 24 news runs a day (the Edge voice is the backup), and the first Stories.
 
+- [x] Claude 2026-12-06: "نزلهم ستوري دلوقتي الاتنين الأولانيين": checked all 5 videos of today (all posted on Facebook, Instagram, YouTube; the last 3 also as stories; TikTok refused all, app not approved). The stories were refused with 429: the Postiz public API allowed only 30 posts an hour (API_LIMIT 30). With the owner's OK ("أيوه، اعمله دلوقتي") raised to 300 and restarted the عرفت إن؟ Postiz only (compose backup docker-compose.yaml.bak-2026-12-06-2112), cleared the throttle block key in its Redis, then posted the 2 stories.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.

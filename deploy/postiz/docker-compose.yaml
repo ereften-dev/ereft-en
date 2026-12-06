@@ -28,7 +28,7 @@ services:
       STORAGE_PROVIDER: "local"
       UPLOAD_DIRECTORY: "/uploads"
       NEXT_PUBLIC_UPLOAD_DIRECTORY: "/uploads"
-      API_LIMIT: 30
+      API_LIMIT: 300   # posts per hour through the public API (was 30: hourly news + segments + stories went over it, owner OK 2026-12-06)
       NX_ADD_PLUGINS: "false"
       # Developer apps made with the عرفت إن؟ accounts only.
       FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
