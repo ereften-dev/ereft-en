@@ -1,5 +1,5 @@
 {
-  "_note": "Daily fixed segments (owner 2026-12-06). Built by scripts/run-segment.mjs; run by .github/workflows/daily-segments.yml.",
+  "_note": "Daily & weekly fixed segments. Built by scripts/run-segment.mjs; run by .github/workflows/daily-segments.yml.",
   "prices": {
     "label": "أسعار النهاردة",
     "title": "سعر الدهب والدولار النهاردة",
@@ -37,12 +37,56 @@
       "Pharco": "فاركو",
       "Haras El Hodoud": "حرس الحدود",
       "El Dakhleya": "الداخلية",
-      "Kahraba Ismailia": "كهرباء الإسماعيلية"
+      "Kahraba Ismailia": "كهرباء الإسماعيلية",
+      "Arsenal": "أرسنال",
+      "Chelsea": "تشيلسي",
+      "Liverpool": "ليفربول",
+      "Manchester City": "مانشستر سيتي",
+      "Manchester United": "مانشستر يونايتد",
+      "Tottenham Hotspur": "توتنهام",
+      "Newcastle United": "نيوكاسل",
+      "Aston Villa": "أستون فيلا",
+      "Real Madrid": "ريال مدريد",
+      "Barcelona": "برشلونة",
+      "Atletico Madrid": "أتلتيكو مدريد",
+      "Bayern Munich": "بايرن ميونخ",
+      "Paris SG": "باريس سان جيرمان",
+      "Inter": "إنتر ميلان",
+      "AC Milan": "ميلان",
+      "Juventus": "يوفنتوس"
     }
+  },
+  "fixtures": {
+    "label": "ماتشات النهاردة",
+    "title": "أهم ماتشات النهاردة بتوقيت القاهرة",
+    "theSportsDbKey": "123",
+    "leagues": [
+      { "id": "4829", "name": "الدوري المصري" },
+      { "id": "4480", "name": "دوري الأبطال" },
+      { "id": "4328", "name": "الدوري الإنجليزي" },
+      { "id": "4335", "name": "الدوري الإسباني" }
+    ]
+  },
+  "weather": {
+    "label": "طقس مصر",
+    "title": "طقس مصر النهاردة",
+    "note": "درجات الحرارة العظمى والصغرى • بتوقيت القاهرة",
+    "cities": [
+      { "name": "القاهرة", "lat": 30.0444, "lon": 31.2357 },
+      { "name": "الإسكندرية", "lat": 31.2001, "lon": 29.9187 },
+      { "name": "شرم الشيخ", "lat": 27.9158, "lon": 34.3300 },
+      { "name": "الأقصر", "lat": 25.6872, "lon": 32.6396 },
+      { "name": "أسوان", "lat": 24.0889, "lon": 32.8998 }
+    ]
   },
   "top5": {
     "label": "أهم 5 أخبار",
     "title": "أهم 5 أخبار النهاردة",
     "maxAgeHours": 16
+  },
+  "weekly": {
+    "label": "ملخص الأسبوع",
+    "title": "أهم 5 أخبار الأسبوع ده",
+    "maxAgeHours": 168
   }
 }

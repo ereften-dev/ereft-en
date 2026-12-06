@@ -1,14 +1,17 @@
-name: عرفت إن؟ — Daily Segments (prices, league, top 5)
+name: عرفت إن؟ — Daily & Weekly Segments
 
-# Daily fixed segments (owner 2026-12-06). Makes the video only: nothing is published
-# here (no Postiz step). Download it from the run's Artifacts.
+# Daily & weekly fixed segments. Makes the video + cover only: nothing is published
+# here (no Postiz step). Download them from the run's Artifacts.
 on:
   # Automatic times: OFF until the owner tests them by hand.
   # To turn them on, remove the "# " from the lines below (times are UTC; Cairo is UTC+2).
   # schedule:
-  #   - cron: "0 7 * * *"    # 9:00 Cairo  -> prices (gold + dollar)
+  #   - cron: "0 6 * * *"    # 8:00 Cairo  -> weather (Egypt weather today)
+  #   - cron: "0 7 * * *"    # 9:00 Cairo  -> prices (gold + dollar with delta)
+  #   - cron: "0 10 * * *"   # 12:00 Cairo -> fixtures (today's football matches)
   #   - cron: "0 20 * * *"   # 22:00 Cairo -> top 5 news of the day
   #   - cron: "30 21 * * *"  # 23:30 Cairo -> Egyptian league results
+  #   - cron: "0 19 * * 5"   # 21:00 Cairo (Friday) -> weekly top 5 summary
   workflow_dispatch:
     inputs:
       segment:
@@ -18,15 +21,18 @@ on:
         default: "prices"
         options:
           - prices
+          - weather
+          - fixtures
           - league
           - top5
+          - weekly
       league_date:
-        description: "تاريخ ماتشات الدوري YYYY-MM-DD (فاضي = النهاردة)"
+        description: "تاريخ الماتشات YYYY-MM-DD (للدوري والماتشات، فاضي = النهاردة)"
         required: false
         default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   segment:
@@ -41,13 +47,25 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Cache studio dependencies & Remotion browser
+        id: studio-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            studio/node_modules
+            ~/.cache/remotion
+          key: studio-remotion-${{ runner.os }}-${{ hashFiles('studio/package.json', 'studio/package-lock.json') }}
+          restore-keys: |
+            studio-remotion-${{ runner.os }}-
+
       - name: Install studio dependencies
+        if: steps.studio-cache.outputs.cache-hit != 'true'
         run: npm --prefix studio install
 
       - name: Install Remotion headless browser deps
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || true
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || true
           npx --prefix studio remotion browser ensure
 
       - name: Pick the segment
@@ -56,14 +74,17 @@ jobs:
           SEG="${{ github.event.inputs.segment }}"
           if [ -z "$SEG" ]; then
             case "${{ github.event.schedule }}" in
+              "0 6 * * *") SEG=weather ;;
               "0 7 * * *") SEG=prices ;;
+              "0 10 * * *") SEG=fixtures ;;
               "0 20 * * *") SEG=top5 ;;
               "30 21 * * *") SEG=league ;;
+              "0 19 * * 5") SEG=weekly ;;
             esac
           fi
           echo "segment=$SEG" >> "$GITHUB_OUTPUT"
 
-      - name: Build and render the segment video
+      - name: Build and render the segment video & cover
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -75,15 +96,27 @@ jobs:
           if echo "$LEAGUE_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then DATE_ARG="--date=$LEAGUE_DATE"; fi
           node scripts/run-segment.mjs --type="$SEGMENT" $DATE_ARG --concurrency=2
 
-      - name: Upload the video and captions as Artifacts
+      - name: Upload the video, cover and captions as Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ereft-en-${{ steps.pick.outputs.segment }}-${{ github.run_number }}
           path: |
             outputs/*/*.mp4
+            outputs/*/cover.png
             outputs/*/social-copy.md
             outputs/*/social-copy.json
             outputs/*/segment-job.json
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Commit updated last-prices.json (for tomorrow's delta)
+        if: steps.pick.outputs.segment == 'prices'
+        run: |
+          if [ -f state/last-prices.json ]; then
+            git config user.name "Ereft En News Bot"
+            git config user.email "bot@ereft-en.local"
+            git add state/last-prices.json
+            git diff --staged --quiet || git commit -m "chore: record daily gold & dollar prices [skip ci]"
+            git push
+          fi

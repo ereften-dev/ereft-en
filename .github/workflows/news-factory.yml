@@ -54,10 +54,34 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Fast-fail preflight (check for fresh news before installing deps)
+        id: preflight
+        run: |
+          MANUAL_NEWS="${{ github.event.inputs.manual_news }}"
+          if [ -n "$MANUAL_NEWS" ]; then
+            node scripts/run-factory.mjs --preflight --manual-news="$MANUAL_NEWS"
+          else
+            node scripts/run-factory.mjs --preflight
+          fi
+
+      - name: Cache studio dependencies & Remotion browser
+        if: steps.preflight.outputs.has_news == 'true'
+        id: studio-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            studio/node_modules
+            ~/.cache/remotion
+          key: studio-remotion-${{ runner.os }}-${{ hashFiles('studio/package.json', 'studio/package-lock.json') }}
+          restore-keys: |
+            studio-remotion-${{ runner.os }}-
+
       - name: Install studio dependencies
+        if: steps.preflight.outputs.has_news == 'true' && steps.studio-cache.outputs.cache-hit != 'true'
         run: npm --prefix studio install
 
       - name: Install ffmpeg, yt-dlp & Remotion headless browser deps
+        if: steps.preflight.outputs.has_news == 'true'
         run: |
           sudo apt-get update -y
           sudo apt-get install -y ffmpeg python3-pip libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || true
@@ -65,6 +89,7 @@ jobs:
           npx --prefix studio remotion browser ensure
 
       - name: Fetch News, Script, Voiceover & Render 9:16 Video
+        if: steps.preflight.outputs.has_news == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -82,7 +107,7 @@ jobs:
           fi
 
       - name: Auto-Publish to Postiz (if video generated & Postiz configured)
-        if: ${{ github.event_name == 'schedule' || github.event.inputs.publish_to_postiz != 'false' }}
+        if: ${{ steps.preflight.outputs.has_news == 'true' && (github.event_name == 'schedule' || github.event.inputs.publish_to_postiz != 'false') }}
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
@@ -96,13 +121,14 @@ jobs:
             echo "No new video rendered in this run — skipping Postiz."
           fi
 
-      - name: Upload rendered video & social copy as Artifacts
-        if: always()
+      - name: Upload rendered video, cover & social copy as Artifacts
+        if: always() && steps.preflight.outputs.has_news == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ereft-en-news-${{ github.run_number }}
           path: |
             outputs/*/*.mp4
+            outputs/*/cover.png
             outputs/*/social-copy.md
             outputs/*/social-copy.json
             outputs/*/news-job.json
@@ -111,6 +137,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit updated seen-news.json to prevent duplicate stories
+        if: steps.preflight.outputs.has_news == 'true'
         run: |
           git config user.name "Ereft En News Bot"
           git config user.email "bot@ereft-en.local"

@@ -5,6 +5,7 @@ import {
   Easing,
   Img,
   OffthreadVideo,
+  Sequence,
   interpolate,
   spring,
   staticFile,
@@ -1103,10 +1104,45 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         overflow: "hidden",
       }}
     >
-      {/* === AUDIO === */}
+      {/* === AUDIO (with ducking + transition SFX) === */}
       {props.voiceoverFile ? <Audio src={staticFile(props.voiceoverFile)} volume={1.0} /> : null}
-      {props.newsBedFile ? <Audio src={staticFile(props.newsBedFile)} volume={0.12} loop /> : null}
+      {props.newsBedFile ? (
+        <Audio
+          src={staticFile(props.newsBedFile)}
+          volume={(f) => {
+            if (f < INTRO + 10) return interpolate(f, [0, INTRO + 10], [0.22, 0.085], clamp);
+            if (f > outroStart - 12) return interpolate(f, [outroStart - 12, outroStart + 6], [0.085, 0.2], clamp);
+            return 0.085;
+          }}
+          loop
+        />
+      ) : null}
       {props.introStingFile ? <Audio src={staticFile(props.introStingFile)} volume={0.32} /> : null}
+      {props.whooshFile && contentStart > 0 ? (
+        <Sequence from={contentStart} durationInFrames={18}>
+          <Audio src={staticFile(props.whooshFile)} volume={0.28} />
+        </Sequence>
+      ) : null}
+      {props.popFile && props.keyNumber ? (
+        <Sequence from={numberFrom} durationInFrames={12}>
+          <Audio src={staticFile(props.popFile)} volume={0.3} />
+        </Sequence>
+      ) : null}
+      {props.popFile && props.location ? (
+        <Sequence from={contentStart + 8} durationInFrames={12}>
+          <Audio src={staticFile(props.popFile)} volume={0.26} />
+        </Sequence>
+      ) : null}
+      {props.popFile && questionStart < outroStart ? (
+        <Sequence from={questionStart} durationInFrames={12}>
+          <Audio src={staticFile(props.popFile)} volume={0.32} />
+        </Sequence>
+      ) : null}
+      {props.outroStingFile && outroStart > 0 ? (
+        <Sequence from={outroStart} durationInFrames={36}>
+          <Audio src={staticFile(props.outroStingFile)} volume={0.3} />
+        </Sequence>
+      ) : null}
 
       {/* === BACKGROUND === */}
       {props.mediaMode === "video" && props.videoFile ? (

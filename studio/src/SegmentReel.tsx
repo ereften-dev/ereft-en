@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { SegmentReelProps, SegmentRow } from "./types";
 import {
   BODY_FONT,
@@ -16,9 +16,8 @@ import {
 } from "./NewsReel";
 
 /*
- * Daily fixed segments (owner 2026-12-06): gold and dollar prices, Egyptian
- * league results, top 5 news of the day. Same look as the news reel; rows
- * appear one by one while the voice reads them, and stay on screen.
+ * Daily & weekly fixed segments: gold & dollar prices (with delta vs yesterday),
+ * Egypt weather, today's fixtures, Egyptian league results, top 5 & weekly summary.
  */
 
 const ROW_GAP = 20;
@@ -29,6 +28,16 @@ const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
   const { fps } = useVideoConfig();
   const count = interpolate(age, [4, 4 + fps * 1.1], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const flash = interpolate(age - (4 + fps * 1.1), [0, 12], [1, 0], clamp);
+  const hasDelta = Boolean(row.deltaLabel);
+  const deltaBg =
+    row.delta && row.delta > 0
+      ? "rgba(16,185,129,0.22)"
+      : row.delta && row.delta < 0
+      ? "rgba(230,57,70,0.22)"
+      : "rgba(148,163,184,0.2)";
+  const deltaFg =
+    row.delta && row.delta > 0 ? "#34D399" : row.delta && row.delta < 0 ? "#FF6B78" : C.muted;
+
   return (
     <div
       style={{
@@ -43,12 +52,32 @@ const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
         boxShadow: `0 14px 36px rgba(0,0,0,0.45), 0 0 ${36 * flash}px rgba(255,183,3,${0.7 * flash})`,
       }}
     >
-      <div style={{ fontFamily: DISPLAY_FONT, fontSize: 44, fontWeight: 800, color: C.white }}>{row.label}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontFamily: DISPLAY_FONT, fontSize: 42, fontWeight: 800, color: C.white }}>{row.label}</div>
+        {hasDelta ? (
+          <div
+            style={{
+              alignSelf: "flex-start",
+              backgroundColor: deltaBg,
+              color: deltaFg,
+              borderRadius: 999,
+              padding: "4px 16px",
+              fontFamily: BODY_FONT,
+              fontSize: 26,
+              fontWeight: 700,
+              direction: "ltr",
+              unicodeBidi: "isolate",
+            }}
+          >
+            {row.deltaLabel}
+          </div>
+        ) : null}
+      </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
         <span
           style={{
             fontFamily: DISPLAY_FONT,
-            fontSize: h > 170 ? 84 : 72,
+            fontSize: h > 170 ? 82 : 70,
             fontWeight: 900,
             color: C.gold,
             direction: "ltr",
@@ -58,8 +87,109 @@ const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
         >
           {formatNumber((row.value || 0) * count, row.decimals || 0)}
         </span>
-        <span style={{ fontFamily: BODY_FONT, fontSize: 34, fontWeight: 700, color: C.muted }}>{row.suffix}</span>
+        <span style={{ fontFamily: BODY_FONT, fontSize: 32, fontWeight: 700, color: C.muted }}>{row.suffix}</span>
       </div>
+    </div>
+  );
+};
+
+const WeatherRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame: age - 4, fps, config: { damping: 12, stiffness: 160 } });
+  return (
+    <div
+      style={{
+        height: h,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "0 30px",
+        backgroundColor: "rgba(19,26,42,0.94)",
+        borderRadius: 24,
+        borderRight: "10px solid #38BDF8",
+        boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+        <div style={{ fontSize: 56, transform: `scale(${pop})` }}>{row.icon || "🌤️"}</div>
+        <div>
+          <div style={{ fontFamily: DISPLAY_FONT, fontSize: 44, fontWeight: 900, color: C.white }}>{row.city}</div>
+          <div style={{ fontFamily: BODY_FONT, fontSize: 28, fontWeight: 700, color: C.muted }}>{row.condition}</div>
+        </div>
+      </div>
+      <div
+        style={{
+          direction: "ltr",
+          display: "flex",
+          alignItems: "baseline",
+          gap: 14,
+          backgroundColor: "rgba(56,189,248,0.16)",
+          border: "2px solid rgba(56,189,248,0.45)",
+          borderRadius: 20,
+          padding: "12px 24px",
+        }}
+      >
+        <span style={{ fontFamily: DISPLAY_FONT, fontSize: 64, fontWeight: 900, color: C.gold }}>{row.tempMax}°</span>
+        <span style={{ fontFamily: BODY_FONT, fontSize: 36, fontWeight: 700, color: C.muted }}>/ {row.tempMin}°</span>
+      </div>
+    </div>
+  );
+};
+
+const FixtureRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const { fps } = useVideoConfig();
+  const badgeIn = spring({ frame: age - 8, fps, config: { damping: 12, stiffness: 160 } });
+  const team = (name: string | undefined) => (
+    <div
+      style={{
+        flex: 1,
+        textAlign: "center",
+        fontFamily: DISPLAY_FONT,
+        fontSize: (name || "").length > 12 ? 34 : 42,
+        fontWeight: 800,
+        color: C.white,
+        lineHeight: 1.2,
+      }}
+    >
+      {name}
+    </div>
+  );
+  return (
+    <div
+      style={{
+        height: h,
+        display: "flex",
+        alignItems: "center",
+        gap: 14,
+        padding: "0 22px",
+        backgroundColor: "rgba(19,26,42,0.94)",
+        borderRadius: 24,
+        borderRight: `8px solid ${C.gold}`,
+        boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
+      }}
+    >
+      {team(row.home)}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 4,
+          backgroundColor: C.gold,
+          color: C.bg,
+          borderRadius: 18,
+          padding: "10px 20px",
+          minWidth: 205,
+          transform: `scale(${interpolate(badgeIn, [0, 1], [0.5, 1])})`,
+          opacity: badgeIn,
+        }}
+      >
+        <span style={{ fontFamily: DISPLAY_FONT, fontSize: 38, fontWeight: 900 }}>{row.kickoff}</span>
+        {row.leagueName ? (
+          <span style={{ fontFamily: BODY_FONT, fontSize: 20, fontWeight: 700, opacity: 0.85 }}>{row.leagueName}</span>
+        ) : null}
+      </div>
+      {team(row.away)}
     </div>
   );
 };
@@ -193,9 +323,36 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg, fontFamily: BODY_FONT, direction: "rtl", color: C.white, overflow: "hidden" }}>
+      {/* === AUDIO (with ducking + row pop & outro SFX) === */}
       {props.voiceoverFile ? <Audio src={staticFile(props.voiceoverFile)} volume={1.0} /> : null}
-      {props.newsBedFile ? <Audio src={staticFile(props.newsBedFile)} volume={0.12} loop /> : null}
+      {props.newsBedFile ? (
+        <Audio
+          src={staticFile(props.newsBedFile)}
+          volume={(f) => {
+            if (f < INTRO + 10) return interpolate(f, [0, INTRO + 10], [0.22, 0.085], clamp);
+            if (f > outroStart - 12) return interpolate(f, [outroStart - 12, outroStart + 6], [0.085, 0.2], clamp);
+            return 0.085;
+          }}
+          loop
+        />
+      ) : null}
       {props.introStingFile ? <Audio src={staticFile(props.introStingFile)} volume={0.32} /> : null}
+      {props.popFile
+        ? rows.map((row, i) => {
+            const start = Math.max(INTRO + 10, Math.round(row.startSec * fps));
+            if (start >= outroStart) return null;
+            return (
+              <Sequence key={`pop-${i}`} from={start} durationInFrames={12}>
+                <Audio src={staticFile(props.popFile!)} volume={0.26} />
+              </Sequence>
+            );
+          })
+        : null}
+      {props.outroStingFile && outroStart > 0 ? (
+        <Sequence from={outroStart} durationInFrames={36}>
+          <Audio src={staticFile(props.outroStingFile)} volume={0.3} />
+        </Sequence>
+      ) : null}
 
       <KineticBackground />
       <AbsoluteFill
@@ -299,7 +456,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
             borderRadius: 4,
           }}
         />
-        <div style={{ marginTop: 14, fontSize: 32, fontWeight: 500, color: C.muted, opacity: titleIn }}>{props.note}</div>
+        <div style={{ marginTop: 14, fontSize: 30, fontWeight: 500, color: C.muted, opacity: titleIn }}>{props.note}</div>
       </div>
 
       {/* Rows */}
@@ -329,6 +486,10 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
             >
               {row.kind === "price" ? (
                 <PriceRow row={row} age={age} h={h} />
+              ) : row.kind === "weather" ? (
+                <WeatherRow row={row} age={age} h={h} />
+              ) : row.kind === "fixture" ? (
+                <FixtureRow row={row} age={age} h={h} />
               ) : row.kind === "match" ? (
                 <MatchRow row={row} age={age} h={h} />
               ) : (

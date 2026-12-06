@@ -18,7 +18,7 @@ export interface StoryLocation {
   lon: number;
 }
 
-export interface NewsReelProps {
+export type NewsReelProps = {
   brandName: string;
   tagline: string;
   outroCta: string;
@@ -41,6 +41,9 @@ export interface NewsReelProps {
   voiceoverFile: string | null;
   newsBedFile: string | null;
   introStingFile: string | null;
+  whooshFile?: string | null;
+  popFile?: string | null;
+  outroStingFile?: string | null;
   captions: CaptionCue[];
   /** Big bold question shown in the first 2 seconds, before the headline. */
   hook?: string;
@@ -54,11 +57,11 @@ export interface NewsReelProps {
   mediaCredit?: string;
   durationInFrames: number;
   outroFrames: number;
-}
+};
 
-/** One line of a daily segment (prices, league results, top 5). */
+/** One line of a daily/weekly segment (prices, weather, fixtures, league results, top 5, weekly). */
 export interface SegmentRow {
-  kind: "price" | "match" | "headline";
+  kind: "price" | "match" | "fixture" | "weather" | "headline";
   /** When this row appears (seconds from the start). */
   startSec: number;
   // price
@@ -66,17 +69,27 @@ export interface SegmentRow {
   value?: number;
   decimals?: number;
   suffix?: string;
-  // match
+  delta?: number;
+  deltaLabel?: string;
+  // match / fixture
   home?: string;
   away?: string;
   homeScore?: number;
   awayScore?: number;
+  kickoff?: string;
+  leagueName?: string;
+  // weather
+  city?: string;
+  tempMax?: number;
+  tempMin?: number;
+  condition?: string;
+  icon?: string;
   // headline
   rank?: number;
   text?: string;
 }
 
-export interface SegmentReelProps {
+export type SegmentReelProps = {
   brandName: string;
   tagline: string;
   outroCta: string;
@@ -90,7 +103,10 @@ export interface SegmentReelProps {
   voiceoverFile: string | null;
   newsBedFile: string | null;
   introStingFile: string | null;
+  whooshFile?: string | null;
+  popFile?: string | null;
+  outroStingFile?: string | null;
   captions: CaptionCue[];
   durationInFrames: number;
   outroFrames: number;
-}
+};
