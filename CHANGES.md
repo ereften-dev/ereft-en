@@ -52,3 +52,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-06 | Gemini | Fix `SegmentCover` preview badges for `stat` (prayer/seasons) and `event` (onthisday) rows so `undefined` never appears on `cover.png` | studio/src/Cover.tsx
 
 2026-12-06 | Gemini | Ban syringes/needles/injections/drugs/weapons in Pixabay stock tags (`BANNED_TAGS`) after news-8 money-in-syringe photo | scripts/prepare-media.mjs2026-12-06 | Claude | Noted the new Instagram account ereft.en and what is left (Arabic name, Business, link to the Facebook Page) | TASKS.md
+2026-12-06 | Claude | Noted the new TikTok account @ereft.en | TASKS.md

@@ -80,7 +80,7 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] Claude 2026-12-06: "حوله Public" + "نضّف الاتنين وبعدين Public" — checked all history first (no keys, no .env, no personal emails). Mentions of the owner's other business were replaced in every past version (AGENTS.md, README.md, .env.example, publish-postiz.mjs) and the commit author "GP Agents" became "Ereft En Agents <agents@ereft-en.local>" (git filter-branch, force-pushed; backup bundle kept on the PC in the session scratchpad). Repo is now **Public** (unlimited free Actions minutes; secrets stay hidden). Local git identity of this folder is now "Ereft En Agents".
   Left: GitHub still shows the old commits if someone opens their exact ID, and the 17 old Actions runs link to them. Deleting those runs (and their artifacts) removes the links; a full purge needs GitHub Support.
 
-- [~] Owner 2026-12-06: social accounts for "عرفت إن؟". Instagram made: `ereft.en` (bio set, name "Ereft En" to be changed to "عرفت إن؟", still a personal account: switch to Business and link to the "عرفت إن؟" Facebook Page only). Facebook Page username and TikTok: in progress. Never link to the owner's other business accounts.
+- [~] Owner 2026-12-06: social accounts for "عرفت إن؟". Instagram made: `ereft.en` (bio set, name "Ereft En" to be changed to "عرفت إن؟", still a personal account: switch to Business and link to the "عرفت إن؟" Facebook Page only). TikTok made: `@ereft.en` (bio set; name to change to "عرفت إن؟"; switch to Business). Facebook Page username: in progress. Never link to the owner's other business accounts.
 
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
