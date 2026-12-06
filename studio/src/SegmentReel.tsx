@@ -22,7 +22,92 @@ import {
 
 const ROW_GAP = 20;
 
-const rowHeight = (count: number) => (count > 5 ? 150 : count > 3 ? 168 : count > 2 ? 210 : 240);
+const rowHeight = (count: number) => (count > 6 ? 124 : count > 5 ? 150 : count > 3 ? 168 : count > 2 ? 210 : 240);
+
+/** Label on the right, big text value on the left (prayer time, "فاضل 12 يوم"). */
+const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame: age - 6, fps, config: { damping: 11, stiffness: 170 } });
+  const flash = interpolate(age - 6, [0, 14], [1, 0], clamp);
+  return (
+    <div
+      style={{
+        height: h,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 20,
+        padding: "0 34px",
+        backgroundColor: "rgba(19,26,42,0.94)",
+        borderRadius: 24,
+        borderRight: `10px solid ${C.gold}`,
+        boxShadow: `0 14px 36px rgba(0,0,0,0.45), 0 0 ${30 * flash}px rgba(255,183,3,${0.6 * flash})`,
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+        <div style={{ fontFamily: DISPLAY_FONT, fontSize: (row.label || "").length > 16 ? 36 : 42, fontWeight: 800, color: C.white, lineHeight: 1.2 }}>
+          {row.label}
+        </div>
+        {row.sub ? (
+          <div style={{ fontFamily: BODY_FONT, fontSize: 26, fontWeight: 600, color: C.muted }}>{row.sub}</div>
+        ) : null}
+      </div>
+      <div
+        style={{
+          flex: "0 0 auto",
+          fontFamily: DISPLAY_FONT,
+          fontSize: h > 170 ? 66 : 54,
+          fontWeight: 900,
+          color: C.gold,
+          transform: `scale(${interpolate(pop, [0, 1], [0.6, 1])})`,
+          opacity: pop,
+        }}
+      >
+        {row.valueText}
+      </div>
+    </div>
+  );
+};
+
+/** Year badge + what happened ("حصل في زي النهاردة"). */
+const EventRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const { fps } = useVideoConfig();
+  const badge = spring({ frame: age - 2, fps, config: { damping: 10, stiffness: 160 } });
+  return (
+    <div
+      style={{
+        minHeight: h,
+        display: "flex",
+        alignItems: "center",
+        gap: 24,
+        padding: "18px 26px",
+        backgroundColor: "rgba(19,26,42,0.94)",
+        borderRadius: 24,
+        boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
+      }}
+    >
+      <div
+        style={{
+          flex: "0 0 auto",
+          backgroundColor: C.gold,
+          color: C.bg,
+          borderRadius: 18,
+          padding: "12px 22px",
+          fontFamily: DISPLAY_FONT,
+          fontSize: 48,
+          fontWeight: 900,
+          direction: "ltr",
+          transform: `scale(${badge})`,
+        }}
+      >
+        {row.year}
+      </div>
+      <div style={{ fontFamily: DISPLAY_FONT, fontSize: (row.text || "").length > 60 ? 34 : 38, fontWeight: 800, color: C.white, lineHeight: 1.35 }}>
+        {row.text}
+      </div>
+    </div>
+  );
+};
 
 const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
   const { fps } = useVideoConfig();
@@ -492,6 +577,10 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
                 <FixtureRow row={row} age={age} h={h} />
               ) : row.kind === "match" ? (
                 <MatchRow row={row} age={age} h={h} />
+              ) : row.kind === "stat" ? (
+                <StatRow row={row} age={age} h={h} />
+              ) : row.kind === "event" ? (
+                <EventRow row={row} age={age} h={h} />
               ) : (
                 <HeadlineRow row={row} age={age} h={h} />
               )}

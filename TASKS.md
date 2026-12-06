@@ -63,6 +63,20 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] Claude 2026-12-06: "عايز تبعتلي كذا voice over لصوت بنت بتتكلم باللغة المصرية العامية عشان اختار منهم" — new manual workflow "Voice samples" (`.github/workflows/voice-samples.yml`, `scripts/voice-samples.mjs`): the same Egyptian sentence in all 14 female Gemini voices + Edge Salma, same 1.15x speed as the videos. Owner runs it from Actions, listens, picks; then set `defaultVoice` in `config/brand.json`.
 - [x] Claude 2026-12-06 (owner: "اه"): fixed (a) stock pictures: famous cities, towers and skyscrapers banned in Pixabay tags and in the Gemini visualKeywords rule (`scripts/prepare-media.mjs`, `scripts/select-and-script.mjs`); (b) a subtitle chunk now ends at a sentence end, and a last lone word joins the chunk before it (`scripts/generate-voiceover.mjs`); (c) the 25 Nov league date came from the date typed in the run, not a bug, but the league caption/title said "النهاردة" for another day: fixed (`scripts/segments.mjs`). Seen in news-6 / top5-5 / prices-4 / league-6 (new code worked: Zephyr, no cut, prices 22 s): (a) Riyadh story showed a Dubai tower from Pixabay; (b) a caption chunk crossed two sentences; (c) league results were from 25 Nov (11 days old). Owner to say whether to fix.
 
+- [x] Claude 2026-12-06: "نفذ 1,2,3,4,5,6,7,9,10" (new fixed segments; Gemini had already built weather, fixtures and weekly, reviewed and kept). All manual-only in "Daily & Weekly Segments" (no schedule, no publishing):
+  1. weather: words now عامية (شمس وصافي، شوية سحاب، مغيّم، شبورة، مطر) and a fog tip.
+  2. currencies: riyal, Kuwaiti dinar, dirham, euro, sterling in EGP with change vs yesterday (`state/last-currencies.json`, committed by the workflow).
+  3. fixtures: matches sorted by time, Egyptian league first, then Salah's (Liverpool) and Marmoush's (Manchester City) matches marked ⭐ (`fixtures.egyptianPlayers` in `config/segments.json`, update if they move club); about 80 more Arabic team names; the voice says "الساعة 6 ونص المغرب".
+  4. trends: "الناس بتدور على إيه النهاردة؟" from Google Trends Egypt; Gemini picks 5 and writes lines only from Google's attached headlines (skips adult, gambling, private people).
+  5. prayer: Cairo prayer times (aladhan, Egyptian method); in Ramadan it becomes the imsakiya (إمساك، فجر، فطار، عشا).
+  6. onthisday: "حصل في يوم زي النهاردة" from Arabic Wikipedia, Egypt first, killings/massacres skipped, Gemini rewrites in عامية fact-locked (falls back to Wikipedia text).
+  7. fuel: only when the news reports new Egyptian petrol prices; Gemini extracts them and each price must be written in the news text; no video if same as last time (`state/last-fuel.json`). Not tested (needs Gemini + a real price change).
+  9. seasons: "فاضل كام يوم؟" next 5 occasions: official holidays (date.nager.at), Ramadan, Eids and Arafat (Hijri calendar, marked متوقع), plus the owner's own dates in `seasons.custom` (empty: add confirmed exam dates there).
+  10. weekly: now "الأسبوع في دقيقة" with 7 stories.
+  New video rows: "stat" (prayer times, days left) and "event" (year + event). Files: `scripts/segments-extra.mjs`, `scripts/segments.mjs`, `scripts/run-segment.mjs`, `config/segments.json`, `studio/src/SegmentReel.tsx`, `studio/src/types.ts`, `.github/workflows/daily-segments.yml`.
+  Tested on the PC (dry run + stills): weather, currencies, fixtures, prayer, seasons, onthisday (Wikipedia text, no Gemini), 7-row layout. Not tested: trends, fuel, onthisday with Gemini (keys only on GitHub).
+- [ ] Owner: run each new segment once from Actions and check; then decide their automatic times.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.

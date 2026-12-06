@@ -37,13 +37,13 @@ const fmt = (n, decimals = 0) =>
 // digits better than "6,579".
 const SCORE_WORDS = ["صفر", "واحد", "اتنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة"];
 const sayScore = (n) => SCORE_WORDS[n] ?? String(n);
-const sayPounds = (value) => {
+export const sayPounds = (value) => {
   const pounds = Math.floor(value);
   const piasters = Math.round((value - pounds) * 100);
   return piasters ? `${pounds} جنيه و${piasters} قرش` : `${pounds} جنيه`;
 };
 
-function formatDelta(current, previous, decimals = 0, threshold = 0) {
+export function formatDelta(current, previous, decimals = 0, threshold = 0) {
   if (!Number.isFinite(previous)) return { delta: undefined, deltaLabel: undefined };
   const diff = Number((current - previous).toFixed(decimals));
   if (Math.abs(diff) < threshold) return { delta: 0, deltaLabel: "ثابت" };
@@ -160,13 +160,14 @@ export async function buildPricesSegment() {
 /* Egypt Weather Today (Open-Meteo, 100% free, no API key)             */
 /* ------------------------------------------------------------------ */
 function describeWeatherCode(code) {
-  if (code === 0) return { text: "مشمس وصافي", icon: "☀️" };
-  if (code === 1 || code === 2) return { text: "غائم جزئياً", icon: "⛅" };
-  if (code === 3) return { text: "غائم", icon: "☁️" };
-  if (code === 45 || code === 48) return { text: "شبورة مائية", icon: "🌫️" };
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { text: "أمطار", icon: "🌧️" };
-  if (code >= 95) return { text: "عواصف رعدية", icon: "⛈️" };
-  return { text: "معتدل", icon: "🌤️" };
+  // Egyptian colloquial (owner 2026-12-06: no fusha on screen or in the voice).
+  if (code === 0) return { text: "شمس وصافي", icon: "☀️" };
+  if (code === 1 || code === 2) return { text: "شوية سحاب", icon: "⛅" };
+  if (code === 3) return { text: "مغيّم", icon: "☁️" };
+  if (code === 45 || code === 48) return { text: "شبورة", icon: "🌫️" };
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { text: "مطر", icon: "🌧️" };
+  if (code >= 95) return { text: "رعد وعواصف", icon: "⛈️" };
+  return { text: "جو معتدل", icon: "🌤️" };
 }
 
 export async function buildWeatherSegment() {
@@ -203,7 +204,8 @@ export async function buildWeatherSegment() {
 
   const cairo = rows[0];
   let tip = "الجو لطيف النهاردة، يومك جميل إن شاء الله.";
-  if (cairo.code >= 51) tip = "في فرص أمطار النهاردة، خلي بالك وإنت نازل.";
+  if (rows.some((r) => r.code === 45 || r.code === 48)) tip = "فيه شبورة الصبح، خلي بالك وإنت سايق على الطرق السريعة.";
+  else if (cairo.code >= 51) tip = "في فرص أمطار النهاردة، خلي بالك وإنت نازل.";
   else if (cairo.tempMax >= 34) tip = "الجو حر النهاردة، اشرب مية كتير وابعد عن الشمس.";
   else if (cairo.tempMin <= 14) tip = "الجو هيبرد بالليل، متنساش تاخد جاكيت معاك.";
 
@@ -239,7 +241,7 @@ export async function buildWeatherSegment() {
 /* Today's Football Fixtures in Cairo Time (TheSportsDB)                */
 /* ------------------------------------------------------------------ */
 function formatCairoKickoff(dateEvent, strTime) {
-  if (!strTime || strTime === "00:00:00") return "يُحدد لاحقاً";
+  if (!strTime || strTime === "00:00:00") return "لسه متحددش";
   const cleanTime = strTime.slice(0, 8);
   const dt = new Date(`${dateEvent}T${cleanTime}Z`);
   if (Number.isNaN(dt.getTime())) return strTime.slice(0, 5);
@@ -248,6 +250,22 @@ function formatCairoKickoff(dateEvent, strTime) {
     hour: "numeric",
     minute: "2-digit",
   }).format(dt);
+}
+
+/** "الساعة 10 بالليل", "الساعة 6 ونص المغرب": how the voice says a kickoff. */
+function sayCairoKickoff(dateEvent, strTime) {
+  if (!strTime || strTime === "00:00:00") return "والميعاد لسه متحددش";
+  const dt = new Date(`${dateEvent}T${strTime.slice(0, 8)}Z`);
+  if (Number.isNaN(dt.getTime())) return "";
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .format(dt)
+    .split(":")
+    .map(Number);
+  const h12 = ((h + 11) % 12) + 1;
+  const mins = m === 0 ? "" : m === 15 ? " وربع" : m === 30 ? " ونص" : m === 45 ? "" : ` و${m} دقيقة`;
+  const hour = m === 45 ? `${(h12 % 12) + 1} إلا ربع` : `${h12}${mins}`;
+  const part = h < 12 ? "الصبح" : h < 15 ? "الضهر" : h < 18 ? "العصر" : h < 20 ? "المغرب" : "بالليل";
+  return `الساعة ${hour} ${part}`;
 }
 
 export async function buildFixturesSegment(dateISO = cairoDateISO()) {
@@ -269,12 +287,18 @@ export async function buildFixturesSegment(dateISO = cairoDateISO()) {
         return !/^(FT|AET|PEN|Match Finished|Postponed|Cancelled|PST|CANC)$/i.test(st);
       });
       for (const e of upcoming) {
+        // Owner 2026-12-06: Salah's and Marmoush's matches come first (config fixtures.egyptianPlayers).
+        const player = (cfg.egyptianPlayers || {})[e.strHomeTeam] || (cfg.egyptianPlayers || {})[e.strAwayTeam] || "";
         collected.push({
           kind: "fixture",
+          player,
+          priority: lg.id === (allCfg.league?.theSportsDbLeagueId || "4829") ? 0 : player ? 1 : 2,
           home: ar(e.strHomeTeam),
           away: ar(e.strAwayTeam),
           kickoff: formatCairoKickoff(e.dateEvent || dateISO, e.strTime),
-          leagueName: lg.name,
+          spokenKickoff: sayCairoKickoff(e.dateEvent || dateISO, e.strTime),
+          ts: String(e.strTimestamp || `${e.dateEvent || dateISO}T${e.strTime || "23:59:59"}`),
+          leagueName: player ? `⭐ ${player}` : lg.name,
         });
       }
     } catch (err) {
@@ -282,7 +306,12 @@ export async function buildFixturesSegment(dateISO = cairoDateISO()) {
     }
   }
 
-  const fixtures = collected.slice(0, 6);
+  const fixtures = collected
+    .map((m, i) => ({ ...m, i }))
+    .sort((a, b) => a.priority - b.priority || a.ts.localeCompare(b.ts) || a.i - b.i)
+    .slice(0, 6)
+    .sort((a, b) => a.ts.localeCompare(b.ts))
+    .map(({ i, priority, ts, spokenKickoff, ...m }) => ({ ...m, spokenKickoff }));
   if (fixtures.length === 0) {
     console.log(`ℹ️  No scheduled football fixtures found on ${dateISO}. No video.`);
     return null;
@@ -294,7 +323,7 @@ export async function buildFixturesSegment(dateISO = cairoDateISO()) {
 
   const scriptLines = [
     `عرفت إن دي أهم ماتشات ${when} بتوقيت القاهرة؟`,
-    ...fixtures.map((m) => `${m.home} ضد ${m.away}، الساعة ${m.kickoff}.`),
+    ...fixtures.map((m) => `${m.home} ضد ${m.away}${m.player ? ` (ماتش ${m.player})` : ""}، ${m.spokenKickoff}.`),
     brand.outroCta,
   ];
 
@@ -396,13 +425,13 @@ export async function buildLeagueSegment(dateISO = cairoDateISO()) {
 /* ------------------------------------------------------------------ */
 /* Shared Gemini Top-5 builder (used by Top 5 daily & Weekly summary)   */
 /* ------------------------------------------------------------------ */
-async function summarizeTop5WithGemini(shown, periodLabel, brand) {
+async function summarizeTop5WithGemini(shown, periodLabel, brand, count = 5) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing. Add it to .env or GitHub Secrets.");
 
   const prompt = `
 You are the news editor of the short-video channel "${brand.name}" (Egypt and the Middle East).
-From the news items below, choose the 5 MOST IMPORTANT different stories of ${periodLabel} for Egyptian viewers.
+From the news items below, choose the ${count} MOST IMPORTANT different stories of ${periodLabel} for Egyptian viewers.
 - EGYPT FIRST: prices (gold, dollar, petrol, food), Egyptian government decisions that touch daily life, Egyptian football; then other big Egypt news; then big Middle East events.
 - Never two items about the same event. No ads, rumors or gore.
 - For each story write, in light Cairo Egyptian Arabic:
@@ -439,7 +468,7 @@ Respond ONLY with JSON: {"stories": [{"index": 0, "title": "...", "line": "..."}
     .filter((s) => Number.isInteger(s.index) && shown[s.index] && !seenIdx.has(s.index) && seenIdx.add(s.index))
     .map((s) => ({ ...s, title: fixLetters(s.title).trim(), line: fixLetters(s.line).trim() }))
     .filter((s) => s.title && s.line)
-    .slice(0, 5);
+    .slice(0, count);
 }
 
 /* ------------------------------------------------------------------ */
@@ -535,23 +564,24 @@ export async function buildWeeklySegment() {
     text: String(item.text || item.title).slice(0, 400),
   }));
 
-  const stories = await summarizeTop5WithGemini(shown, "this week", brand);
+  const count = cfg.count || 7;
+  const stories = await summarizeTop5WithGemini(shown, "this week", brand, count);
   if (stories.length < 3) {
     console.log(`ℹ️  Gemini gave only ${stories.length} usable weekly stories. No video.`);
     return null;
   }
 
-  const ordinals = ["أول خبر", "تاني خبر", "تالت خبر", "رابع خبر", "خامس خبر"];
+  const ordinals = ["أول خبر", "تاني خبر", "تالت خبر", "رابع خبر", "خامس خبر", "سادس خبر", "سابع خبر"];
   const rows = stories.map((s, i) => ({ kind: "headline", rank: i + 1, text: s.title }));
   const dateLabel = cairoDateLabel();
   return {
     label: cfg.label,
-    title: stories.length === 5 ? cfg.title : `أهم ${stories.length} أخبار الأسبوع ده`,
+    title: cfg.title,
     note: `ملخص الأسبوع • ${dateLabel}`,
     tickerText: stories.map((s) => s.title).join("  ◆  "),
     rows,
     scriptLines: [
-      `عرفت إن دي أهم ${stories.length === 5 ? "5" : stories.length} أخبار حصلت الأسبوع ده؟`,
+      `عرفت إن دي أهم ${stories.length} أخبار حصلت الأسبوع ده في دقيقة؟`,
       ...stories.map((s, i) => `${ordinals[i]}: ${s.line.replace(/[.!؟?]*$/, "")}.`),
       brand.outroCta,
     ],

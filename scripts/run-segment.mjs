@@ -13,12 +13,21 @@ import {
   buildWeeklySegment,
   cairoDateLabel,
 } from "./segments.mjs";
+import {
+  buildCurrenciesSegment,
+  buildFuelSegment,
+  buildOnThisDaySegment,
+  buildPrayerSegment,
+  buildSeasonsSegment,
+  buildTrendsSegment,
+} from "./segments-extra.mjs";
 
 /**
  * Daily fixed segments (owner 2026-12-06), one video each:
  *   node scripts/run-segment.mjs --type=prices   gold and dollar (morning)
  *   node scripts/run-segment.mjs --type=league   Egyptian league results (night)
  *   node scripts/run-segment.mjs --type=top5     "أهم 5 أخبار النهاردة" (end of day)
+ *   also: weather, fixtures, weekly, currencies, prayer, trends, onthisday, fuel, seasons
  * Options: --date=YYYY-MM-DD (league only), --voice=Name, --dry-run (no render).
  * Output: outputs/<segment-...>/reel-9x16.mp4 + social-copy.md/json + segment-job.json.
  * Nothing is published here.
@@ -68,9 +77,15 @@ async function main() {
     league: () => buildLeagueSegment(args.date || undefined),
     top5: () => buildTop5Segment(),
     weekly: () => buildWeeklySegment(),
+    currencies: () => buildCurrenciesSegment(),
+    prayer: () => buildPrayerSegment(),
+    trends: () => buildTrendsSegment(),
+    onthisday: () => buildOnThisDaySegment(),
+    fuel: () => buildFuelSegment(),
+    seasons: () => buildSeasonsSegment(),
   };
   if (!builders[args.type]) {
-    throw new Error(`Unknown --type "${args.type}". Use prices, weather, fixtures, league, top5 or weekly.`);
+    throw new Error(`Unknown --type "${args.type}". Use one of: ${Object.keys(builders).join(", ")}.`);
   }
 
   const brand = readJson(path.join(ROOT, "config", "brand.json"));

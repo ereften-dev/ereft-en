@@ -26,6 +26,12 @@ on:
           - league
           - top5
           - weekly
+          - currencies
+          - prayer
+          - trends
+          - onthisday
+          - fuel
+          - seasons
       league_date:
         description: "تاريخ الماتشات YYYY-MM-DD (للدوري والماتشات، فاضي = النهاردة)"
         required: false
@@ -110,13 +116,15 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      - name: Commit updated last-prices.json (for tomorrow's delta)
-        if: steps.pick.outputs.segment == 'prices'
+      - name: Commit updated prices state (for tomorrow's change / no repeat)
+        if: contains(fromJSON('["prices","currencies","fuel"]'), steps.pick.outputs.segment)
         run: |
-          if [ -f state/last-prices.json ]; then
-            git config user.name "Ereft En News Bot"
-            git config user.email "bot@ereft-en.local"
-            git add state/last-prices.json
-            git diff --staged --quiet || git commit -m "chore: record daily gold & dollar prices [skip ci]"
-            git push
+          git config user.name "Ereft En News Bot"
+          git config user.email "bot@ereft-en.local"
+          for f in state/last-prices.json state/last-currencies.json state/last-fuel.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: record daily prices [skip ci]"
+            git pull --rebase -q origin main && git push
           fi
