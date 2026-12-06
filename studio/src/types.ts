@@ -61,7 +61,7 @@ export type NewsReelProps = {
 
 /** One line of a daily/weekly segment (prices, weather, fixtures, league results, top 5, weekly). */
 export interface SegmentRow {
-  kind: "price" | "match" | "fixture" | "weather" | "headline";
+  kind: "price" | "match" | "fixture" | "weather" | "headline" | "stat" | "event";
   /** When this row appears (seconds from the start). */
   startSec: number;
   // price
@@ -87,6 +87,11 @@ export interface SegmentRow {
   // headline
   rank?: number;
   text?: string;
+  // stat (prayer time, days left): label + big text value + small line under the label
+  valueText?: string;
+  sub?: string;
+  // event ("حصل في زي النهاردة"): year + text
+  year?: string;
 }
 
 export type SegmentReelProps = {

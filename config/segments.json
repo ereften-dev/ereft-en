@@ -53,7 +53,93 @@
       "Paris SG": "باريس سان جيرمان",
       "Inter": "إنتر ميلان",
       "AC Milan": "ميلان",
-      "Juventus": "يوفنتوس"
+      "Juventus": "يوفنتوس",
+      "Sunderland": "سندرلاند",
+      "Everton": "إيفرتون",
+      "Fulham": "فولهام",
+      "Brentford": "برينتفورد",
+      "Brighton and Hove Albion": "برايتون",
+      "Brighton & Hove Albion": "برايتون",
+      "Crystal Palace": "كريستال بالاس",
+      "Bournemouth": "بورنموث",
+      "AFC Bournemouth": "بورنموث",
+      "Nottingham Forest": "نوتنجهام فورست",
+      "West Ham United": "وست هام",
+      "Wolverhampton Wanderers": "وولفرهامبتون",
+      "Leeds United": "ليدز يونايتد",
+      "Burnley": "بيرنلي",
+      "Leicester City": "ليستر سيتي",
+      "Southampton": "ساوثهامبتون",
+      "Ipswich Town": "إيبسويتش",
+      "Sheffield United": "شيفيلد يونايتد",
+      "Coventry City": "كوفنتري",
+      "Middlesbrough": "ميدلزبره",
+      "Norwich City": "نوريتش",
+      "Atlético Madrid": "أتلتيكو مدريد",
+      "Real Betis": "ريال بيتيس",
+      "Athletic Bilbao": "أتلتيك بيلباو",
+      "Athletic Club": "أتلتيك بيلباو",
+      "Getafe": "خيتافي",
+      "Valencia": "فالنسيا",
+      "Sevilla": "إشبيلية",
+      "Villarreal": "فياريال",
+      "Real Sociedad": "ريال سوسيداد",
+      "Celta Vigo": "سيلتا فيجو",
+      "Osasuna": "أوساسونا",
+      "Girona": "جيرونا",
+      "Mallorca": "مايوركا",
+      "Rayo Vallecano": "رايو فاليكانو",
+      "Alavés": "ألافيس",
+      "Deportivo Alavés": "ألافيس",
+      "Espanyol": "إسبانيول",
+      "Levante": "ليفانتي",
+      "Elche": "إلتشي",
+      "Real Oviedo": "ريال أوفييدو",
+      "Las Palmas": "لاس بالماس",
+      "Leganés": "ليجانيس",
+      "Real Valladolid": "بلد الوليد",
+      "Racing Santander": "راسينج سانتاندير",
+      "Deportivo La Coruña": "ديبورتيفو لاكورونيا",
+      "Borussia Dortmund": "بوروسيا دورتموند",
+      "Bayer Leverkusen": "باير ليفركوزن",
+      "RB Leipzig": "لايبزيج",
+      "Eintracht Frankfurt": "آينتراخت فرانكفورت",
+      "Napoli": "نابولي",
+      "AS Roma": "روما",
+      "Roma": "روما",
+      "Lazio": "لاتسيو",
+      "Atalanta": "أتالانتا",
+      "Fiorentina": "فيورنتينا",
+      "Inter Milan": "إنتر ميلان",
+      "Paris Saint-Germain": "باريس سان جيرمان",
+      "Marseille": "مارسيليا",
+      "Olympique Marseille": "مارسيليا",
+      "Monaco": "موناكو",
+      "Lille": "ليل",
+      "Lyon": "ليون",
+      "Benfica": "بنفيكا",
+      "Porto": "بورتو",
+      "FC Porto": "بورتو",
+      "Sporting CP": "سبورتنج لشبونة",
+      "Ajax": "أياكس",
+      "PSV Eindhoven": "آيندهوفن",
+      "Feyenoord": "فينورد",
+      "Celtic": "سيلتيك",
+      "Galatasaray": "جالطة سراي",
+      "Fenerbahce": "فنربخشة",
+      "Club Brugge": "كلوب بروج",
+      "Shakhtar Donetsk": "شاختار دونيتسك",
+      "Red Bull Salzburg": "سالزبورج",
+      "Dinamo Zagreb": "دينامو زغرب",
+      "Young Boys": "يانج بويز",
+      "Slavia Prague": "سلافيا براج",
+      "Olympiacos": "أولمبياكوس",
+      "Copenhagen": "كوبنهاجن",
+      "Bodø/Glimt": "بودو جليمت",
+      "Union Saint-Gilloise": "يونيون سانت جيلواز",
+      "Qarabag": "قره باغ",
+      "Pafos": "بافوس",
+      "Kairat": "كايرات"
     }
   },
   "fixtures": {
@@ -61,22 +147,59 @@
     "title": "أهم ماتشات النهاردة بتوقيت القاهرة",
     "theSportsDbKey": "123",
     "leagues": [
-      { "id": "4829", "name": "الدوري المصري" },
-      { "id": "4480", "name": "دوري الأبطال" },
-      { "id": "4328", "name": "الدوري الإنجليزي" },
-      { "id": "4335", "name": "الدوري الإسباني" }
-    ]
+      {
+        "id": "4829",
+        "name": "الدوري المصري"
+      },
+      {
+        "id": "4480",
+        "name": "دوري الأبطال"
+      },
+      {
+        "id": "4328",
+        "name": "الدوري الإنجليزي"
+      },
+      {
+        "id": "4335",
+        "name": "الدوري الإسباني"
+      }
+    ],
+    "egyptianPlayers": {
+      "Liverpool": "محمد صلاح",
+      "Manchester City": "عمر مرموش"
+    },
+    "_egyptianPlayersNote": "Team (TheSportsDB English name) -> Egyptian player. Their matches come first. Update if a player moves club."
   },
   "weather": {
     "label": "طقس مصر",
     "title": "طقس مصر النهاردة",
     "note": "درجات الحرارة العظمى والصغرى • بتوقيت القاهرة",
     "cities": [
-      { "name": "القاهرة", "lat": 30.0444, "lon": 31.2357 },
-      { "name": "الإسكندرية", "lat": 31.2001, "lon": 29.9187 },
-      { "name": "شرم الشيخ", "lat": 27.9158, "lon": 34.3300 },
-      { "name": "الأقصر", "lat": 25.6872, "lon": 32.6396 },
-      { "name": "أسوان", "lat": 24.0889, "lon": 32.8998 }
+      {
+        "name": "القاهرة",
+        "lat": 30.0444,
+        "lon": 31.2357
+      },
+      {
+        "name": "الإسكندرية",
+        "lat": 31.2001,
+        "lon": 29.9187
+      },
+      {
+        "name": "شرم الشيخ",
+        "lat": 27.9158,
+        "lon": 34.33
+      },
+      {
+        "name": "الأقصر",
+        "lat": 25.6872,
+        "lon": 32.6396
+      },
+      {
+        "name": "أسوان",
+        "lat": 24.0889,
+        "lon": 32.8998
+      }
     ]
   },
   "top5": {
@@ -86,7 +209,77 @@
   },
   "weekly": {
     "label": "ملخص الأسبوع",
-    "title": "أهم 5 أخبار الأسبوع ده",
-    "maxAgeHours": 168
+    "title": "الأسبوع في دقيقة",
+    "maxAgeHours": 168,
+    "count": 7
+  },
+  "currencies": {
+    "label": "أسعار العملات",
+    "title": "سعر العملات قصاد الجنيه النهاردة",
+    "note": "أسعار عالمية تقريبية، وممكن تختلف شوية عن البنوك والصرافة",
+    "list": [
+      {
+        "code": "SAR",
+        "name": "الريال السعودي",
+        "spoken": "الريال السعودي",
+        "flag": "🇸🇦"
+      },
+      {
+        "code": "KWD",
+        "name": "الدينار الكويتي",
+        "spoken": "الدينار الكويتي",
+        "flag": "🇰🇼"
+      },
+      {
+        "code": "AED",
+        "name": "الدرهم الإماراتي",
+        "spoken": "الدرهم الإماراتي",
+        "flag": "🇦🇪"
+      },
+      {
+        "code": "EUR",
+        "name": "اليورو",
+        "spoken": "اليورو",
+        "flag": "🇪🇺"
+      },
+      {
+        "code": "GBP",
+        "name": "الجنيه الإسترليني",
+        "spoken": "الجنيه الإسترليني",
+        "flag": "🇬🇧"
+      }
+    ]
+  },
+  "prayer": {
+    "label": "مواعيد الصلاة",
+    "title": "مواعيد الصلاة النهاردة",
+    "city": "Cairo",
+    "method": 5,
+    "note": "بتوقيت القاهرة، وممكن يفرق دقايق في المحافظات التانية"
+  },
+  "trends": {
+    "label": "تريند مصر",
+    "title": "الناس بتدور على إيه النهاردة؟",
+    "note": "أكتر حاجات اتدوّر عليها في جوجل مصر",
+    "rssUrl": "https://trends.google.com/trending/rss?geo=EG"
+  },
+  "onthisday": {
+    "label": "زي النهاردة",
+    "title": "حصل في يوم زي النهاردة"
+  },
+  "fuel": {
+    "label": "أسعار البنزين",
+    "title": "أسعار البنزين والسولار الجديدة",
+    "note": "سعر اللتر بالجنيه، زي ما اتنشر في الأخبار",
+    "maxAgeHours": 24
+  },
+  "seasons": {
+    "label": "فاضل كام يوم؟",
+    "title": "المناسبات الجاية",
+    "note": "مواعيد رمضان والأعياد متوقعة، والرسمي بعد رؤية الهلال",
+    "count": 5,
+    "maxDaysAhead": 200,
+    "_customNote": "Owner's own dates, e.g. {\"name\": \"امتحانات الثانوية العامة\", \"date\": \"2027-06-13\"}. Add only confirmed dates.",
+    "custom": []
   }
 }
