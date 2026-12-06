@@ -31,11 +31,11 @@ on:
         description: "وضع النشر على Postiz"
         type: choice
         required: false
-        default: "now"
+        default: "draft"
         options:
-          - now
-          - schedule
           - draft
+          - schedule
+          - now
 
 permissions:
   contents: write
@@ -111,7 +111,7 @@ jobs:
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
-          POSTIZ_MODE: ${{ github.event.inputs.postiz_mode || vars.POSTIZ_MODE || 'now' }}
+          POSTIZ_MODE: ${{ github.event.inputs.postiz_mode || vars.POSTIZ_MODE || 'draft' }}
           POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
         run: |
           if [ -f outputs/.latest-job ]; then

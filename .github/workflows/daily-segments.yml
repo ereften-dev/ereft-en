@@ -1,7 +1,7 @@
 name: عرفت إن؟ — Daily & Weekly Segments
 
-# Daily & weekly fixed segments. Makes the video + cover only: nothing is published
-# here (no Postiz step). Download them from the run's Artifacts.
+# Daily & weekly fixed segments: video + cover, then Postiz (only the عرفت إن؟ channels, draft by default,
+# nothing is posted until POSTIZ_URL, POSTIZ_API_KEY and POSTIZ_ALLOWED_INTEGRATION_IDS are set).
 on:
   # Automatic times: OFF until the owner tests them by hand.
   # To turn them on, remove the "# " from the lines below (times are UTC; Cairo is UTC+2).
@@ -32,6 +32,20 @@ on:
           - onthisday
           - fuel
           - seasons
+      publish_to_postiz:
+        description: "ينشر على Postiz بعد الريندر؟"
+        type: boolean
+        required: false
+        default: true
+      postiz_mode:
+        description: "وضع النشر على Postiz"
+        type: choice
+        required: false
+        default: "draft"
+        options:
+          - draft
+          - schedule
+          - now
       league_date:
         description: "تاريخ الماتشات YYYY-MM-DD (للدوري والماتشات، فاضي = النهاردة)"
         required: false
@@ -101,6 +115,21 @@ jobs:
           DATE_ARG=""
           if echo "$LEAGUE_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then DATE_ARG="--date=$LEAGUE_DATE"; fi
           node scripts/run-segment.mjs --type="$SEGMENT" $DATE_ARG --concurrency=2
+
+      - name: Publish to Postiz (only the عرفت إن؟ channels; draft unless POSTIZ_MODE says otherwise)
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.publish_to_postiz != 'false' }}
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          POSTIZ_MODE: ${{ github.event.inputs.postiz_mode || vars.POSTIZ_MODE || 'draft' }}
+          POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
+        run: |
+          LATEST_DIR=$(ls -td outputs/segment-*/ 2>/dev/null | head -1)
+          if [ -n "$LATEST_DIR" ] && [ -f "$LATEST_DIR/reel-9x16.mp4" ]; then
+            node scripts/publish-postiz.mjs "$LATEST_DIR"
+          else
+            echo "No segment video in this run — skipping Postiz."
+          fi
 
       - name: Upload the video, cover and captions as Artifacts
         if: always()
