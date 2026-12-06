@@ -45,6 +45,19 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [ ] Owner decides: turn on the daily segment times (9:00 prices, 22:00 top 5, 23:30 league, Cairo) in `.github/workflows/daily-segments.yml` after testing them by hand.
 - [!] Postiz (which Postiz, publishing, its schedule): owner said "متعملش اى حاجه فى موضوع جدوله postiz". Do not touch until he brings it up.
 
+- [x] Claude 2026-12-06: "Yes, fix all" (problems seen in test runs 4, 5, top5-1, prices-2, league-3):
+  1. The voice is never cut: the video is as long as the voice (+ outro); over 60 s only logs a warning (`scripts/run-factory.mjs`, `scripts/run-segment.mjs`, `studio/src/Root.tsx`).
+  2. Voice faster: pauses between sentences cut to 0.22 s and the voice sped up 1.15x with ffmpeg atempo (`scripts/generate-voiceover.mjs`, `config/brand.json` voice.speed).
+  3. Prices video shorter: no "بحوالي", ounce stays on screen only (about 28 s, was 50) (`scripts/segments.mjs`).
+  4. Wide pictures shown in a gold frame over a blurred copy, not stretched (`studio/src/NewsReel.tsx`, `scripts/prepare-media.mjs`).
+  5. Pixabay: only vertical photos at least 1600 high; results with landmarks (pyramids, temples, mosques...) or people dropped; Gemini asks for a scene type, not a place. Also fixed a bug from the last commit: search words were split on the letter "s" (`scripts/prepare-media.mjs`, `scripts/select-and-script.mjs`).
+  6. Empty caption when Gemini misspells "caption": now matched, with a fallback (`cleanSocialCopy` in `scripts/select-and-script.mjs`).
+  7. Hook may not add describing words not in the news (مرعبة، صادم، خطير...).
+  8. Top 5 in عامية with fusha words banned; ticker shows the 5 titles, not the date.
+  9. League: an old date is said ("يوم ...") and shown in the ticker date; results crawl in the ticker; bigger rows when there are few matches.
+- [x] Claude 2026-12-06: "أنا عايز أثبت صوت واحد يكون صوت بنت مصري عاميه" + "مش محتاج خالص إن الأخبار تتقال بالإنجليش في الأول" — the English style note was sent inside the voice text, so it was read aloud; removed. Voice fixed to Zephyr (female); the workflow has no voice choice; the Edge backup voice is now ar-EG-SalmaNeural (Egyptian female).
+- [ ] Owner: run news, top5, prices and league again on GitHub and listen to the voice (Claude cannot hear audio). Not tested on the PC (keys only on GitHub): Gemini voice without the style note (accent), top 5 in عامية, Pixabay filter, caption fallback.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.

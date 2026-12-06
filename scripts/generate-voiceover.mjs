@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 
@@ -25,6 +27,95 @@ function pcmToWavBuffer(pcmBuffer, sampleRate = 24000, channels = 1, bitsPerSamp
   header.writeUInt32LE(dataSize, 40);
 
   return Buffer.concat([header, pcmBuffer]);
+}
+
+// ---------------------------------------------------------------------------
+// Pace (owner 2026-12-06: the voice was too slow, 33 s for 22 words).
+// 1) Pauses longer than 0.3 s in the Gemini voice are shortened to 0.22 s.
+// 2) The whole voice is sped up (brand.json voice.speed, default 1.15) without
+//    changing its pitch (ffmpeg atempo). Uses the ffmpeg on the machine, or the
+//    one that comes with Remotion.
+// ---------------------------------------------------------------------------
+function findFfmpeg() {
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+    return "ffmpeg";
+  } catch {
+    // not on PATH
+  }
+  const nm = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "studio", "node_modules", "@remotion");
+  try {
+    for (const dir of fs.readdirSync(nm)) {
+      if (!dir.startsWith("compositor-")) continue;
+      for (const name of ["ffmpeg", "ffmpeg.exe"]) {
+        const p = path.join(nm, dir, name);
+        if (fs.existsSync(p)) return p;
+      }
+    }
+  } catch {
+    // no Remotion install
+  }
+  return null;
+}
+
+/** Shortens silent gaps in 16-bit mono PCM. */
+export function shortenPauses(pcm, sampleRate, { maxPauseSec = 0.3, keepPauseSec = 0.22, threshold = 0.01 } = {}) {
+  const samples = Math.floor(pcm.length / 2);
+  const win = Math.max(1, Math.round(sampleRate * 0.02)); // 20 ms windows
+  const limit = threshold * 32768;
+  const quiet = [];
+  for (let i = 0; i < samples; i += win) {
+    let peak = 0;
+    for (let j = i; j < Math.min(samples, i + win); j++) {
+      const v = Math.abs(pcm.readInt16LE(j * 2));
+      if (v > peak) peak = v;
+    }
+    quiet.push(peak < limit);
+  }
+  const keepWins = Math.round((keepPauseSec * sampleRate) / win);
+  const maxWins = Math.round((maxPauseSec * sampleRate) / win);
+  const parts = [];
+  let w = 0;
+  while (w < quiet.length) {
+    let end = w;
+    while (end < quiet.length && quiet[end] === quiet[w]) end++;
+    const run = end - w;
+    // Keep speech, short pauses, and the very start/end as they are (up to keepPauseSec).
+    const take = quiet[w] && run > maxWins ? keepWins : run;
+    const from = w;
+    const to = w + take;
+    parts.push(pcm.subarray(from * win * 2, Math.min(samples, to * win) * 2));
+    w = end;
+  }
+  return Buffer.concat(parts);
+}
+
+function speedUp(inputPath, outputPath, speed) {
+  const ffmpeg = findFfmpeg();
+  if (!ffmpeg || !speed || Math.abs(speed - 1) < 0.01) return false;
+  try {
+    execFileSync(ffmpeg, ["-y", "-loglevel", "error", "-i", inputPath, "-af", `atempo=${speed}`, "-ar", "24000", "-ac", "1", outputPath], {
+      stdio: "ignore",
+    });
+    return fs.existsSync(outputPath);
+  } catch (err) {
+    console.warn(`⚠️  Could not speed up the voice (${err.message}); keeping normal speed.`);
+    return false;
+  }
+}
+
+function wavDurationSec(wavPath) {
+  const b = fs.readFileSync(wavPath);
+  const sampleRate = b.readUInt32LE(24);
+  const byteRate = b.readUInt32LE(28);
+  let i = 12;
+  while (i < b.length - 8) {
+    const id = b.toString("ascii", i, i + 4);
+    const size = b.readUInt32LE(i + 4);
+    if (id === "data") return Number((Math.min(size, b.length - i - 8) / (byteRate || sampleRate * 2)).toFixed(2));
+    i += 8 + size;
+  }
+  return 0;
 }
 
 function buildCaptionsFromTextAndDuration(fullText, totalDurationSec, wordsPerCue = 4) {
@@ -85,13 +176,12 @@ async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
 
   const model = process.env.GEMINI_TTS_MODEL || voiceCfg.model || "gemini-3.8-flash-lite-tts";
   const voiceName = voiceCfg.voiceId || voiceCfg.defaultVoice || "Zephyr";
-  const styleInstructions =
-    voiceCfg.styleInstructions ||
-    "Read aloud in energetic, natural Cairo Egyptian Arabic like a smart short-form news explainer.";
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const payload = {
-    contents: [{ parts: [{ text: `${styleInstructions}\n\n${fullText}` }] }],
+    // Only the Arabic script is sent (owner 2026-12-06): an English style note in the
+    // text was read aloud at the start of the video. Pace is set by speedUp() instead.
+    contents: [{ parts: [{ text: fullText }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: {
@@ -129,8 +219,10 @@ async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
   let durationSec = 0;
 
   if (/pcm|L16/i.test(mimeType)) {
-    finalBuffer = pcmToWavBuffer(rawBuffer, sampleRate, 1, 16);
-    durationSec = Number((rawBuffer.length / (sampleRate * 2)).toFixed(2));
+    const tighter = shortenPauses(rawBuffer, sampleRate);
+    console.log(`   Pauses shortened: ${(rawBuffer.length / (sampleRate * 2)).toFixed(1)} s -> ${(tighter.length / (sampleRate * 2)).toFixed(1)} s`);
+    finalBuffer = pcmToWavBuffer(tighter, sampleRate, 1, 16);
+    durationSec = Number((tighter.length / (sampleRate * 2)).toFixed(2));
   } else if (/wav/i.test(mimeType)) {
     durationSec = Number(((rawBuffer.length - 44) / (sampleRate * 2)).toFixed(2));
   } else {
@@ -145,7 +237,7 @@ async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
 
 async function generateWithEdgeTTS(fullText, voiceCfg, outputDir) {
   const { EdgeTTS } = require("../studio/node_modules/node-edge-tts");
-  const voiceId = voiceCfg.edgeFallbackVoice || "ar-EG-ShakirNeural";
+  const voiceId = voiceCfg.edgeFallbackVoice || "ar-EG-SalmaNeural";
   const audioPath = path.join(outputDir, "voiceover.mp3");
   const tts = new EdgeTTS({
     voice: voiceId,
@@ -183,6 +275,17 @@ export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
   } catch (err) {
     console.warn(`⚠️  Gemini TTS failed (${err.message}). Falling back to Edge TTS...`);
     result = await generateWithEdgeTTS(ttsText, voiceCfg, outputDir);
+  }
+
+  const speed = Number(voiceCfg.speed || 1.15);
+  const fastPath = path.join(outputDir, "voiceover-fast.wav");
+  if (speedUp(result.audioPath, fastPath, speed)) {
+    const before = result.durationSec;
+    fs.rmSync(result.audioPath, { force: true });
+    const finalPath = path.join(outputDir, "voiceover.wav");
+    fs.renameSync(fastPath, finalPath);
+    result = { ...result, audioPath: finalPath, ext: "wav", durationSec: wavDurationSec(finalPath) };
+    console.log(`   Voice sped up x${speed}: ${before}s -> ${result.durationSec}s`);
   }
 
   const captions = buildCaptionsFromTextAndDuration(rawScript, result.durationSec, 4);

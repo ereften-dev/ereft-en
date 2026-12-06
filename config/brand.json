@@ -14,28 +14,52 @@
     "textMuted": "#CBD5E1"
   },
   "categories": {
-    "عاجل": { "bg": "#E63946", "fg": "#FFFFFF" },
-    "مصر": { "bg": "#D90429", "fg": "#FFFFFF" },
-    "الشرق الأوسط": { "bg": "#F77F00", "fg": "#0B0F19" },
-    "اقتصاد": { "bg": "#2A9D8F", "fg": "#FFFFFF" },
-    "تكنولوجيا": { "bg": "#3A86FF", "fg": "#FFFFFF" },
-    "رياضة": { "bg": "#10B981", "fg": "#0B0F19" },
-    "ترند": { "bg": "#FFB703", "fg": "#0B0F19" }
+    "عاجل": {
+      "bg": "#E63946",
+      "fg": "#FFFFFF"
+    },
+    "مصر": {
+      "bg": "#D90429",
+      "fg": "#FFFFFF"
+    },
+    "الشرق الأوسط": {
+      "bg": "#F77F00",
+      "fg": "#0B0F19"
+    },
+    "اقتصاد": {
+      "bg": "#2A9D8F",
+      "fg": "#FFFFFF"
+    },
+    "تكنولوجيا": {
+      "bg": "#3A86FF",
+      "fg": "#FFFFFF"
+    },
+    "رياضة": {
+      "bg": "#10B981",
+      "fg": "#0B0F19"
+    },
+    "ترند": {
+      "bg": "#FFB703",
+      "fg": "#0B0F19"
+    }
   },
   "voice": {
     "engine": "gemini",
     "model": "gemini-3.8-flash-lite-tts",
-    "voices": ["Aoede", "Zephyr", "Kore", "Sulafat"],
+    "voices": [
+      "Zephyr"
+    ],
     "defaultVoice": "Zephyr",
-    "edgeFallbackVoice": "ar-EG-ShakirNeural",
-    "styleInstructions": "Read aloud in energetic, clear, natural Cairo Egyptian Arabic like a smart, engaging Egyptian short-form news explainer. Crisp pacing, lively curiosity on the opening question 'عرفت إن', confident delivery on facts, never robotic or monotone."
+    "edgeFallbackVoice": "ar-EG-SalmaNeural",
+    "speed": 1.15,
+    "note": "Owner 2026-12-06: one fixed voice, an Egyptian girl speaking عامية. Zephyr (Gemini, female); if Gemini fails, Salma (Microsoft Edge, Egyptian female). No English instructions are sent with the text, because the voice model read them aloud."
   },
   "video": {
     "fps": 30,
     "width": 1080,
     "height": 1920,
     "minDurationSec": 12,
-    "maxDurationSec": 50,
+    "maxDurationSec": 60,
     "outroSec": 2.4
   }
 }

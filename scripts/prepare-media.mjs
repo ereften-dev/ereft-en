@@ -109,7 +109,9 @@ async function pixabaySearch(kind, query) {
   const params = new URLSearchParams({ key: apiKey, q: query.slice(0, 100), safesearch: "true", per_page: "20" });
   if (kind === "photo") {
     params.set("image_type", "photo");
-    params.set("min_width", "1080");
+    // Tall pictures only: a wide one cropped to the tall screen showed only sky (run 5).
+    params.set("orientation", "vertical");
+    params.set("min_height", "1600");
   }
   try {
     const res = await fetchWithTimeout(`${base}?${params}`, {}, 15000);
@@ -125,9 +127,22 @@ async function pixabaySearch(kind, query) {
   }
 }
 
+// Owner 2026-12-06 (run 5): a Fayoum story got the Giza pyramids, Karnak and a boy
+// on a donkey cart. A stock picture must only show the TYPE of scene, never a
+// person or a landmark that the viewer could take for the real place or people.
+const BANNED_TAGS =
+  /\b(pyramids?|sphinx|temples?|karnak|luxor|giza|pharaoh\w*|mosques?|church\w*|monuments?|person|people|man|men|woman|women|boy|girls?|child\w*|kids?|portrait|face|selfie|model|crowd)\b/i;
+
+function isNeutral(hit, query) {
+  const tags = String(hit.tags || "");
+  const m = tags.match(BANNED_TAGS);
+  // Allowed only if the search itself asked for it (e.g. "crowd" for a crowd story).
+  return !m || String(query).toLowerCase().split(/\s+/).includes(m[1].toLowerCase());
+}
+
 /** Search words from most to least specific: "a b c" -> "a b c", "a b", "a". */
 function queryLadder(keywords) {
-  const words = String(keywords || "").replace(/[^a-z0-9s-]/gi, " ").split(/s+/).filter(Boolean).slice(0, 4);
+  const words = String(keywords || "").replace(/[^a-z0-9\s-]/gi, " ").split(/\s+/).filter(Boolean).slice(0, 4);
   const out = [];
   for (let n = words.length; n >= 1; n--) out.push(words.slice(0, n).join(" "));
   return out;
@@ -136,7 +151,7 @@ function queryLadder(keywords) {
 async function fetchPixabayVideo(keywords, mediaPublicDir, clipDuration) {
   if (!process.env.PIXABAY_API_KEY || !hasCommand("ffmpeg")) return null;
   for (const q of queryLadder(keywords)) {
-    const hits = await pixabaySearch("video", q);
+    const hits = (await pixabaySearch("video", q)).filter((h) => isNeutral(h, q));
     // Long enough clips first; skip tiny or huge files.
     const usable = hits
       .map((h) => {
@@ -173,7 +188,7 @@ async function fetchPixabayVideo(keywords, mediaPublicDir, clipDuration) {
 async function fetchPixabayPhotos(keywords, mediaPublicDir) {
   if (!process.env.PIXABAY_API_KEY) return null;
   for (const q of queryLadder(keywords)) {
-    const hits = (await pixabaySearch("photo", q)).filter((h) => h.largeImageURL);
+    const hits = (await pixabaySearch("photo", q)).filter((h) => h.largeImageURL && isNeutral(h, q));
     // Tall pictures first, they fill a 9:16 frame best.
     hits.sort((a, b) => b.imageHeight / b.imageWidth - a.imageHeight / a.imageWidth);
     const files = [];
@@ -200,6 +215,18 @@ async function fetchPixabayPhotos(keywords, mediaPublicDir) {
     }
   }
   return null;
+}
+
+/**
+ * Wide pictures are shown whole in a frame instead of being stretched to fill
+ * the tall 1080x1920 screen (owner 2026-12-06: that looked blurry).
+ */
+function withFits(mediaPublicDir, result) {
+  const ratios = result.imageFiles.map((f) => {
+    const s = imageSize(path.join(mediaPublicDir, path.basename(f)));
+    return s ? Number((s.w / s.h).toFixed(3)) : 16 / 9;
+  });
+  return { ...result, imageRatios: ratios, imageFits: ratios.map((r) => (r > 0.8 ? "frame" : "cover")) };
 }
 
 /**
@@ -331,7 +358,7 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
     }
     const stockPhotos = await fetchPixabayPhotos(visualKeywords, mediaPublicDir);
     if (stockPhotos) {
-      return { mediaMode: "image", videoFile: null, imageFiles: stockPhotos.files, credit: stockPhotos.credit };
+      return withFits(mediaPublicDir, { mediaMode: "image", videoFile: null, imageFiles: stockPhotos.files, credit: stockPhotos.credit });
     }
   }
 
@@ -346,11 +373,7 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
 
   if (downloadedImages.length > 0) {
     console.log(`✅ Prepared ${downloadedImages.length} news image(s)`);
-    return {
-      mediaMode: "image",
-      videoFile: null,
-      imageFiles: downloadedImages,
-    };
+    return withFits(mediaPublicDir, { mediaMode: "image", videoFile: null, imageFiles: downloadedImages });
   }
 
   // 3. Guaranteed fallback: Remotion Breaking News Kinetic Typography mode

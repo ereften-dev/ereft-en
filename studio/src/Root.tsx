@@ -51,7 +51,7 @@ const segmentDefaults: SegmentReelProps = {
   outroFrames: 72,
 };
 
-const clampFrames = (n: unknown) => Math.max(180, Math.min(2100, Number(n) || 300));
+const clampFrames = (n: unknown) => Math.max(180, Math.min(5400, Number(n) || 300));
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -80,7 +80,8 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       defaultProps={defaultProps}
       calculateMetadata={({ props }) => {
-        const frames = Math.max(180, Math.min(2100, Number(props.durationInFrames) || 300));
+        // Up to 3 minutes: the voice is never cut.
+        const frames = Math.max(180, Math.min(5400, Number(props.durationInFrames) || 300));
         return {
           durationInFrames: frames,
           fps: 30,

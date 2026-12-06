@@ -14,16 +14,12 @@ on:
         required: false
         default: ""
       voice:
-        description: "صوت Gemini TTS (auto = صوت البراند الثابت Zephyr)"
+        description: "الصوت (ثابت: بنت مصرية، Zephyr)"
         type: choice
         required: false
         default: "auto"
         options:
           - auto
-          - Zephyr
-          - Aoede
-          - Kore
-          - Sulafat
       publish_to_postiz:
         description: "نشر تلقائي على Postiz بعد الريندر؟"
         type: boolean

@@ -84,10 +84,10 @@ export async function buildPricesSegment() {
   const scriptLines = [
     "عرفت إن ده سعر الدهب والدولار النهاردة؟",
     `الدولار بـ ${sayPounds(Number(egp.toFixed(2)))}.`,
-    `جرام الدهب عيار 24 بحوالي ${round(g24)} جنيه.`,
-    `وعيار 21 بحوالي ${round(g21)} جنيه.`,
-    `وعيار 18 بحوالي ${round(g18)} جنيه.`,
-    `والأوقية عالمياً بـ ${Math.round(ounceUsd)} دولار، والأسعار دي من غير مصنعية.`,
+    `وجرام الدهب عيار 24 بـ ${round(g24)} جنيه.`,
+    `وعيار 21 بـ ${round(g21)}.`,
+    `وعيار 18 بـ ${round(g18)}، من غير مصنعية.`,
+    // The world ounce price is shown on screen only (shorter video, owner 2026-12-06).
     brand.outroCta,
   ];
 
@@ -158,13 +158,18 @@ export async function buildLeagueSegment(dateISO = cairoDateISO()) {
     return `${w} كسب ${l} ${sayScore(ws)} ${sayScore(ls)}.`;
   };
 
-  const opener =
-    matches.length === 1 ? "عرفت إن دي نتيجة ماتش الدوري المصري النهاردة؟" : "عرفت إن دي نتايج الدوري المصري النهاردة؟";
+  // Matches of another day (--date) must not say "النهاردة".
+  const isToday = dateISO === cairoDateISO();
   const dateLabel = cairoDateLabel(new Date(`${dateISO}T12:00:00Z`));
+  const when = isToday ? "النهاردة" : `يوم ${dateLabel}`;
+  const opener =
+    matches.length === 1 ? `عرفت إن دي نتيجة ماتش الدوري المصري ${when}؟` : `عرفت إن دي نتايج الدوري المصري ${when}؟`;
   return {
     label: cfg.label,
-    title: matches.length === 1 ? "نتيجة الدوري المصري النهاردة" : cfg.title,
+    title: isToday ? (matches.length === 1 ? "نتيجة الدوري المصري النهاردة" : cfg.title) : "نتايج الدوري المصري",
     note: `الدوري المصري • ${dateLabel}`,
+    dateLabel,
+    tickerText: matches.map((m) => `${m.home} ${m.homeScore} - ${m.awayScore} ${m.away}`).join("  ◆  "),
     rows: matches,
     scriptLines: [opener, ...matches.map(say), brand.outroCta],
     sourceNote: `TheSportsDB eventsday ${dateISO}`,
@@ -208,8 +213,9 @@ From the news items below, choose the 5 MOST IMPORTANT different stories of toda
 - EGYPT FIRST: prices (gold, dollar, petrol, food), Egyptian government decisions that touch daily life, Egyptian football; then other big Egypt news; then big Middle East events.
 - Never two items about the same event. No ads, rumors or gore.
 - For each story write, in light Cairo Egyptian Arabic:
-  * "title": 3 to 7 words for the screen.
-  * "line": ONE spoken sentence of 8 to 18 words.
+  * "title": 4 to 8 words for the screen that carry the actual fact, not a vague label. Good: "اللحوم ممكن تغلى بسبب النقل التقيل". Bad: "تحذير من ارتفاع الأسعار".
+  * "line": ONE spoken sentence of 8 to 14 words in Egyptian colloquial Arabic (عامية مصرية), the way a young Cairo presenter talks. Use words like "قال", "بيقول", "اللي", "دلوقتي", "هيحصل". Do NOT write formal fusha like "حذر", "أعلنت", "أكد" at the start, "التي", "الذي", "قد".
+    Example: "نقيب الفلاحين بيقول إن الخضار واللحوم ممكن تغلى بسبب قواعد النقل التقيل الجديدة."
 - STRICTLY FACT-LOCKED: every word must restate facts written in that item's title or text. Never add numbers, names, places, reasons, reactions or anything not written there.
 - Order them from most to least important.
 
@@ -253,6 +259,7 @@ Respond ONLY with JSON: {"stories": [{"index": 0, "title": "...", "line": "..."}
     label: cfg.label,
     title: stories.length === 5 ? cfg.title : `أهم ${stories.length} أخبار النهاردة`,
     note: `ملخص اليوم • ${dateLabel}`,
+    tickerText: stories.map((s) => s.title).join("  ◆  "),
     rows,
     scriptLines: [
       `عرفت إن دي أهم ${stories.length === 5 ? "5" : stories.length} أخبار النهاردة؟`,

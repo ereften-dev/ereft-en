@@ -23,7 +23,7 @@ import {
 
 const ROW_GAP = 20;
 
-const rowHeight = (count: number) => (count > 5 ? 150 : count > 3 ? 168 : 196);
+const rowHeight = (count: number) => (count > 5 ? 150 : count > 3 ? 168 : count > 2 ? 210 : 240);
 
 const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
   const { fps } = useVideoConfig();
@@ -341,7 +341,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
 
       <Captions captions={props.captions} hideFrom={outroStart} />
       <Ticker
-        text={props.note}
+        text={props.tickerText || props.note}
         label={props.segmentLabel}
         date={props.dateLabel}
         accent={C.gold}
