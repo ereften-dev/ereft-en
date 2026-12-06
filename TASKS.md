@@ -95,6 +95,10 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] Claude 2026-12-06: "احنا عايزينه ينشر دلوقتي مش يجدولها" + "كل فيديو يتعمل ينزل كستوري في المنصات اللي بتسمح بالستوري": both workflows now publish `now` by default (choice and fallback); every video also goes as a Story to the Facebook Page and Instagram (`stories` in `config/postiz-routing.json`, `scripts/publish-postiz.mjs`; a failed story only warns). TikTok and YouTube have no story posting in their APIs. Automatic schedules still off.
 - [ ] Owner: check the first Stories on Facebook and Instagram after the next run (not tested yet; Instagram stories take videos up to 60 s).
 
+- [x] Claude 2026-12-06: "خلينا نعمل الأخبار كل ساعة مش كل 3 ساعات ويلا بقى نعمل كل حاجة تبقى اوتوماتيك": schedules ON. News every hour at :20 (one news run at a time); segments: weather 8:00, prices 9:00, fixtures 12:00, top 5 22:00, league 23:30, weekly Friday 21:00 (Cairo). All publish `now` (+ Facebook/Instagram story). Fuel and seasons stay manual (fuel changes rarely; seasons needs exam dates).
+  Owner said the dollar is 53.2 today; the video said 53.92. Checked: open.er-api 53.92, currency-api 53.92, Google Finance 53.96, so the video matched the market. Owner to say where 53.2 came from if it should be another source.
+- [ ] Watch the first automatic day: Gemini free-tier limits with 24 news runs a day (the Edge voice is the backup), and the first Stories.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.
