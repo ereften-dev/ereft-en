@@ -242,6 +242,36 @@ async function main() {
     }
   }
 
+  // Stories (owner 2026-12-06: "كل فيديو يتعمل ينزل كستوري في المنصات اللي بتسمح بالستوري"): same video,
+  // on the allowed channels whose Postiz provider can post stories (Facebook Page, Instagram).
+  // A failed story only logs a warning; it never fails the run.
+  for (const [storyKey, route] of Object.entries(routing.stories || {})) {
+    const matching = integrations.filter((i) => (i.identifier || "").toLowerCase() === route.postizIntegration);
+    if (matching.length === 0) continue;
+    const payload = {
+      type: postType,
+      date: publishDate,
+      shortLink: false,
+      tags: [],
+      posts: matching.map((integ) => ({
+        integration: { id: integ.id },
+        value: [{ content: copyBundle.title || "عرفت إن؟", image: [{ id: mediaObj.id, path: mediaObj.path }] }],
+        settings: { __type: integ.identifier, post_type: "story" },
+      })),
+    };
+    try {
+      const response = await postizFetch(baseUrl, apiKey, "/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      created.push({ channel: storyKey, integrations: matching.map((i) => i.id), response });
+      console.log(`   ✅ [${postType.toUpperCase()}] ${storyKey} -> ${matching.length} account(s)`);
+    } catch (err) {
+      console.warn(`   ⚠️  Story failed on ${storyKey}: ${err.message}`);
+    }
+  }
+
   fs.writeFileSync(
     path.join(outputDir, "postiz-result.json"),
     JSON.stringify(

@@ -1,6 +1,6 @@
 name: عرفت إن؟ — Daily & Weekly Segments
 
-# Daily & weekly fixed segments: video + cover, then Postiz (only the عرفت إن؟ channels, draft by default,
+# Daily & weekly fixed segments: video + cover, then Postiz (only the عرفت إن؟ channels, published now by default,
 # nothing is posted until POSTIZ_URL, POSTIZ_API_KEY and POSTIZ_ALLOWED_INTEGRATION_IDS are set).
 on:
   # Automatic times: OFF until the owner tests them by hand.
@@ -41,7 +41,7 @@ on:
         description: "وضع النشر على Postiz"
         type: choice
         required: false
-        default: "draft"
+        default: "now"
         options:
           - draft
           - schedule
@@ -116,12 +116,12 @@ jobs:
           if echo "$LEAGUE_DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then DATE_ARG="--date=$LEAGUE_DATE"; fi
           node scripts/run-segment.mjs --type="$SEGMENT" $DATE_ARG --concurrency=2
 
-      - name: Publish to Postiz (only the عرفت إن؟ channels; draft unless POSTIZ_MODE says otherwise)
+      - name: Publish to Postiz (only the عرفت إن؟ channels; publishes now unless postiz_mode says otherwise)
         if: ${{ github.event_name == 'schedule' || github.event.inputs.publish_to_postiz != 'false' }}
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
-          POSTIZ_MODE: ${{ github.event.inputs.postiz_mode || vars.POSTIZ_MODE || 'draft' }}
+          POSTIZ_MODE: ${{ github.event.inputs.postiz_mode || vars.POSTIZ_MODE || 'now' }}
           POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
         run: |
           LATEST_DIR=$(ls -td outputs/segment-*/ 2>/dev/null | head -1)
