@@ -1,8 +1,19 @@
-# عرفت إن؟ on the server: Postiz cleanup
+# عرفت إن؟ on the server: its own Postiz + cleanup
 
-The videos are published through the self-hosted Postiz on the shared Oracle server
-(container `gp-content-postiz`, uploads in the Docker volume `gp-content_postiz-uploads`, mounted at `/uploads`).
-عرفت إن؟ has its own Postiz **organization** named `عرفت إن؟`: its API key only sees its own channels.
+عرفت إن؟ has its **own Postiz**, fully separate from the owner's other business (owner 2026-12-06:
+"مش عايز اي حاجة تبقى ليها علاقة بالاتنين ببعض"). It only shares the server machine and Caddy.
+
+| What | Where |
+|---|---|
+| Address | https://ereft-en.193-122-76-79.sslip.io (Caddy -> 127.0.0.1:4017) |
+| Folder on the server | `~/ereft-en-postiz/` (copy of `deploy/postiz/docker-compose.yaml`) |
+| Secrets | `~/ereft-en-postiz/.env` (chmod 600; JWT, DB passwords, developer app keys). On the PC: `.env.postiz` (git-ignored) |
+| Containers | `ereft-postiz`, `ereft-postiz-postgres`, `ereft-postiz-redis`, `ereft-temporal`, `ereft-temporal-db`, `ereft-temporal-es` (network `ereft-postiz-net`) |
+| Organization | `Ereft En` (registration is closed: `DISABLE_REGISTRATION=true` in .env) |
+| Developer apps (عرفت إن accounts only) | Google Cloud project `ereft-en-postiz` (YouTube, in production), Meta app `Ereft En Postiz` (Facebook + Instagram), TikTok app `Ereft En Postiz` (Sandbox `ereft-en`, target user @ereft.en; posts are private until TikTok approves the app) |
+| Legal pages for the apps | `/privacy`, `/terms` and the TikTok verification file, served by Caddy from `/srv/ereft-en-legal/` |
+
+Change a key: edit `~/ereft-en-postiz/.env` (back it up first), then `cd ~/ereft-en-postiz && docker compose up -d postiz`.
 
 ## What runs
 
@@ -17,17 +28,13 @@ The videos are published through the self-hosted Postiz on the shared Oracle ser
 
 It reads the Postiz database (read-only transaction) and deletes a file only when **all** are true:
 
-1. the file is a `Media` row of the organization `عرفت إن؟` (a name with Grand/Pavilion stops it);
+1. the file is a `Media` row of the organization `Ereft En` (a name with Grand/Pavilion stops it);
 2. every post that uses it is `PUBLISHED`, at least 2 hours ago;
 3. no post of any other organization uses it, and none is `QUEUE`, `DRAFT` or `ERROR`;
 4. the path is a normal Postiz upload (`/uploads/YYYY/MM/DD/<name>.<ext>`).
 
-It never writes to the database and never touches files of the other organization.
-Until the organization `عرفت إن؟` exists it does nothing ("not found: nothing to do").
-
-Note: `~/GP-content/archive-old-uploads.sh` (the other project, daily 03:30) moves every `.mp4` older than 3 days
-that is not in a `QUEUE` post to its Drive archive. Our published videos are deleted long before that;
-a عرفت إن؟ draft left for more than 3 days would be moved there too.
+It never writes to the database. It works on the عرفت إن؟ Postiz only (containers `ereft-postiz-postgres`
+and `ereft-postiz`), so the other project's Postiz and its archive script are not involved.
 
 ## Commands
 

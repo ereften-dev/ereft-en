@@ -7,3 +7,4 @@ studio/public/audio/
 *.log
 .DS_Store
 Thumbs.db
+.env.postiz

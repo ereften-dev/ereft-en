@@ -18,10 +18,12 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const ORG_NAME = process.env.EREFT_ORG_NAME || "عرفت إن؟";
+// عرفت إن؟ has its own Postiz (containers ereft-postiz*, 2026-12-06); its organization is "Ereft En".
+const ORG_NAMES = (process.env.EREFT_ORG_NAME || "Ereft En,عرفت إن؟").split(",").map((x) => x.trim()).filter(Boolean);
+const ORG_NAME = ORG_NAMES.join(" / ");
 const BLOCKED_ORG = /grand|pavilion|جراند|بافيليون/i;
-const POSTGRES = process.env.POSTIZ_DB_CONTAINER || "gp-content-postgres";
-const APP = process.env.POSTIZ_APP_CONTAINER || "gp-content-postiz";
+const POSTGRES = process.env.POSTIZ_DB_CONTAINER || "ereft-postiz-postgres";
+const APP = process.env.POSTIZ_APP_CONTAINER || "ereft-postiz";
 const MIN_AGE_HOURS = Number(process.env.MIN_AGE_HOURS || 2);
 const APPLY = process.argv.includes("--apply");
 const LOG = path.join(path.dirname(new URL(import.meta.url).pathname), "cleanup.log");
@@ -55,7 +57,7 @@ const toUploadPath = (p) => {
 };
 
 function main() {
-  const orgs = sql(`SELECT id, name FROM "Organization" WHERE name = ${lit(ORG_NAME)} AND "deletedAt" IS NULL;`).map((r) => {
+  const orgs = sql(`SELECT id, name FROM "Organization" WHERE name IN (${ORG_NAMES.map(lit).join(", ")}) AND "deletedAt" IS NULL;`).map((r) => {
     const [id, name] = r.split("\t");
     return { id, name };
   });
