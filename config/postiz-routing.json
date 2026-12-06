@@ -1,9 +1,14 @@
 {
   "brandName": "عرفت إن؟",
   "videoFile": "reel-9x16.mp4",
-  "_safetyNote": "Only channels whose Postiz ID is in allowedIntegrationIds or POSTIZ_ALLOWED_INTEGRATION_IDS get posts; channels matching blockedAccountNamePatterns never do. expectedOrganizationName: the Postiz organization the API key must belong to (empty = not checked).",
-  "expectedOrganizationName": "",
-  "allowedIntegrationIds": [],
+  "_safetyNote": "Only channels whose Postiz ID is in allowedIntegrationIds or POSTIZ_ALLOWED_INTEGRATION_IDS get posts; channels matching blockedAccountNamePatterns never do. expectedOrganizationName: the Postiz organization the API key must belong to (empty = not checked). The IDs below are the عرفت إن؟ channels in its own Postiz (https://ereft-en.193-122-76-79.sslip.io), added 2026-12-06.",
+  "expectedOrganizationName": "Ereft En",
+  "allowedIntegrationIds": [
+    "cmxc87ud40001pc7sv5m882bg",
+    "cmxc88lrd0003pc7s82anil31",
+    "cmxcabzdc0001qs86vu099lv3",
+    "cmxc7uycx0001og7unhrxwtdn"
+  ],
   "blockedAccountNamePatterns": [
     "grand",
     "pavilion",

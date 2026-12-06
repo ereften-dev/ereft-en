@@ -82,7 +82,9 @@ function buildProviderSettings(integIdentifier, copyBundle) {
     return {
       __type: integIdentifier,
       title: rawTitle.slice(0, 90),
-      privacy_level: process.env.TIKTOK_PRIVACY_LEVEL || "PUBLIC_TO_EVERYONE",
+      // The عرفت إن؟ TikTok app is still a Sandbox (not audited): TikTok only accepts SELF_ONLY (private) posts.
+      // After TikTok approves the app, set the GitHub variable TIKTOK_PRIVACY_LEVEL=PUBLIC_TO_EVERYONE.
+      privacy_level: process.env.TIKTOK_PRIVACY_LEVEL || "SELF_ONLY",
       duet: true,
       stitch: true,
       comment: true,
