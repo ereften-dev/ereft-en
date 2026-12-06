@@ -1,10 +1,10 @@
 name: عرفت إن؟ — Autonomous News Video Factory
 
 on:
-  # Automatic run every 3 hours: OFF until the owner tests it by hand (owner 2026-12-05).
-  # To turn it back on, remove the "# " from the next two lines.
-  # schedule:
-  #   - cron: "0 */3 * * *"
+  # Automatic run every hour at :20 (owner 2026-12-06: "خلينا نعمل الأخبار كل ساعة ... كل أنواع الفيديوهات تبقى اوتوماتيك").
+  # :20 so it does not start together with the daily segments (they run at :00 / :30). To stop it, put "# " back on the next two lines.
+  schedule:
+    - cron: "20 * * * *"
 
   # Manual trigger in GitHub Actions tab
   workflow_dispatch:
@@ -36,6 +36,11 @@ on:
           - draft
           - schedule
           - now
+
+# One news run at a time: a new hourly run waits for the last one instead of picking the same story.
+concurrency:
+  group: news-factory
+  cancel-in-progress: false
 
 permissions:
   contents: write
