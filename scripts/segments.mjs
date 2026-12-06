@@ -174,12 +174,13 @@ export async function buildLeagueSegment(dateISO = cairoDateISO()) {
     scriptLines: [opener, ...matches.map(say), brand.outroCta],
     sourceNote: `TheSportsDB eventsday ${dateISO}`,
     social: {
-      title: `نتايج الدوري المصري النهاردة ${dateLabel}`,
-      caption: `نتايج الدوري المصري النهاردة ${dateLabel}:\n${matches
+      // Another day's matches (--date) must not say "النهاردة" (owner 2026-12-06, league-6).
+      title: isToday ? `نتايج الدوري المصري النهاردة ${dateLabel}` : `نتايج الدوري المصري ${when}`,
+      caption: `${isToday ? `نتايج الدوري المصري النهاردة ${dateLabel}` : `نتايج الدوري المصري ${when}`}:\n${matches
         .map((m) => `${m.home} ${m.homeScore} - ${m.awayScore} ${m.away}`)
-        .join("\n")}\nمين أحسن فريق النهاردة في رأيك؟ 👇`,
+        .join("\n")}\nمين أحسن فريق ${isToday ? "النهاردة" : "في الجولة دي"} في رأيك؟ 👇`,
       shortCaption: matches.map((m) => `${m.home} ${m.homeScore}-${m.awayScore} ${m.away}`).join(" | ").slice(0, 220),
-      hashtags: ["#عرفت_إن", "#الدوري_المصري", "#نتايج_النهاردة", "#كورة"],
+      hashtags: ["#عرفت_إن", "#الدوري_المصري", ...(isToday ? ["#نتايج_النهاردة"] : []), "#كورة"],
     },
   };
 }
