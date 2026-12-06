@@ -92,6 +92,9 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 
 - [~] Owner 2026-12-06: social accounts for "عرفت إن؟". Instagram made: `ereft.en` (bio set, name "Ereft En" to be changed to "عرفت إن؟", still a personal account: switch to Business and link to the "عرفت إن؟" Facebook Page only). TikTok made: `@ereft.en` (bio set; name to change to "عرفت إن؟"; switch to Business). Facebook Page username: in progress. Never link to the owner's other business accounts.
 
+- [x] Claude 2026-12-06: "احنا عايزينه ينشر دلوقتي مش يجدولها" + "كل فيديو يتعمل ينزل كستوري في المنصات اللي بتسمح بالستوري": both workflows now publish `now` by default (choice and fallback); every video also goes as a Story to the Facebook Page and Instagram (`stories` in `config/postiz-routing.json`, `scripts/publish-postiz.mjs`; a failed story only warns). TikTok and YouTube have no story posting in their APIs. Automatic schedules still off.
+- [ ] Owner: check the first Stories on Facebook and Instagram after the next run (not tested yet; Instagram stories take videos up to 60 s).
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.
