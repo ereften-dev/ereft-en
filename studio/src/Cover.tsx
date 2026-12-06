@@ -275,14 +275,19 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
             {previewRows.map((r, i) => {
               const summary =
                 r.kind === "price"
-                  ? `${r.label}: ${r.value} ${r.suffix}${r.deltaLabel ? ` (${r.deltaLabel})` : ""}`
+                  ? `${r.label ?? ""}: ${r.value ?? ""} ${r.suffix ?? ""}${r.deltaLabel ? ` (${r.deltaLabel})` : ""}`.trim()
                   : r.kind === "weather"
-                  ? `${r.icon || "🌤️"} ${r.city}: ${r.tempMax}° / ${r.tempMin}°`
+                  ? `${r.icon || "🌤️"} ${r.city ?? ""}: ${r.tempMax ?? ""}° / ${r.tempMin ?? ""}°`
                   : r.kind === "fixture"
-                  ? `⚽ ${r.home} × ${r.away} — ${r.kickoff}`
+                  ? `⚽ ${r.home ?? ""} × ${r.away ?? ""} — ${r.kickoff ?? ""}`
                   : r.kind === "match"
-                  ? `${r.home} ${r.homeScore} - ${r.awayScore} ${r.away}`
-                  : `${r.rank}. ${r.text}`;
+                  ? `${r.home ?? ""} ${r.homeScore ?? 0} - ${r.awayScore ?? 0} ${r.away ?? ""}`
+                  : r.kind === "stat"
+                  ? `${r.label ?? ""}${r.valueText ? ` — ${r.valueText}` : ""}`
+                  : r.kind === "event"
+                  ? `${r.year ? `${r.year}: ` : ""}${r.text ?? ""}`
+                  : `${r.rank != null ? `${r.rank}. ` : ""}${r.text ?? r.label ?? ""}`;
+              if (!summary) return null;
               return (
                 <div
                   key={i}

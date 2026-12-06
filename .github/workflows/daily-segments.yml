@@ -126,5 +126,5 @@ jobs:
           done
           if ! git diff --staged --quiet; then
             git commit -m "chore: record daily prices [skip ci]"
-            git pull --rebase -q origin main && git push
+            git pull --rebase --autostash -q origin main && git push
           fi

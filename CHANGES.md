@@ -46,3 +46,9 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-06 | Gemini | Auto 9:16 cover thumbnails (`cover.png`) via Remotion Stills (`EreftEnNewsCover`, `EreftEnSegmentCover`) + Artifact upload | studio/src/Cover.tsx, studio/src/Root.tsx, scripts/run-factory.mjs, scripts/run-segment.mjs, .github/workflows/*.yml
 2026-12-06 | Gemini | New daily/weekly segments: `weather` (Open-Meteo Egypt), `fixtures` (today's football matches in Cairo time), `weekly` (Friday top 5 summary) + WeatherRow/FixtureRow UI | config/segments.json, scripts/segments.mjs, scripts/run-segment.mjs, studio/src/SegmentReel.tsx, .github/workflows/daily-segments.yml2026-12-06 | Claude | New segments: currencies, prayer/imsakiya, Google trends, on this day, fuel price change, seasons countdown; weather in عامية; fixtures sorted with Salah/Marmoush first; weekly = 7 stories; stat and event rows | scripts/segments-extra.mjs, scripts/segments.mjs, scripts/run-segment.mjs, config/segments.json, studio/src/SegmentReel.tsx, studio/src/types.ts, .github/workflows/daily-segments.yml
 2026-12-06 | Claude | History cleaned (other-business mentions, author name) and force-pushed; repo switched to Public | git history, AGENTS.md, README.md, .env.example, scripts/publish-postiz.mjs
+
+2026-12-06 | Gemini | Fix GitHub Actions rebase error (`--autostash`) when `npm install` dirties working tree before pushing state files | .github/workflows/daily-segments.yml, .github/workflows/news-factory.yml
+
+2026-12-06 | Gemini | Fix `SegmentCover` preview badges for `stat` (prayer/seasons) and `event` (onthisday) rows so `undefined` never appears on `cover.png` | studio/src/Cover.tsx
+
+2026-12-06 | Gemini | Ban syringes/needles/injections/drugs/weapons in Pixabay stock tags (`BANNED_TAGS`) after news-8 money-in-syringe photo | scripts/prepare-media.mjs
