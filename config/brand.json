@@ -47,12 +47,13 @@
     "engine": "gemini",
     "model": "gemini-3.8-flash-lite-tts",
     "voices": [
-      "Zephyr"
+      "Autonoe",
+      "Gacrux"
     ],
-    "defaultVoice": "Zephyr",
+    "defaultVoice": "Autonoe",
     "edgeFallbackVoice": "ar-EG-SalmaNeural",
     "speed": 1.15,
-    "note": "Owner 2026-12-06: one fixed voice, an Egyptian girl speaking عامية. Zephyr (Gemini, female); if Gemini fails, Salma (Microsoft Edge, Egyptian female). No English instructions are sent with the text, because the voice model read them aloud."
+    "note": "Owner 2026-12-06: Egyptian girl voices speaking عامية, picked from the voice samples: Autonoe and Gacrux, taking turns (one video Autonoe, the next Gacrux). If Gemini fails, Salma (Microsoft Edge, Egyptian female). No English instructions are sent with the text, because the voice model read them aloud."
   },
   "video": {
     "fps": 30,

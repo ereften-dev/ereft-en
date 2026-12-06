@@ -278,6 +278,19 @@ export async function generateWithEdgeTTS(fullText, voiceCfg, outputDir) {
   return { audioPath, ext: "mp3", durationSec };
 }
 
+/**
+ * Brand voice for this video (owner 2026-12-06: "بالتبادل"): the voices in voice.voices take
+ * turns. On GitHub the run number decides (run 1 Autonoe, run 2 Gacrux, ...); on the PC
+ * the minute does. A voice picked by hand (--voice=Name) wins.
+ */
+export function pickBrandVoice(voiceCfg = {}, requested = "auto") {
+  if (requested && requested !== "auto") return requested;
+  const list = (voiceCfg.voices || []).filter(Boolean);
+  if (list.length === 0) return voiceCfg.defaultVoice || "Autonoe";
+  const turn = Number(process.env.GITHUB_RUN_NUMBER) || Math.floor(Date.now() / 60000);
+  return list[(turn - 1 + list.length) % list.length];
+}
+
 export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
   fs.mkdirSync(outputDir, { recursive: true });
   const rawScript = scriptLines.join(" ").replace(/\s+/g, " ").trim();
