@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
-import { generateNewsVoiceover } from "./generate-voiceover.mjs";
+import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
 import { buildLeagueSegment, buildPricesSegment, buildTop5Segment, cairoDateLabel } from "./segments.mjs";
 
@@ -74,8 +74,8 @@ async function main() {
   fs.mkdirSync(outputDir, { recursive: true });
   console.log(`\n📅 Segment "${segment.title}" with ${segment.rows.length} row(s)`);
 
-  // Same fixed brand voice as the news videos.
-  const voice = args.voice && args.voice !== "auto" ? args.voice : brand.voice?.defaultVoice || "Zephyr";
+  // Same brand voices as the news videos, taking turns.
+  const voice = pickBrandVoice(brand.voice, args.voice);
   const voiceResult = await generateNewsVoiceover(segment.scriptLines, { ...(brand.voice || {}), voiceId: voice }, outputDir);
 
   const audioPublicDir = path.join(ROOT, "studio", "public", "audio");

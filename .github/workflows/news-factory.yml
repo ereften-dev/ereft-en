@@ -14,12 +14,14 @@ on:
         required: false
         default: ""
       voice:
-        description: "الصوت (ثابت: بنت مصرية، Zephyr)"
+        description: "الصوت (auto = Autonoe وGacrux بالتبادل)"
         type: choice
         required: false
         default: "auto"
         options:
           - auto
+          - Autonoe
+          - Gacrux
       publish_to_postiz:
         description: "نشر تلقائي على Postiz بعد الريندر؟"
         type: boolean

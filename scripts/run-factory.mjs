@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
 import { selectAndScriptNews } from "./select-and-script.mjs";
-import { generateNewsVoiceover } from "./generate-voiceover.mjs";
+import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { prepareNewsMedia } from "./prepare-media.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
 
@@ -81,9 +81,9 @@ async function main() {
   console.log(`   "${scripted.headline}"\n`);
 
   // 2. Choose voice & generate Egyptian Arabic voiceover
-  // One fixed brand voice (owner 2026-12-06); another voice only if picked by hand.
+  // Autonoe and Gacrux take turns (owner 2026-12-06); another voice only if picked by hand.
   const chosenVoice =
-    args.voice && args.voice !== "auto" ? args.voice : brand.voice?.defaultVoice || "Zephyr";
+    pickBrandVoice(brand.voice, args.voice);
 
   const voiceResult = await generateNewsVoiceover(
     scripted.scriptLines,
