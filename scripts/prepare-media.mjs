@@ -131,7 +131,9 @@ async function pixabaySearch(kind, query) {
 // on a donkey cart. A stock picture must only show the TYPE of scene, never a
 // person or a landmark that the viewer could take for the real place or people.
 const BANNED_TAGS =
-  /\b(pyramids?|sphinx|temples?|karnak|luxor|giza|pharaoh\w*|mosques?|church\w*|monuments?|person|people|man|men|woman|women|boy|girls?|child\w*|kids?|portrait|face|selfie|model|crowd)\b/i;
+  /\b(pyramids?|sphinx|temples?|karnak|luxor|giza|pharaoh\w*|mosques?|church\w*|monuments?|person|people|man|men|woman|women|boy|girls?|child\w*|kids?|portrait|face|selfie|model|crowd|dubai|burj|khalifa|emirates|abu dhabi|dhabi|doha|qatar|riyadh|jeddah|mecca|makkah|kaaba|istanbul|new york|manhattan|paris|eiffel|london|big ben|tokyo|singapore|hong kong|shanghai|las vegas|chicago|toronto|sydney|statue|towers?|skyscrapers?|landmarks?)\b/i;
+// Owner 2026-12-06 (news-6): a Riyadh story got a Dubai tower. A real city's tower or
+// skyline is taken for the place in the news, so famous cities and towers are banned too.
 
 function isNeutral(hit, query) {
   const tags = String(hit.tags || "");

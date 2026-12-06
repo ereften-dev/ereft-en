@@ -131,8 +131,24 @@ function buildCaptionsFromTextAndDuration(fullText, totalDurationSec, wordsPerCu
   let cursorSec = 0.12;
   const usableDuration = Math.max(1, totalDurationSec - 0.24);
 
-  for (let i = 0; i < cleanWords.length; i += wordsPerCue) {
-    const slice = cleanWords.slice(i, i + wordsPerCue);
+  // A chunk ends at a sentence end (. ؟ ! …) so two sentences never share one subtitle
+  // (owner 2026-12-06, news-6: "ميليشيا الحوثي؟ المسيرة كانت").
+  const chunks = [];
+  let cur = [];
+  const endsSentence = (w) => /[.؟?!…]$/.test(w || "");
+  for (let i = 0; i < cleanWords.length; i++) {
+    const w = cleanWords[i];
+    cur.push(w);
+    // A full chunk waits one word if that word ends the sentence, so it never stands alone.
+    const full = cur.length >= wordsPerCue && !(cur.length === wordsPerCue && endsSentence(cleanWords[i + 1]));
+    if (full || endsSentence(w)) {
+      chunks.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length) chunks.push(cur);
+
+  for (const slice of chunks) {
     const sliceChars = slice.reduce((sum, w) => sum + w.length, 0);
     const cueDur = (sliceChars / totalChars) * usableDuration;
     const startSec = Number(cursorSec.toFixed(2));
