@@ -101,6 +101,9 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 
 - [x] Claude 2026-12-06: "نزلهم ستوري دلوقتي الاتنين الأولانيين": checked all 5 videos of today (all posted on Facebook, Instagram, YouTube; the last 3 also as stories; TikTok refused all, app not approved). The stories were refused with 429: the Postiz public API allowed only 30 posts an hour (API_LIMIT 30). With the owner's OK ("أيوه، اعمله دلوقتي") raised to 300 and restarted the عرفت إن؟ Postiz only (compose backup docker-compose.yaml.bak-2026-12-06-2112), cleared the throttle block key in its Redis, then posted the 2 stories.
 
+- [x] Claude 2026-12-06: owner heard Salma (Edge) in the last videos: Gemini free limit is 10 voices a day PER MODEL (quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier), used up by the tests. Samples of Autonoe and Gacrux on every Gemini voice model (run 47704505829); owner approved: Autonoe on 3.8-flash-lite, 3.8-flash, 2.5-flash-preview; Gacrux on 3.8-flash-lite, 3.8-flash, 3.1-flash-preview, 2.5-flash-preview (2.5-pro has no free limit). Now each video tries its voice on each of its models, then the other voice, then Edge (`voice.voiceModels` in `config/brand.json`, `geminiAttempts` in `scripts/generate-voiceover.mjs`); about 40 voices a day. Tested offline with fake answers (no quota used).
+- [ ] Watch tomorrow's logs: line "Voice: <name> on <model>" in each run; Salma only if all 4 models are used up.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.

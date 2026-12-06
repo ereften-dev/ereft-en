@@ -62,3 +62,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-06 | Claude | Automatic schedules ON: news every hour, daily segments on their times, all publish now | .github/workflows/news-factory.yml, .github/workflows/daily-segments.yml, README.md, AGENTS.md
 2026-12-06 | Claude | Postiz public API limit 30 -> 300 posts/hour (hourly runs + stories went over it); stories for the first 2 videos | deploy/postiz/docker-compose.yaml, server ~/ereft-en-postiz
 2026-12-06 | Claude | Voice samples can record Autonoe and Gacrux on every Gemini voice model (--models=auto), to find more free voices a day | scripts/voice-samples.mjs, .github/workflows/voice-samples.yml
+2026-12-06 | Claude | Voice: each brand voice tries the Gemini models the owner approved (each has its own free daily limit) before the Edge backup | config/brand.json, scripts/generate-voiceover.mjs
