@@ -190,7 +190,7 @@ export async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
 
-  const model = process.env.GEMINI_TTS_MODEL || voiceCfg.model || "gemini-3.8-flash-lite-tts";
+  const model = voiceCfg.forceModel || process.env.GEMINI_TTS_MODEL || voiceCfg.model || "gemini-3.8-flash-lite-tts";
   const voiceName = voiceCfg.voiceId || voiceCfg.defaultVoice || "Zephyr";
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -291,6 +291,19 @@ export function pickBrandVoice(voiceCfg = {}, requested = "auto") {
   return list[(turn - 1 + list.length) % list.length];
 }
 
+/**
+ * Gemini voice/model pairs to try, in order (owner 2026-12-06): the chosen voice on each of its
+ * models (config voice.voiceModels), then the other brand voices on theirs. Each model has its own
+ * free daily limit, so this gives about 40 voices a day before the Edge backup is needed.
+ */
+export function geminiAttempts(voiceCfg = {}) {
+  const chosen = voiceCfg.voiceId || voiceCfg.defaultVoice || "Autonoe";
+  const map = voiceCfg.voiceModels || {};
+  if (!map[chosen]) return [{ voiceId: chosen, model: "" }]; // a voice picked by hand: its usual model only
+  const order = [chosen, ...Object.keys(map).filter((v) => v !== chosen)];
+  return order.flatMap((voiceId) => (map[voiceId] || []).map((model) => ({ voiceId, model })));
+}
+
 export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
   fs.mkdirSync(outputDir, { recursive: true });
   const rawScript = scriptLines.join(" ").replace(/\s+/g, " ").trim();
@@ -299,10 +312,26 @@ export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
   console.log(`🎙️  Generating Egyptian Arabic voiceover (${voiceCfg.voiceId || voiceCfg.defaultVoice})...`);
 
   let result;
-  try {
-    result = await generateWithGeminiTTS(ttsText, voiceCfg, outputDir);
-  } catch (err) {
-    console.warn(`⚠️  Gemini TTS failed (${err.message}). Falling back to Edge TTS...`);
+  const usedUp = new Set(); // models whose daily limit is used up (the limit is per model, not per voice)
+  for (const { voiceId, model } of geminiAttempts(voiceCfg)) {
+    if (usedUp.has(model)) continue;
+    for (let tryNo = 1; tryNo <= 2 && !result; tryNo++) {
+      try {
+        result = await generateWithGeminiTTS(ttsText, { ...voiceCfg, voiceId, forceModel: model }, outputDir);
+        console.log(`   Voice: ${voiceId} on ${model || process.env.GEMINI_TTS_MODEL || voiceCfg.model}`);
+      } catch (err) {
+        const msg = String(err.message || "");
+        const perMinute = /\b429\b|RESOURCE_EXHAUSTED/.test(msg) && !/PerDay/.test(msg);
+        if (/PerDay/.test(msg)) usedUp.add(model);
+        console.warn(`⚠️  Gemini TTS ${voiceId} on ${model}: ${/PerDay/.test(msg) ? "daily free limit used up" : msg.slice(0, 160)}`);
+        if (perMinute && tryNo === 1) await new Promise((r) => setTimeout(r, 35000));
+        else break;
+      }
+    }
+    if (result) break;
+  }
+  if (!result) {
+    console.warn("⚠️  Every Gemini voice/model failed. Falling back to Edge TTS...");
     result = await generateWithEdgeTTS(ttsText, voiceCfg, outputDir);
   }
 
