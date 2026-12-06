@@ -3,8 +3,16 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
-import { generateStudioAudio } from "./generate-sfx.mjs";
-import { buildLeagueSegment, buildPricesSegment, buildTop5Segment, cairoDateLabel } from "./segments.mjs";
+import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
+import {
+  buildFixturesSegment,
+  buildLeagueSegment,
+  buildPricesSegment,
+  buildTop5Segment,
+  buildWeatherSegment,
+  buildWeeklySegment,
+  cairoDateLabel,
+} from "./segments.mjs";
 
 /**
  * Daily fixed segments (owner 2026-12-06), one video each:
@@ -55,11 +63,14 @@ async function main() {
   const args = parseArgs(process.argv);
   const builders = {
     prices: () => buildPricesSegment(),
+    weather: () => buildWeatherSegment(),
+    fixtures: () => buildFixturesSegment(args.date || undefined),
     league: () => buildLeagueSegment(args.date || undefined),
     top5: () => buildTop5Segment(),
+    weekly: () => buildWeeklySegment(),
   };
   if (!builders[args.type]) {
-    throw new Error(`Unknown --type "${args.type}". Use prices, league or top5.`);
+    throw new Error(`Unknown --type "${args.type}". Use prices, weather, fixtures, league, top5 or weekly.`);
   }
 
   const brand = readJson(path.join(ROOT, "config", "brand.json"));
@@ -90,7 +101,7 @@ async function main() {
   if (totalSec > (brand.video?.maxDurationSec || 60)) {
     console.warn(`⚠️  Segment is ${totalSec.toFixed(1)} s, longer than the ${brand.video?.maxDurationSec || 60} s target (voice not cut).`);
   }
-  generateStudioAudio(audioPublicDir, totalSec + 3);
+  generateStudioAudio(audioPublicDir, totalSec + 3, resolveAudioMood(args.type));
 
   const starts = rowStartTimes(segment.scriptLines, segment.rows.length, voiceResult.durationSec);
   const props = {
@@ -106,6 +117,9 @@ async function main() {
     voiceoverFile: `audio/${voiceResult.audioFilename}`,
     newsBedFile: "audio/news-bed.wav",
     introStingFile: "audio/intro-sting.wav",
+    whooshFile: "audio/whoosh.wav",
+    popFile: "audio/pop.wav",
+    outroStingFile: "audio/outro-sting.wav",
     captions: voiceResult.captions,
     durationInFrames: Math.ceil(totalSec * fps),
     outroFrames: Math.ceil(outroSec * fps),
@@ -171,6 +185,27 @@ async function main() {
     shell: isWin,
   });
   console.log(`✅ Rendered segment -> ${videoOutPath}`);
+
+  // Render 9:16 cover thumbnail (cover.png)
+  const coverOutPath = path.join(outputDir, "cover.png");
+  const stillArgs = [
+    "remotion",
+    "still",
+    "src/index.ts",
+    "EreftEnSegmentCover",
+    coverOutPath,
+    `--props=${propsPath}`,
+  ];
+  try {
+    execFileSync(isWin ? "npx.cmd" : "npx", isWin ? stillArgs.map((a) => (a.includes(" ") ? `"${a}"` : a)) : stillArgs, {
+      stdio: "inherit",
+      cwd: path.join(ROOT, "studio"),
+      shell: isWin,
+    });
+    console.log(`🖼️  Rendered segment cover -> ${coverOutPath}`);
+  } catch (coverErr) {
+    console.warn(`⚠️  Segment cover skipped: ${coverErr.message}`);
+  }
 }
 
 main().catch((err) => {

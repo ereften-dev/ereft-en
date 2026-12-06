@@ -6,7 +6,7 @@ import { fetchAllFreshNews } from "./fetchers/index.mjs";
 import { selectAndScriptNews } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { prepareNewsMedia } from "./prepare-media.mjs";
-import { generateStudioAudio } from "./generate-sfx.mjs";
+import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
 
 loadEnvFile();
 
@@ -16,12 +16,14 @@ function parseArgs(argv) {
     voice: "auto",
     concurrency: "2",
     dryRun: false,
+    preflight: false,
   };
   for (const arg of argv.slice(2)) {
     if (arg.startsWith("--manual-news=")) args.manualNews = arg.slice("--manual-news=".length);
     else if (arg.startsWith("--voice=")) args.voice = arg.slice("--voice=".length);
     else if (arg.startsWith("--concurrency=")) args.concurrency = arg.slice("--concurrency=".length);
     else if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--preflight") args.preflight = true;
   }
   return args;
 }
@@ -50,11 +52,26 @@ async function main() {
   if (!args.manualNews) {
     const fetched = await fetchAllFreshNews();
     candidates = fetched.fresh;
+    if (args.preflight) {
+      const hasNews = candidates.length > 0;
+      console.log(`⚡ Preflight: ${candidates.length} fresh unseen news item(s).`);
+      if (process.env.GITHUB_OUTPUT) {
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_news=${hasNews}\n`, "utf8");
+      }
+      return;
+    }
     if (candidates.length === 0) {
       console.log("ℹ️  No fresh unseen news found in this cycle. Exiting cleanly.");
       return;
     }
   } else {
+    if (args.preflight) {
+      console.log("⚡ Preflight: manual news provided.");
+      if (process.env.GITHUB_OUTPUT) {
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, "has_news=true\n", "utf8");
+      }
+      return;
+    }
     console.log("✍️  Running in manual news mode.");
   }
 
@@ -110,7 +127,8 @@ async function main() {
   const durationInFrames = Math.ceil(totalSec * fps);
   const outroFrames = Math.ceil(outroSec * fps);
 
-  generateStudioAudio(audioPublicDir, totalSec + 3);
+  const mood = resolveAudioMood(scripted.category, scripted.isBreaking);
+  generateStudioAudio(audioPublicDir, totalSec + 3, mood);
 
   const mediaPrep = await prepareNewsMedia(
     scripted.sourceItem,
@@ -142,6 +160,9 @@ async function main() {
     voiceoverFile: `audio/${voiceResult.audioFilename}`,
     newsBedFile: "audio/news-bed.wav",
     introStingFile: "audio/intro-sting.wav",
+    whooshFile: "audio/whoosh.wav",
+    popFile: "audio/pop.wav",
+    outroStingFile: "audio/outro-sting.wav",
     captions: voiceResult.captions,
     hook: scripted.hook || "",
     engagementQuestion: scripted.engagementQuestion || "",
@@ -230,6 +251,31 @@ async function main() {
       }
     );
     console.log(`✅ Rendered video -> ${videoOutPath}`);
+
+    // 5b. Render 9:16 cover thumbnail (cover.png)
+    const coverOutPath = path.join(outputDir, "cover.png");
+    const stillArgs = [
+      "remotion",
+      "still",
+      "src/index.ts",
+      "EreftEnNewsCover",
+      coverOutPath,
+      `--props=${propsPath}`,
+    ];
+    try {
+      execFileSync(
+        npxCmd,
+        isWin ? stillArgs.map((a) => (a.includes(" ") ? `"${a}"` : a)) : stillArgs,
+        {
+          stdio: "inherit",
+          cwd: path.join(ROOT, "studio"),
+          shell: isWin,
+        }
+      );
+      console.log(`🖼️  Rendered cover thumbnail -> ${coverOutPath}`);
+    } catch (coverErr) {
+      console.warn(`⚠️  Cover thumbnail skipped: ${coverErr.message}`);
+    }
 
     // Mark latest job for Postiz publisher
     fs.writeFileSync(

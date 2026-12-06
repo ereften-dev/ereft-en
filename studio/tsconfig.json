@@ -8,7 +8,7 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "forceConsistentCharactersInFileNames": true
+    "forceConsistentCasingInFileNames": true
   },
   "include": ["src"]
 }
