@@ -6,9 +6,15 @@
  * Required Env Vars / GitHub Secrets:
  *   POSTIZ_URL                      e.g. https://social.yourdomain.com
  *   POSTIZ_API_KEY                  from Postiz Settings -> API
- *   POSTIZ_MODE                     "now" (default), "schedule" (+5m), or "draft"
- *   POSTIZ_ALLOWED_INTEGRATION_IDS  (recommended if sharing Postiz with the owner's other project)
- *                                   comma-separated Postiz integration IDs for عرفت إن؟
+ *   POSTIZ_MODE                     "draft" (default), "schedule" (+5m) or "now"
+ *   POSTIZ_ALLOWED_INTEGRATION_IDS  REQUIRED: comma-separated Postiz integration IDs of the عرفت إن؟ channels
+ *
+ * Safety (owner 2026-12-06: "نتاكد ان الفيديوهات هتتنشر على قنوات عرفت ان بس"):
+ *   1. Nothing is posted unless the allow-list of channel IDs is set (fails closed).
+ *   2. Any channel whose name matches blockedAccountNamePatterns (the owner's other business) is never used.
+ *   3. If expectedOrganizationName is set in config/postiz-routing.json, the API key must belong to it.
+ *   The API key itself belongs to one Postiz organization and can only see that organization's channels.
+ * After posting, outputs/<job>/postiz-result.json keeps the uploaded media path and the posts (for cleanup).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -114,7 +120,7 @@ async function main() {
 
   const baseUrl = process.env.POSTIZ_URL;
   const apiKey = process.env.POSTIZ_API_KEY;
-  const mode = (process.env.POSTIZ_MODE || "now").toLowerCase();
+  const mode = (process.env.POSTIZ_MODE || "draft").toLowerCase();
 
   if (!baseUrl || !apiKey) {
     console.log("ℹ️  POSTIZ_URL or POSTIZ_API_KEY not set — skipping Postiz publish.");
@@ -130,7 +136,19 @@ async function main() {
     throw new Error(`Rendered video not found at ${videoPath}`);
   }
 
-  console.log(`📡 Connecting to Postiz at ${baseUrl}...`);
+  console.log("📡 Connecting to Postiz...");
+  try {
+    const me = await postizFetch(baseUrl, apiKey, "/me");
+    const orgName = String(me?.organization?.name || "");
+    console.log(`   ↳ Postiz organization: "${orgName}"`);
+    if (routing.expectedOrganizationName && orgName.trim() !== routing.expectedOrganizationName.trim()) {
+      throw new Error(`Refusing to publish: the API key belongs to "${orgName}", not "${routing.expectedOrganizationName}".`);
+    }
+  } catch (err) {
+    if (/Refusing/.test(err.message)) throw err;
+    if (routing.expectedOrganizationName) throw new Error(`Refusing to publish: could not check the Postiz organization (${err.message}).`);
+    console.warn(`⚠️  Could not read the Postiz organization (${err.message}).`);
+  }
   const allIntegrations = await postizFetch(baseUrl, apiKey, "/integrations");
   if (!Array.isArray(allIntegrations) || allIntegrations.length === 0) {
     console.warn("⚠️  No connected social channels found in Postiz.");
@@ -142,12 +160,23 @@ async function main() {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const allowedIds = new Set([...(routing.allowedIntegrationIds || []), ...envAllowed]);
+  const allowedIds = new Set([...(routing.allowedIntegrationIds || []), ...envAllowed].map(String));
+  if (allowedIds.size === 0) {
+    throw new Error(
+      "Refusing to publish: POSTIZ_ALLOWED_INTEGRATION_IDS is empty. Add the IDs of the عرفت إن؟ channels (GitHub Variables)."
+    );
+  }
   const namePatterns = (routing.allowedAccountNamePatterns || []).map((p) => p.toLowerCase());
+  const blocked = (routing.blockedAccountNamePatterns || []).map((p) => String(p).toLowerCase()).filter(Boolean);
 
   const integrations = allIntegrations.filter((i) => {
     if (i.disabled) return false;
-    if (allowedIds.size > 0 && !allowedIds.has(String(i.id))) return false;
+    if (!allowedIds.has(String(i.id))) return false;
+    const label = `${i.name || ""} ${i.profile || ""}`.toLowerCase();
+    if (blocked.some((pat) => label.includes(pat))) {
+      console.warn(`   ⛔ Skipped ${i.identifier} "${i.name}": its name matches a blocked pattern.`);
+      return false;
+    }
     if (
       namePatterns.length > 0 &&
       !namePatterns.some((pat) => String(i.name || "").toLowerCase().includes(pat))
@@ -172,6 +201,7 @@ async function main() {
   const publishDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
   let createdCount = 0;
+  const created = [];
   for (const [channelKey, route] of Object.entries(routing.channels || {})) {
     const matching = integrations.filter((i) => {
       const id = (i.identifier || "").toLowerCase();
@@ -197,19 +227,29 @@ async function main() {
     };
 
     try {
-      await postizFetch(baseUrl, apiKey, "/posts", {
+      const response = await postizFetch(baseUrl, apiKey, "/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       createdCount += matching.length;
+      created.push({ channel: channelKey, integrations: matching.map((i) => i.id), response });
       console.log(`   ✅ [${postType.toUpperCase()}] ${channelKey} -> ${matching.length} account(s)`);
     } catch (err) {
       console.warn(`   ⚠️  Failed to post to ${channelKey}: ${err.message}`);
     }
   }
 
+  fs.writeFileSync(
+    path.join(outputDir, "postiz-result.json"),
+    JSON.stringify(
+      { at: new Date().toISOString(), mode: postType, media: { id: mediaObj.id, path: mediaObj.path, name: mediaObj.name }, posts: created },
+      null,
+      2
+    )
+  );
   console.log(`\n🚀 Postiz publishing done: ${createdCount} post(s) sent as [${postType}].`);
+  if (createdCount === 0) process.exitCode = 1;
 }
 
 main().catch((err) => {

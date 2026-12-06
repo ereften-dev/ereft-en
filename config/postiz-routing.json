@@ -1,7 +1,16 @@
 {
   "brandName": "عرفت إن؟",
   "videoFile": "reel-9x16.mp4",
+  "_safetyNote": "Only channels whose Postiz ID is in allowedIntegrationIds or POSTIZ_ALLOWED_INTEGRATION_IDS get posts; channels matching blockedAccountNamePatterns never do. expectedOrganizationName: the Postiz organization the API key must belong to (empty = not checked).",
+  "expectedOrganizationName": "",
   "allowedIntegrationIds": [],
+  "blockedAccountNamePatterns": [
+    "grand",
+    "pavilion",
+    "جراند",
+    "بافيليون",
+    "gp "
+  ],
   "allowedAccountNamePatterns": [],
   "channels": {
     "tiktok": {

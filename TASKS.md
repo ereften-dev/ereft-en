@@ -43,7 +43,10 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
   Limits: الشروق and الأهرام have no working RSS (off). Gold is the world price in pounds without workmanship, and the dollar is the world mid rate updated once a day, not the bank rate; both say so on screen. The free league data (TheSportsDB) has only the Egyptian Premier League.
 - [ ] Owner: make a free Pixabay account, copy the key from https://pixabay.com/api/docs/ and add it as the `PIXABAY_API_KEY` repository secret.
 - [ ] Owner decides: turn on the daily segment times (9:00 prices, 22:00 top 5, 23:30 league, Cairo) in `.github/workflows/daily-segments.yml` after testing them by hand.
-- [!] Postiz (which Postiz, publishing, its schedule): owner said "متعملش اى حاجه فى موضوع جدوله postiz". Do not touch until he brings it up.
+- [~] Claude 2026-12-06: owner: "نظبط postiz عشان ننشر الفيديوهات اول ما تتعمل فى github، نتاكد ان الفيديوهات هتتنشر على قنوات عرفت ان بس، والفيديو اللى يتنشر يتمسح من السيرفر" + "نكتب ديسكريبشن وهاشتاجز لكل فيديو خاص بيه" (already: Gemini writes caption + hashtags per video in social-copy.json; publish uses them).
+  Done: publishing now fails closed: no post unless POSTIZ_ALLOWED_INTEGRATION_IDS is set; channels named Grand/Pavilion/جراند/بافيليون are always skipped; optional expectedOrganizationName check; default mode draft; outputs/<job>/postiz-result.json keeps the uploaded media path. Segments workflow now has the same Postiz step. Tested against a fake Postiz (empty list refused; only allowed channels posted; a GP channel added by mistake skipped).
+  Found in Postiz source: an API key belongs to ONE Postiz organization and only sees its channels; the public API has no media delete, and deleting in the app only hides it (file stays on disk).
+  Waiting on the owner: separate Postiz organization "عرفت إن؟" in the same self-hosted Postiz (on the other business's server), its channels, API key + secrets; OK to add a cleanup job on that server that deletes only عرفت إن؟ files after they are published.
 
 - [x] Claude 2026-12-06: "Yes, fix all" (problems seen in test runs 4, 5, top5-1, prices-2, league-3):
   1. The voice is never cut: the video is as long as the voice (+ outro); over 60 s only logs a warning (`scripts/run-factory.mjs`, `scripts/run-segment.mjs`, `studio/src/Root.tsx`).

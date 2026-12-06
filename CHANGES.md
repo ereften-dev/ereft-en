@@ -53,3 +53,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 
 2026-12-06 | Gemini | Ban syringes/needles/injections/drugs/weapons in Pixabay stock tags (`BANNED_TAGS`) after news-8 money-in-syringe photo | scripts/prepare-media.mjs2026-12-06 | Claude | Noted the new Instagram account ereft.en and what is left (Arabic name, Business, link to the Facebook Page) | TASKS.md
 2026-12-06 | Claude | Noted the new TikTok account @ereft.en | TASKS.md
+2026-12-06 | Claude | Postiz publishing fails closed (allow-list required, other-business names blocked, org check), draft by default, keeps media path; Postiz step added to segments workflow | scripts/publish-postiz.mjs, config/postiz-routing.json, .github/workflows/news-factory.yml, .github/workflows/daily-segments.yml
