@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
-import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
+import { generateNewsVoiceover, pickBrandVoice, withVoiceCredit } from "./generate-voiceover.mjs";
 import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
 import {
   buildFixturesSegment,
@@ -147,6 +147,7 @@ async function main() {
     voice = pickBrandVoice(brand.voice, args.voice);
     voiceResult = await generateNewsVoiceover(segment.scriptLines, { ...(brand.voice || {}), voiceId: voice }, outputDir);
     fs.copyFileSync(voiceResult.audioPath, path.join(audioPublicDir, voiceResult.audioFilename));
+    segment.social = withVoiceCredit(segment.social, voiceResult.provider);
   }
 
   const fps = brand.video?.fps || 30;
