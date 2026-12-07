@@ -421,9 +421,10 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         <Audio
           src={staticFile(props.newsBedFile)}
           volume={(f) => {
-            if (f < INTRO + 10) return interpolate(f, [0, INTRO + 10], [0.22, 0.085], clamp);
-            if (f > outroStart - 12) return interpolate(f, [outroStart - 12, outroStart + 6], [0.085, 0.2], clamp);
-            return 0.085;
+            const bed = props.silent ? 0.42 : 0.085; // no voice to duck under: the music carries the video
+            if (f < INTRO + 10) return interpolate(f, [0, INTRO + 10], [0.22, bed], clamp);
+            if (f > outroStart - 12) return interpolate(f, [outroStart - 12, outroStart + 6], [bed, 0.2], clamp);
+            return bed;
           }}
           loop
         />

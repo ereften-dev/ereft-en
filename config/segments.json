@@ -1,5 +1,12 @@
 {
   "_note": "Daily & weekly fixed segments. Built by scripts/run-segment.mjs; run by .github/workflows/daily-segments.yml.",
+  "silentSegments": [
+    "quiz",
+    "table",
+    "numbers",
+    "seasons"
+  ],
+  "_silentNote": "Owner 2026-12-07 (idea 2): these segments are text on screen + music, no voice, to save the free daily voice limit. Remove a name to give it a voice again.",
   "prices": {
     "label": "أسعار النهاردة",
     "title": "سعر الدهب والدولار النهاردة",

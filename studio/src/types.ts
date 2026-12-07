@@ -97,6 +97,8 @@ export interface SegmentRow {
 }
 
 export type SegmentReelProps = {
+  /** No voice: text on screen + louder music (owner 2026-12-07, saves the free voice limit). */
+  silent?: boolean;
   brandName: string;
   tagline: string;
   outroCta: string;
