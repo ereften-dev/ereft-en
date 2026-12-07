@@ -4,7 +4,6 @@ import type { SegmentReelProps, SegmentRow } from "./types";
 import {
   BODY_FONT,
   C,
-  Captions,
   DISPLAY_FONT,
   INTRO,
   Intro,
@@ -14,6 +13,7 @@ import {
   clamp,
   formatNumber,
 } from "./NewsReel";
+import { SAFE, SafeZoneGuide } from "./safe";
 
 /*
  * Daily & weekly fixed segments: gold & dollar prices (with delta vs yesterday),
@@ -398,7 +398,14 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
   const outroFrames = props.outroFrames || 72;
   const outroStart = Math.max(0, durationInFrames - outroFrames);
   const rows = props.rows || [];
-  const h = rowHeight(rows.length);
+  // Rows fit between the title and the ticker, inside the safe area (owner 2026-12-07).
+  const titleTop = SAFE.top + 92;
+  const titleFont = props.title.length > 40 ? 52 : 60;
+  const titleLines = Math.max(1, Math.ceil(props.title.length / (titleFont > 55 ? 26 : 30)));
+  const titleBlock = titleLines * titleFont * 1.25 + 8 + 12 + 44 + 26;
+  const rowsBottom = SAFE.bottom + 92 + 20; // ticker + gap (no captions in segments: the rows show the words)
+  const rowsSpace = 1920 - titleTop - titleBlock - rowsBottom;
+  const h = Math.max(84, Math.min(rowHeight(rows.length), Math.floor((rowsSpace - ROW_GAP * Math.max(0, rows.length - 1)) / Math.max(1, rows.length))));
 
   const hud = spring({ frame: frame - INTRO + 2, fps, config: { damping: 14, stiffness: 130 } });
   const titleIn = spring({ frame: frame - INTRO - 4, fps, config: { damping: 14, stiffness: 140 } });
@@ -451,9 +458,9 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
       <div
         style={{
           position: "absolute",
-          top: 84,
-          left: 44,
-          right: 44,
+          top: SAFE.top,
+          left: SAFE.side,
+          right: SAFE.side,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -508,14 +515,14 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
       </div>
 
       {/* Title */}
-      <div style={{ position: "absolute", top: 205, left: 50, right: 50, opacity: fadeOut }}>
+      <div style={{ position: "absolute", top: titleTop, left: SAFE.side, right: SAFE.side, opacity: fadeOut }}>
         <div
           style={{
             display: "flex",
             flexWrap: "wrap",
             gap: "0 18px",
             fontFamily: DISPLAY_FONT,
-            fontSize: 70,
+            fontSize: titleFont,
             fontWeight: 900,
             lineHeight: 1.25,
           }}
@@ -541,16 +548,16 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
             borderRadius: 4,
           }}
         />
-        <div style={{ marginTop: 14, fontSize: 30, fontWeight: 500, color: C.muted, opacity: titleIn }}>{props.note}</div>
+        <div style={{ marginTop: 12, fontSize: 28, fontWeight: 500, color: C.muted, opacity: titleIn, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{props.note}</div>
       </div>
 
       {/* Rows */}
       <div
         style={{
           position: "absolute",
-          top: 520,
-          left: 44,
-          right: 44,
+          top: titleTop + titleBlock,
+          left: SAFE.side,
+          right: SAFE.side,
           display: "flex",
           flexDirection: "column",
           gap: ROW_GAP,
@@ -589,7 +596,6 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         })}
       </div>
 
-      <Captions captions={props.captions} hideFrom={outroStart} />
       <Ticker
         text={props.tickerText || props.note}
         label={props.segmentLabel}
@@ -603,6 +609,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
       </div>
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
       <Intro accent={C.gold} />
+      <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>
   );
 };

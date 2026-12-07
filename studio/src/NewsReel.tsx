@@ -15,6 +15,7 @@ import {
 import { loadFont } from "@remotion/fonts";
 import type { CaptionCue, KeyNumber, NewsReelProps, StoryLocation } from "./types";
 import menaMap from "./mena-map.json";
+import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
 
 // Fonts ship inside the project (studio/public/fonts, from Google Fonts, OFL),
 // so a render never depends on downloading them. Remotion waits until they load.
@@ -166,8 +167,8 @@ const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ra
         const x = interpolate(local, [0, per], [-24 * dir, 24 * dir], clamp);
         if (fits?.[i] === "frame") {
           const ratio = ratios?.[i] || 16 / 9; // width / height
-          const w = 1080 - 88;
-          const h = Math.min(760, Math.round(w / ratio));
+          const w = SAFE_WIDTH;
+          const h = Math.min(560, Math.round(w / ratio));
           return (
             <AbsoluteFill key={src} style={{ opacity }}>
               <Img
@@ -183,8 +184,8 @@ const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ra
               <div
                 style={{
                   position: "absolute",
-                  top: 545,
-                  left: 44,
+                  top: SAFE.top + 100,
+                  left: SAFE.side,
                   width: w,
                   height: h,
                   borderRadius: 22,
@@ -309,9 +310,9 @@ const HeadlineCard: React.FC<{
     <div
       style={{
         position: "absolute",
-        bottom: 470,
-        left: 44,
-        right: 44,
+        bottom: SAFE.bottom + 300,
+        left: SAFE.side,
+        right: SAFE.side,
         opacity: out,
         transform: `translateY(${interpolate(out, [0, 1], [30, 0])}px)`,
       }}
@@ -436,9 +437,9 @@ export const Captions: React.FC<{ captions: CaptionCue[]; hideFrom: number }> = 
     <div
       style={{
         position: "absolute",
-        bottom: 250,
-        left: 50,
-        right: 50,
+        bottom: SAFE.bottom + 110,
+        left: SAFE.side,
+        right: SAFE.side,
         display: "flex",
         justifyContent: "center",
         transform: `translateY(${interpolate(pop, [0, 1], [24, 0])}px) scale(${interpolate(
@@ -508,10 +509,12 @@ export const Ticker: React.FC<{ text: string; label: string; date: string; accen
     <div
       style={{
         position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 46,
+        left: SAFE.side,
+        right: SAFE.side,
+        bottom: SAFE.bottom,
         height: 92,
+        borderRadius: 18,
+        overflow: "hidden",
         transform: `translateY(${slide}px)`,
         opacity: out,
         display: "flex",
@@ -801,9 +804,9 @@ const NumberCard: React.FC<{ data: KeyNumber; from: number; to: number; accent: 
     <div
       style={{
         position: "absolute",
-        top: 540,
-        left: 70,
-        right: 70,
+        top: SAFE.top + 420,
+        left: SAFE.side,
+        right: SAFE.side,
         display: "flex",
         justifyContent: "center",
         opacity: pop * out,
@@ -900,8 +903,8 @@ const MapCard: React.FC<{ place: StoryLocation; from: number; to: number; accent
     <div
       style={{
         position: "absolute",
-        top: 190,
-        left: 44,
+        top: SAFE.top + 100,
+        left: SAFE.side,
         width: W,
         opacity: inP * out,
         transform: `translateX(${interpolate(inP, [0, 1], [-80, 0])}px)`,
@@ -981,9 +984,9 @@ const QuestionCard: React.FC<{ text: string; from: number; to: number; accent: s
     <div
       style={{
         position: "absolute",
-        top: 560,
-        left: 60,
-        right: 60,
+        top: SAFE.top + 330,
+        left: SAFE.side,
+        right: SAFE.side,
         opacity: pop * out,
         transform: `scale(${interpolate(pop, [0, 1], [0.7, 1])})`,
       }}
@@ -1161,10 +1164,10 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
           <div
             style={{
               position: "absolute",
-              top: 240,
-              left: 44,
-              right: 44,
-              height: 820,
+              top: SAFE.top + 100,
+              left: SAFE.side,
+              right: SAFE.side,
+              height: 560,
               borderRadius: 24,
               overflow: "hidden",
               border: `3px solid ${props.isBreaking ? C.red : "rgba(255,183,3,0.6)"}`,
@@ -1213,9 +1216,9 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
       <div
         style={{
           position: "absolute",
-          top: 84,
-          left: 44,
-          right: 44,
+          top: SAFE.top,
+          left: SAFE.side,
+          right: SAFE.side,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -1323,6 +1326,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
       {hook ? <Hook text={hook} accent={accent} /> : null}
       <Intro accent={accent} />
+      <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>
   );
 };

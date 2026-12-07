@@ -56,6 +56,8 @@ export type NewsReelProps = {
   /** Where a stock background came from (not shown on screen). */
   mediaCredit?: string;
   durationInFrames: number;
+  /** Draw the platform-covered zones in red (layout check only). */
+  showSafeZone?: boolean;
   outroFrames: number;
 };
 
@@ -113,5 +115,7 @@ export type SegmentReelProps = {
   outroStingFile?: string | null;
   captions: CaptionCue[];
   durationInFrames: number;
+  /** Draw the platform-covered zones in red (layout check only). */
+  showSafeZone?: boolean;
   outroFrames: number;
 };

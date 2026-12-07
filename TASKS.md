@@ -106,6 +106,9 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 
 - [x] Claude 2026-12-07: owner gave times for the segments that were still manual: prayer 3:30, currencies 9:05, trends 19:00, on this day 20:00 (Cairo). Added to `.github/workflows/daily-segments.yml`. Fuel and seasons stay manual. Cron times are UTC (Cairo +2); if Egypt summer time starts (+3), every time runs one hour later in Cairo.
 
+- [x] Claude 2026-12-07: "اعمل رقم 1 و2 و3 و4 و5 7, 8, و9": new segments in `scripts/segments-more.mjs` (config in `config/segments.json`, times in `.github/workflows/daily-segments.yml`): numbers 11:00, pros 11:30, quiz 13:00, warning 16:00, difference 17:00, gold alert 12:40/15:40/18:40, league table 23:50, wallet Thursday 21:30 (Cairo). Each makes no video when there is nothing real (no player news, gold moved under 50, table not updated in 5 days, no money decisions). Quiz and difference are checked by a second model (factCheckModel, default gemini-3.8-flash) after a test quiz was wrong. Test runs: numbers OK, warning OK, quiz and difference fixed and re-tested.
+- [x] Claude 2026-12-07: "المسافة الآمنة في التصميم مش متظبطة": everything moved inside a safe area (top 230, bottom 400, 100 each side; `studio/src/safe.tsx`) in the news and segment templates; ticker inside the sides; segments no longer show the word captions (the rows show the words); `showSafeZone` prop draws the covered zones for checks. Checked on stills of news, fixtures, prayer.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.
