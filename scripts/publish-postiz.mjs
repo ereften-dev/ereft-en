@@ -113,6 +113,31 @@ function formatCaptionForProvider(integIdentifier, copyBundle) {
   return `${full.slice(0, limit - 1).trimEnd()}…`;
 }
 
+/**
+ * YouTube daily cap (owner 2026-12-07): YouTube lets a new channel upload only ~6 videos a day
+ * through the API, the rest fail. Counts today's (Cairo) YouTube posts in Postiz that did not fail;
+ * at the cap, or before startHourCairo (night videos would use the day up), YouTube is skipped.
+ * Returns a reason string to skip, or "" to post.
+ */
+export function cairoNow(now = new Date()) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false })
+      .formatToParts(now).map((p) => [p.type, p.value])
+  );
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) % 24 };
+}
+
+export function youtubeSkipReason(posts, cfg = {}, now = new Date()) {
+  const cap = Number(cfg.dailyCap ?? 5);
+  const startHour = Number(cfg.startHourCairo ?? 0);
+  const { day, hour } = cairoNow(now);
+  if (hour < startHour) return `before ${startHour}:00 Cairo`;
+  const used = (posts || []).filter(
+    (p) => (p.integration?.providerIdentifier || "").toLowerCase() === "youtube" && p.state !== "ERROR" && !p.deletedAt && cairoNow(new Date(p.publishDate)).day === day
+  ).length;
+  return used >= cap ? `${used}/${cap} YouTube videos today already` : "";
+}
+
 async function main() {
   const outputDirArg = process.argv[2];
   if (!outputDirArg) {
@@ -202,6 +227,18 @@ async function main() {
   const postType = mode === "draft" ? "draft" : mode === "schedule" ? "schedule" : "now";
   const publishDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
+  let youtubeSkip = "";
+  if (routing.youtube && postType === "now") {
+    try {
+      const start = new Date(Date.now() - 30 * 3600 * 1000).toISOString();
+      const end = new Date(Date.now() + 3600 * 1000).toISOString();
+      const list = await postizFetch(baseUrl, apiKey, `/posts?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`);
+      youtubeSkip = youtubeSkipReason(list.posts || list, routing.youtube);
+    } catch (err) {
+      console.warn(`⚠️  Could not count today's YouTube posts (${err.message}); posting to YouTube anyway.`);
+    }
+  }
+
   let createdCount = 0;
   const created = [];
   for (const [channelKey, route] of Object.entries(routing.channels || {})) {
@@ -210,6 +247,10 @@ async function main() {
       return id === route.postizIntegration || id.startsWith(`${route.postizIntegration}-`);
     });
     if (matching.length === 0) continue;
+    if (route.postizIntegration === "youtube" && youtubeSkip) {
+      console.log(`   ⏭️  ${channelKey} skipped: ${youtubeSkip}`);
+      continue;
+    }
 
     const payload = {
       type: postType,

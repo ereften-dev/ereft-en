@@ -75,3 +75,5 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-07 | Claude | Test script for Gemini Live voice models as a backup voice (voice-samples models=live); nothing in the videos changed | scripts/live-voice-test.mjs, .github/workflows/voice-samples.yml
 
 2026-12-07 | Claude | Fewer posts while the pages are new (owner): news every 2 hours; paused schedules for Egypt in numbers, pros, quiz, difference, trends, top 5 (still runnable by hand) | .github/workflows/news-factory.yml, .github/workflows/daily-segments.yml
+
+2026-12-07 | Claude | YouTube daily cap: at most 5 YouTube videos a day (Cairo), none before 9:00 Cairo; counted from Postiz posts that did not fail | scripts/publish-postiz.mjs, config/postiz-routing.json
