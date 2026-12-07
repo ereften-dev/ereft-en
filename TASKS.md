@@ -111,6 +111,7 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] Claude 2026-12-07: "المسافة الآمنة في التصميم مش متظبطة": everything moved inside a safe area (top 230, bottom 400, 100 each side; `studio/src/safe.tsx`) in the news and segment templates; ticker inside the sides; segments no longer show the word captions (the rows show the words); `showSafeZone` prop draws the covered zones for checks. Checked on stills of news, fixtures, prayer.
 
 - [x] Claude 2026-12-07: "نفذ الفكرة رقم 2 بس" (to save the free voice limit): quiz, league table, Egypt in numbers and seasons are now silent: text on screen + louder music, no voice (`silentSegments` in `config/segments.json`, `--silent` in `scripts/run-segment.mjs`, `silent` prop in `studio/src/SegmentReel.tsx`). Rows appear at reading pace; quiz holds 6 s at the end. Tested locally: numbers video 13 s with music. Ideas 1 (several voices in one request) and 3 (pre-recorded fixed lines) not done; Salma is still the last backup.
+- [x] 2026-12-07 ElevenLabs backup voice (Gemini → ElevenLabs → Salma). Watch: free plan ~10 min/month; ElevenLabs may refuse free requests from GitHub servers.
 
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
