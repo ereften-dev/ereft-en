@@ -47,13 +47,14 @@ import {
 loadEnvFile();
 
 function parseArgs(argv) {
-  const args = { type: "", date: "", voice: "auto", concurrency: "2", dryRun: false };
+  const args = { type: "", date: "", voice: "auto", concurrency: "2", dryRun: false, silent: false };
   for (const arg of argv.slice(2)) {
     if (arg.startsWith("--type=")) args.type = arg.slice(7);
     else if (arg.startsWith("--date=")) args.date = arg.slice(7);
     else if (arg.startsWith("--voice=")) args.voice = arg.slice(8);
     else if (arg.startsWith("--concurrency=")) args.concurrency = arg.slice(14);
     else if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--silent") args.silent = true;
   }
   return args;
 }
@@ -119,14 +120,34 @@ async function main() {
   fs.mkdirSync(outputDir, { recursive: true });
   console.log(`\n📅 Segment "${segment.title}" with ${segment.rows.length} row(s)`);
 
-  // Same brand voices as the news videos, taking turns.
-  const voice = pickBrandVoice(brand.voice, args.voice);
-  const voiceResult = await generateNewsVoiceover(segment.scriptLines, { ...(brand.voice || {}), voiceId: voice }, outputDir);
-
+  // Silent segments (owner 2026-12-07, idea 2): text on screen + music, no voice. Saves the free daily voice limit.
+  const silent = args.silent || (readJson(path.join(ROOT, "config", "segments.json"), {}).silentSegments || []).includes(args.type);
   const audioPublicDir = path.join(ROOT, "studio", "public", "audio");
   fs.rmSync(audioPublicDir, { recursive: true, force: true });
   fs.mkdirSync(audioPublicDir, { recursive: true });
-  fs.copyFileSync(voiceResult.audioPath, path.join(audioPublicDir, voiceResult.audioFilename));
+
+  let voice = "none (silent)";
+  let voiceResult;
+  let silentStarts = null;
+  if (silent) {
+    // Reading pace: each row stays alone long enough to read it, then a hold at the end to think / comment.
+    const fpsGuess = brand.video?.fps || 30;
+    let t = 22 / fpsGuess + 1.6; // after the intro, time to read the title
+    silentStarts = segment.rows.map((r) => {
+      const start = t;
+      const words = String(r.text || r.label || "").split(/\s+/).length + (r.valueText ? 2 : 0) + (r.home ? 3 : 0);
+      t += Math.min(3.6, 1.3 + words * 0.28);
+      return Number(start.toFixed(2));
+    });
+    const hold = args.type === "quiz" ? 6 : 3;
+    voiceResult = { audioPath: null, audioFilename: null, captions: [], durationSec: Number((t + hold).toFixed(2)) };
+    console.log(`🔇 Silent segment: text + music, ${voiceResult.durationSec}s before the outro.`);
+  } else {
+    // Same brand voices as the news videos, taking turns.
+    voice = pickBrandVoice(brand.voice, args.voice);
+    voiceResult = await generateNewsVoiceover(segment.scriptLines, { ...(brand.voice || {}), voiceId: voice }, outputDir);
+    fs.copyFileSync(voiceResult.audioPath, path.join(audioPublicDir, voiceResult.audioFilename));
+  }
 
   const fps = brand.video?.fps || 30;
   const outroSec = brand.video?.outroSec || 2.4;
@@ -137,7 +158,7 @@ async function main() {
   }
   generateStudioAudio(audioPublicDir, totalSec + 3, resolveAudioMood(args.type));
 
-  const starts = rowStartTimes(segment.scriptLines, segment.rows.length, voiceResult.durationSec);
+  const starts = silentStarts || rowStartTimes(segment.scriptLines, segment.rows.length, voiceResult.durationSec);
   const props = {
     brandName: brand.name,
     tagline: brand.tagline,
@@ -148,7 +169,8 @@ async function main() {
     dateLabel: segment.dateLabel || cairoDateLabel(),
     tickerText: segment.tickerText || segment.note,
     rows: segment.rows.map((r, i) => ({ ...r, startSec: starts[i] })),
-    voiceoverFile: `audio/${voiceResult.audioFilename}`,
+    voiceoverFile: voiceResult.audioFilename ? `audio/${voiceResult.audioFilename}` : null,
+    silent,
     newsBedFile: "audio/news-bed.wav",
     introStingFile: "audio/intro-sting.wav",
     whooshFile: "audio/whoosh.wav",
