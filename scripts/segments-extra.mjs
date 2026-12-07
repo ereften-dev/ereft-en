@@ -23,7 +23,24 @@ const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const toLatinDigits = (s) => String(s).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
 
 /** Small Gemini call that must answer JSON. */
+/** Gemini JSON answer; tries again (up to 3 times) when the answer is broken JSON or the server is busy. */
 export async function geminiJson(prompt, temperature = 0.3, modelOverride = "") {
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return await geminiJsonOnce(prompt, temperature, modelOverride);
+    } catch (err) {
+      lastErr = err;
+      const retry = err instanceof SyntaxError || /\b(500|502|503|504)\b|fetch failed/.test(String(err.message));
+      if (!retry || attempt === 3) break;
+      console.warn(`⚠️  Gemini try ${attempt} failed (${String(err.message).slice(0, 100)}); trying again...`);
+      await new Promise((r) => setTimeout(r, 4000 * attempt));
+    }
+  }
+  throw lastErr;
+}
+
+async function geminiJsonOnce(prompt, temperature, modelOverride) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing. Add it to .env or GitHub Secrets.");
   const model = modelOverride || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
