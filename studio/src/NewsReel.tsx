@@ -16,6 +16,7 @@ import { loadFont } from "@remotion/fonts";
 import type { CaptionCue, KeyNumber, NewsReelProps, StoryLocation } from "./types";
 import menaMap from "./mena-map.json";
 import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
+import { NewsCover } from "./Cover";
 
 // Fonts ship inside the project (studio/public/fonts, from Google Fonts, OFL),
 // so a render never depends on downloading them. Remotion waits until they load.
@@ -55,6 +56,9 @@ export const C = {
 
 // Main content waits for the intro to finish.
 export const INTRO = 22;
+// First 5 frames (0..4, ~0.16s at 30fps) show the 9:16 cover so TikTok, Instagram,
+// Facebook, and YouTube Shorts pick a crisp branded thumbnail instead of a blank frame 0.
+export const COVER_INTRO_FRAMES = 5;
 
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -1326,6 +1330,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
       {hook ? <Hook text={hook} accent={accent} /> : null}
       <Intro accent={accent} />
+      {frame < COVER_INTRO_FRAMES ? <NewsCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>
   );

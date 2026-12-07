@@ -273,16 +273,28 @@ async function main() {
       date: publishDate,
       shortLink: false,
       tags: [],
-      posts: matching.map((integ) => ({
-        integration: { id: integ.id },
-        value: [
-          {
-            content: formatCaptionForProvider(integ.identifier, copyBundle),
-            image: [{ id: mediaObj.id, path: mediaObj.path }],
-          },
-        ],
-        settings: buildProviderSettings(integ.identifier, copyBundle),
-      })),
+      posts: matching.map((integ) => {
+        const providerId = (integ.identifier || "").toLowerCase();
+        const supportsCoverTimestamp =
+          providerId === "instagram" ||
+          providerId === "instagram-standalone" ||
+          providerId === "tiktok" ||
+          providerId === "tiktok-business";
+        // Frames 0..4 (~0..167ms at 30fps) contain the 9:16 branded cover, so 50ms lands cleanly on it.
+        const mediaItem = supportsCoverTimestamp
+          ? { id: mediaObj.id, path: mediaObj.path, thumbnailTimestamp: 50 }
+          : { id: mediaObj.id, path: mediaObj.path };
+        return {
+          integration: { id: integ.id },
+          value: [
+            {
+              content: formatCaptionForProvider(integ.identifier, copyBundle),
+              image: [mediaItem],
+            },
+          ],
+          settings: buildProviderSettings(integ.identifier, copyBundle),
+        };
+      }),
     };
 
     try {
