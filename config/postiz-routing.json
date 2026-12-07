@@ -56,5 +56,15 @@
     "instagram_story": {
       "postizIntegration": "instagram"
     }
+  },
+  "_storiesForNote": "Owner 2026-12-07: stories count toward the Facebook/Instagram daily limits, so only these videos get a story: the segment types listed, and breaking news (عاجل). Remove storiesFor to put every video in stories again.",
+  "storiesFor": {
+    "segments": [
+      "prices",
+      "currencies",
+      "weather",
+      "fixtures"
+    ],
+    "breakingNews": true
   }
 }
