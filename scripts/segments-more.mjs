@@ -27,6 +27,17 @@ const fmt = (n, d = 0) => Number(n).toLocaleString("en-US", { minimumFractionDig
 const ORDINALS = ["أول حاجة", "تاني حاجة", "تالت حاجة", "رابع حاجة", "خامس حاجة"];
 const NO_FUSHA = 'No fusha words like "حيث", "التي", "الذي", "تم", "قد".';
 
+/** A second Gemini call on a stronger model to check facts; falls back to the normal model. */
+async function factCheckJson(prompt) {
+  const model = segmentsCfg().factCheckModel || "gemini-3.8-flash";
+  try {
+    return await geminiJson(prompt, 0, model);
+  } catch (err) {
+    console.warn(`⚠️  Fact check on ${model} failed (${String(err.message).slice(0, 120)}); using the normal model.`);
+    return geminiJson(prompt, 0);
+  }
+}
+
 /** Fresh news items (title + text) the model can choose from. */
 async function newsPool(maxAgeHours, limit = 40) {
   const { fresh } = await fetchAllFreshNews({ includeSeen: true, maxAgeHours });
@@ -66,23 +77,37 @@ export async function buildQuizSegment() {
 
   const prompt = `
 You write a daily quiz for the Egyptian short-video channel "${brand.name}".
-Write ONE multiple-choice question with exactly 3 options, about a WELL-KNOWN, settled fact (geography, history, science, sport records, famous places, everyday life in Egypt). Fun and surprising for Egyptians.
-Rules: the answer must be certain and not change over time (no "current" prices, officials, rankings or news). No politics, religion disputes or people's private lives. Only one option is right. Options short (1 to 4 words).
-Write in light Cairo Egyptian Arabic (عامية مصرية). Question at most 70 characters. ${NO_FUSHA}
+Write 3 DIFFERENT multiple-choice questions, each with exactly 3 options, about WELL-KNOWN, settled facts (world geography, history, science, the human body, animals, famous places, sport records). Fun and surprising for Egyptians.
+Rules: the answer must be 100% certain, easy to check in an encyclopedia, and never change over time (no current prices, officials, rankings, borders disputes or news). No politics, religion or people's private lives. Exactly ONE option is right and the other two are clearly wrong. Options short (1 to 4 words). Avoid trick questions.
+Write in light Cairo Egyptian Arabic (عامية مصرية). Each question at most 48 characters. ${NO_FUSHA}
 Do not repeat any of these recent questions: ${JSON.stringify(recent)}
-Respond ONLY with JSON: {"question": "...", "options": ["...", "...", "..."], "answerIndex": 0, "fact": "one short sentence (max 14 words) explaining the answer"}
+Respond ONLY with JSON: {"questions": [{"question": "...", "options": ["...", "...", "..."], "answerIndex": 0, "fact": "one short sentence (max 14 words) explaining the answer"}]}
 `.trim();
-  const q = await geminiJson(prompt, 0.8);
-  const question = clean(q.question).replace(/[؟?]*$/, "؟");
-  const options = (q.options || []).map(clean).filter(Boolean).slice(0, 3);
-  const answerIndex = Number(q.answerIndex);
-  if (!question || options.length !== 3 || !(answerIndex >= 0 && answerIndex <= 2)) {
-    console.log("ℹ️  Gemini quiz answer was not usable. No video.");
+  const candidates = ((await geminiJson(prompt, 0.8)).questions || [])
+    .map((x) => ({ question: clean(x.question).replace(/[؟?]*$/, "؟"), options: (x.options || []).map(clean).filter(Boolean).slice(0, 3), answerIndex: Number(x.answerIndex), fact: clean(x.fact) }))
+    .filter((x) => x.question.length > 5 && x.question.length <= 60 && x.options.length === 3 && x.answerIndex >= 0 && x.answerIndex <= 2);
+  // Second, independent check (owner 2026-12-07: a test question was wrong): another model answers it alone;
+  // the question is used only if it gets the same answer, is sure, and only one option is right.
+  let q = null;
+  for (const c of candidates) {
+    const check = await factCheckJson(`
+Answer this multiple-choice question yourself, carefully. Question: ${c.question}
+Options: 0) ${c.options[0]}  1) ${c.options[1]}  2) ${c.options[2]}
+Respond ONLY with JSON: {"answerIndex": 0, "onlyOneCorrect": true, "certain": true, "why": "short reason in English"}
+"onlyOneCorrect" is false if two options could be right, none is right, or the question is unclear. "certain" is false if you are not fully sure.
+`.trim());
+    const ok = Number(check.answerIndex) === c.answerIndex && check.onlyOneCorrect === true && check.certain === true;
+    console.log(`   Quiz check: "${c.question}" -> ${ok ? "OK" : `rejected (${check.why || "different answer"})`}`);
+    if (ok) { q = c; break; }
+  }
+  if (!q) {
+    console.log("ℹ️  No quiz question passed the check. No video.");
     return null;
   }
+  const { question, options, answerIndex } = q;
   const NUM = ["واحد", "اتنين", "تلاتة"];
   writeJson(statePath("quiz.json"), {
-    current: { date: today, question, options, answerIndex, fact: clean(q.fact) },
+    current: { date: today, question, options, answerIndex, fact: q.fact },
     history: [{ date: today, question }, ...(state.history || [])].slice(0, 120),
   });
 
@@ -98,7 +123,7 @@ Respond ONLY with JSON: {"question": "...", "options": ["...", "...", "..."], "a
     tickerText: prev ? `إجابة سؤال امبارح: ${prev.options[prev.answerIndex]}  ◆  ${prev.fact || ""}` : "اكتب رقم إجابتك في الكومنتات، والإجابة بكرة",
     rows: options.map((o, i) => ({ kind: "headline", rank: i + 1, text: o })),
     scriptLines: [opener, ...options.map((o, i) => `${NUM[i]}: ${o}.`), "اكتب رقم إجابتك في الكومنتات، والإجابة الصح بكرة. تابع عرفت إن؟"],
-    sourceNote: `Gemini quiz; answer: ${options[answerIndex]} (${clean(q.fact)})`,
+    sourceNote: `Gemini quiz (checked twice); answer: ${options[answerIndex]} (${q.fact})`,
     social: {
       title: `سؤال اليوم: ${question}`,
       caption: `سؤال اليوم 🤔\n${question}\n1. ${options[0]}\n2. ${options[1]}\n3. ${options[2]}\nاكتب رقم إجابتك في الكومنتات 👇 والإجابة بكرة!${prev ? `\n\nإجابة سؤال امبارح: ${prev.options[prev.answerIndex]}` : ""}`,
@@ -240,7 +265,7 @@ You write the segment "احذر" for the Egyptian short-video channel "${brand.n
 From the news below choose up to 3 items that are a WARNING useful to ordinary people: a new scam or fraud method, a new fine or penalty, a fake product or fake news the authorities denied, a weather or health warning, a deadline people must not miss. Skip crime stories about one person, politics, war and sports.
 For each write, in light Cairo Egyptian Arabic (عامية مصرية):
 - "title": 3 to 8 words for the screen.
-- "line": ONE spoken sentence of 10 to 20 words telling people what to watch out for.
+- "line": ONE spoken sentence of 10 to 20 words telling people what to watch out for, the way an Egyptian talks to a friend (e.g. "خلّي بالك، وزارة الصحة بتحذر إن مشروبات الطاقة بكترة بتتعب القلب وبتعلّي الضغط."). Never copy the headline's fusha words (تناول، سلبا، تؤثر، يجب).
 STRICTLY FACT-LOCKED: use ONLY facts written in that item (no numbers, places or amounts that are not written). ${NO_FUSHA}
 If NO item is a real warning, return {"picks": []}.
 
@@ -263,7 +288,7 @@ Respond ONLY with JSON: {"picks": [{"index": 0, "title": "...", "line": "..."}]}
     dateLabel,
     tickerText: picks.map((p) => p.title).join("  ◆  "),
     rows: picks.map((p, i) => ({ kind: "headline", rank: i + 1, text: p.title })),
-    scriptLines: ["احذر! عرفت إن في حاجات لازم تاخد بالك منها النهاردة؟", ...picks.map((p) => endDot(p.line)), "ابعت الفيديو ده لأهلك وصحابك، وتابع عرفت إن؟"],
+    scriptLines: [picks.length > 1 ? "احذر! عرفت إن في حاجات لازم تاخد بالك منها النهاردة؟" : "احذر! عرفت إن في حاجة لازم تاخد بالك منها النهاردة؟", ...picks.map((p) => endDot(p.line)), "ابعت الفيديو ده لأهلك وصحابك، وتابع عرفت إن؟"],
     sourceNote: picks.map((p) => `${pool[p.index].sourceName}: ${pool[p.index].title}`).join(" | "),
     social: {
       title: `احذر! ${picks[0].title}`,
@@ -460,10 +485,29 @@ Write in light Cairo Egyptian Arabic (عامية مصرية). Only general, sett
 Respond ONLY with JSON: {"points": [{"title": "3 to 7 words for the screen", "line": "ONE spoken sentence of 10 to 18 words"}], "tip": "one short closing sentence (max 12 words) to remember the difference"}
 Give exactly 3 points: the first about "${a}", the second about "${b}", the third the key difference.
 `.trim();
-  const parsed = await geminiJson(prompt, 0.4);
-  const points = (parsed.points || []).map((p) => ({ title: clean(p.title), line: clean(p.line) })).filter((p) => p.title && p.line).slice(0, 3);
+  // Written, then checked by a second model (owner 2026-12-07: a test video had a wrong point); one rewrite if needed.
+  let parsed = null;
+  let points = [];
+  let feedback = "";
+  for (let round = 1; round <= 2; round++) {
+    parsed = await geminiJson(feedback ? `${prompt}
+A fact checker found these mistakes in your last answer, fix them: ${feedback}` : prompt, 0.4);
+    points = (parsed.points || []).map((p) => ({ title: clean(p.title), line: clean(p.line) })).filter((p) => p.title && p.line).slice(0, 3);
+    if (points.length < 3) continue;
+    const check = await factCheckJson(`
+You are a strict fact checker. These sentences (Egyptian Arabic) explain the difference between "${a}" and "${b}" in Egypt.
+${points.map((p, i) => `${i + 1}. ${p.title}: ${p.line}`).join("\n")}
+Tip: ${clean(parsed.tip)}
+Is every sentence correct, clear and not misleading for ordinary people in Egypt?
+Respond ONLY with JSON: {"ok": true, "problems": ["short description in English of each wrong or misleading sentence"]}
+`.trim());
+    console.log(`   Difference check round ${round}: ${check.ok === true ? "OK" : (check.problems || []).join("; ")}`);
+    if (check.ok === true) break;
+    feedback = (check.problems || []).join("; ") || "something was wrong";
+    points = [];
+  }
   if (points.length < 3) {
-    console.log("ℹ️  Gemini answer was not usable. No video.");
+    console.log("ℹ️  The explanation did not pass the fact check. No video.");
     return null;
   }
   writeJson(statePath("difference-used.json"), { done: [topic.join(" | "), ...used.done].slice(0, 500) });

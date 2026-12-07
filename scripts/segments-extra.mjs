@@ -23,10 +23,10 @@ const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const toLatinDigits = (s) => String(s).replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
 
 /** Small Gemini call that must answer JSON. */
-export async function geminiJson(prompt, temperature = 0.3) {
+export async function geminiJson(prompt, temperature = 0.3, modelOverride = "") {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing. Add it to .env or GitHub Secrets.");
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const model = modelOverride || process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
