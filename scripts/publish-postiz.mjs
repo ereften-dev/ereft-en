@@ -138,6 +138,22 @@ export function youtubeSkipReason(posts, cfg = {}, now = new Date()) {
   return used >= cap ? `${used}/${cap} YouTube videos today already` : "";
 }
 
+/**
+ * Which videos also go up as a story (owner 2026-12-07: stories count toward the Facebook and Instagram
+ * limits, so only the important ones): segment types in storiesFor.segments, and breaking news if
+ * storiesFor.breakingNews. No storiesFor in the config = every video (the old behaviour).
+ */
+export function wantsStory(outputDir, storiesFor) {
+  if (!storiesFor) return true;
+  const read = (name) => {
+    try { return JSON.parse(fs.readFileSync(path.join(outputDir, name), "utf8")); } catch { return null; }
+  };
+  const seg = read("segment-job.json");
+  if (seg) return (storiesFor.segments || []).includes(seg.type);
+  const props = read("props.json");
+  return Boolean(storiesFor.breakingNews && props?.isBreaking);
+}
+
 async function main() {
   const outputDirArg = process.argv[2];
   if (!outputDirArg) {
@@ -286,7 +302,9 @@ async function main() {
   // Stories (owner 2026-12-06: "كل فيديو يتعمل ينزل كستوري في المنصات اللي بتسمح بالستوري"): same video,
   // on the allowed channels whose Postiz provider can post stories (Facebook Page, Instagram).
   // A failed story only logs a warning; it never fails the run.
-  for (const [storyKey, route] of Object.entries(routing.stories || {})) {
+  const storyOk = wantsStory(outputDir, routing.storiesFor);
+  if (!storyOk) console.log("   ⏭️  Stories skipped: not one of the story videos (config storiesFor).");
+  for (const [storyKey, route] of Object.entries(storyOk ? routing.stories || {} : {})) {
     const matching = integrations.filter((i) => (i.identifier || "").toLowerCase() === route.postizIntegration);
     if (matching.length === 0) continue;
     const payload = {
