@@ -43,9 +43,9 @@
       "postizIntegration": "x"
     }
   },
-  "_youtubeNote": "Owner 2026-12-07: YouTube lets a new channel upload only ~6 a day through the API. At most dailyCap a day (Cairo), and none before startHourCairo so night videos don't use the day up. Raise when the channel grows or is verified.",
+  "_youtubeNote": "Owner 2026-12-07: YouTube limits uploads per channel in a rolling 24 hours (blocked after 9 on 2026-12-06, uploadLimitExceeded). At most maxPer24h in any 24 hours, and none before startHourCairo. Channel phone-verified 2026-12-07: raise maxPer24h once it is clear the channel takes more.",
   "youtube": {
-    "dailyCap": 5,
+    "maxPer24h": 8,
     "startHourCairo": 9
   },
   "_storiesNote": "Owner 2026-12-06: every video also goes up as a Story where the platform allows it through Postiz (Facebook Page, Instagram). TikTok and YouTube have no story posting in their APIs.",

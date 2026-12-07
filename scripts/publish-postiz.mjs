@@ -114,9 +114,10 @@ function formatCaptionForProvider(integIdentifier, copyBundle) {
 }
 
 /**
- * YouTube daily cap (owner 2026-12-07): YouTube lets a new channel upload only ~6 videos a day
- * through the API, the rest fail. Counts today's (Cairo) YouTube posts in Postiz that did not fail;
- * at the cap, or before startHourCairo (night videos would use the day up), YouTube is skipped.
+ * YouTube cap (owner 2026-12-07): YouTube limits how many videos a channel can upload in a rolling
+ * 24 hours (it blocked us after 9 on 2026-12-06 with uploadLimitExceeded, for about 24 hours).
+ * Counts YouTube posts in Postiz from the last 24 hours that did not fail; at maxPer24h, or before
+ * startHourCairo (night videos would use the window up), YouTube is skipped.
  * Returns a reason string to skip, or "" to post.
  */
 export function cairoNow(now = new Date()) {
@@ -128,14 +129,15 @@ export function cairoNow(now = new Date()) {
 }
 
 export function youtubeSkipReason(posts, cfg = {}, now = new Date()) {
-  const cap = Number(cfg.dailyCap ?? 5);
+  const cap = Number(cfg.maxPer24h ?? cfg.dailyCap ?? 8);
   const startHour = Number(cfg.startHourCairo ?? 0);
-  const { day, hour } = cairoNow(now);
-  if (hour < startHour) return `before ${startHour}:00 Cairo`;
-  const used = (posts || []).filter(
-    (p) => (p.integration?.providerIdentifier || "").toLowerCase() === "youtube" && p.state !== "ERROR" && !p.deletedAt && cairoNow(new Date(p.publishDate)).day === day
-  ).length;
-  return used >= cap ? `${used}/${cap} YouTube videos today already` : "";
+  if (cairoNow(now).hour < startHour) return `before ${startHour}:00 Cairo`;
+  const since = now.getTime() - 24 * 3600 * 1000;
+  const used = (posts || []).filter((p) => {
+    const t = new Date(p.publishDate).getTime();
+    return (p.integration?.providerIdentifier || "").toLowerCase() === "youtube" && p.state !== "ERROR" && !p.deletedAt && t >= since && t <= now.getTime() + 3600 * 1000;
+  }).length;
+  return used >= cap ? `${used}/${cap} YouTube videos in the last 24 hours already` : "";
 }
 
 /**
