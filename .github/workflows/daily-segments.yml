@@ -15,6 +15,14 @@ on:
     - cron: "5 7 * * *"    # 9:05 Cairo  -> currencies (euro, riyal...)
     - cron: "0 17 * * *"   # 19:00 Cairo -> trends
     - cron: "0 18 * * *"   # 20:00 Cairo -> on this day
+    - cron: "0 9 * * *"    # 11:00 Cairo -> Egypt in numbers (owner 2026-12-07)
+    - cron: "30 9 * * *"   # 11:30 Cairo -> Egyptian players abroad (only if there is news)
+    - cron: "0 11 * * *"   # 13:00 Cairo -> quiz of the day
+    - cron: "0 14 * * *"   # 16:00 Cairo -> warnings (only if there are real ones)
+    - cron: "0 15 * * *"   # 17:00 Cairo -> the difference between
+    - cron: "40 10,13,16 * * *" # 12:40, 15:40, 18:40 Cairo -> gold alert (only if 21k moved 50+ EGP)
+    - cron: "50 21 * * *"  # 23:50 Cairo -> league table (only if it changed)
+    - cron: "30 19 * * 4"  # 21:30 Cairo (Thursday) -> money decisions of the week
   workflow_dispatch:
     inputs:
       segment:
@@ -35,6 +43,14 @@ on:
           - onthisday
           - fuel
           - seasons
+          - quiz
+          - pros
+          - goldalert
+          - warning
+          - wallet
+          - numbers
+          - table
+          - difference
       publish_to_postiz:
         description: "ينشر على Postiz بعد الريندر؟"
         type: boolean
@@ -107,6 +123,14 @@ jobs:
               "5 7 * * *") SEG=currencies ;;
               "0 17 * * *") SEG=trends ;;
               "0 18 * * *") SEG=onthisday ;;
+              "0 9 * * *") SEG=numbers ;;
+              "30 9 * * *") SEG=pros ;;
+              "0 11 * * *") SEG=quiz ;;
+              "0 14 * * *") SEG=warning ;;
+              "0 15 * * *") SEG=difference ;;
+              "40 10,13,16 * * *") SEG=goldalert ;;
+              "50 21 * * *") SEG=table ;;
+              "30 19 * * 4") SEG=wallet ;;
             esac
           fi
           echo "segment=$SEG" >> "$GITHUB_OUTPUT"
@@ -152,15 +176,15 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      - name: Commit updated prices state (for tomorrow's change / no repeat)
-        if: contains(fromJSON('["prices","currencies","fuel"]'), steps.pick.outputs.segment)
+      - name: Commit updated state (prices for tomorrow's change; quiz, alerts and used topics so nothing repeats)
+        if: steps.pick.outputs.segment != ''
         run: |
           git config user.name "Ereft En News Bot"
           git config user.email "bot@ereft-en.local"
-          for f in state/last-prices.json state/last-currencies.json state/last-fuel.json; do
+          for f in state/last-prices.json state/last-currencies.json state/last-fuel.json state/quiz.json state/pros-seen.json state/gold-alert.json state/warnings-seen.json state/numbers-used.json state/league-table.json state/difference-used.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           if ! git diff --staged --quiet; then
-            git commit -m "chore: record daily prices [skip ci]"
+            git commit -m "chore: record segment state [skip ci]"
             git pull --rebase --autostash -q origin main && git push
           fi
