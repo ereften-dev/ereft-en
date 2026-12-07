@@ -402,43 +402,6 @@ export async function generateWithEdgeTTS(fullText, voiceCfg, outputDir) {
   return { audioPath, ext: "mp3", durationSec };
 }
 
-/** Credit line the ElevenLabs free plan asks for, added only to videos it voiced. */
-export function withVoiceCredit(social = {}, provider = "") {
-  if (provider !== "elevenlabs") return social;
-  const line = "🎙️ Voice: ElevenLabs";
-  const add = (t) => (t && !t.includes(line) ? `${t}
-
-${line}` : t || line);
-  return { ...social, caption: add(social.caption), shortCaption: add(social.shortCaption) };
-}
-
-/**
- * ElevenLabs backup voice (owner 2026-12-07): used only after every Gemini voice/model failed,
- * before Edge Salma (Salma reads fusha). Needs ELEVENLABS_API_KEY; voice in config voice.elevenLabs.
- * The free plan asks for credit, so videos voiced here get a credit line in the caption.
- */
-export async function generateWithElevenLabs(fullText, voiceCfg, outputDir) {
-  const key = process.env.ELEVENLABS_API_KEY;
-  const cfg = voiceCfg.elevenLabs || {};
-  if (!key || !cfg.voiceId) throw new Error("ElevenLabs not set (no key or voiceId)");
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${cfg.voiceId}?output_format=mp3_44100_128`, {
-    method: "POST",
-    headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify({
-      text: fullText,
-      model_id: cfg.model || "eleven_multilingual_v2",
-      voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true },
-    }),
-  });
-  if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length < 1000) throw new Error("ElevenLabs returned an empty audio file");
-  const audioPath = path.join(outputDir, "voiceover.mp3");
-  fs.writeFileSync(audioPath, buf);
-  const durationSec = Number((fullText.split(/s+/).length / 2.6).toFixed(2)); // exact length comes after the speed-up step
-  return { audioPath, ext: "mp3", durationSec };
-}
-
 /**
  * Brand voice for this video (owner 2026-12-06: "بالتبادل"): the voices in voice.voices take
  * turns. On GitHub the run number decides (run 1 Autonoe, run 2 Gacrux, ...); on the PC
@@ -491,19 +454,7 @@ export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
     }
     if (result) break;
   }
-  let provider = result ? "gemini" : "";
-  if (!result && process.env.ELEVENLABS_API_KEY && voiceCfg.elevenLabs?.voiceId) {
-    console.warn("⚠️  Every Gemini voice/model failed. Trying the ElevenLabs backup voice...");
-    try {
-      result = await generateWithElevenLabs(ttsText, voiceCfg, outputDir);
-      provider = "elevenlabs";
-      console.log(`   Voice: ElevenLabs ${voiceCfg.elevenLabs.voiceId} on ${voiceCfg.elevenLabs.model || "eleven_multilingual_v2"}`);
-    } catch (err) {
-      console.warn(`⚠️  ElevenLabs: ${String(err.message || err).slice(0, 200)}`);
-    }
-  }
   if (!result) {
-    provider = "edge";
     console.warn("⚠️  Every Gemini voice/model failed. Falling back to Edge TTS...");
     const edgeText = await diacritizeForEgyptianEdgeTTS(ttsText);
     result = await generateWithEdgeTTS(edgeText, voiceCfg, outputDir);
@@ -530,6 +481,5 @@ export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
     audioFilename: path.basename(result.audioPath),
     captions,
     durationSec: result.durationSec,
-    provider,
   };
 }

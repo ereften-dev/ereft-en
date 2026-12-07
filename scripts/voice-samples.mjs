@@ -3,7 +3,6 @@ import path from "node:path";
 import { ROOT, loadEnvFile } from "./lib/env.mjs";
 import {
   generateWithEdgeTTS,
-  generateWithElevenLabs,
   generateWithGeminiTTS,
   prepareTextForEgyptianTTS,
   speedUp,
@@ -51,9 +50,6 @@ if (modelsArg) {
   console.log(`🎛️  Voice models: ${models.join(", ")}`);
   if (!voicesArg) voices = ["Autonoe", "Gacrux"];
 }
-// --models=elevenlabs (owner 2026-12-07): also records the ElevenLabs backup voice (alone, it records only that one).
-const wantEleven = models.includes("elevenlabs");
-models = models.filter((m) => m !== "elevenlabs");
 const jobs = models.flatMap((model) => voices.map((voice) => ({ model, voice })));
 const skipModels = new Set();
 
@@ -97,19 +93,6 @@ for (let i = 0; i < jobs.length; i++) {
   }
   fs.rmSync(tmpDir, { recursive: true, force: true });
   if (i < jobs.length - 1) await sleep(21000); // stay under the free per-minute limit
-}
-
-if (wantEleven) {
-  try {
-    const brand = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "brand.json"), "utf8"));
-    const tmpDir = path.join(outDir, "tmp-eleven");
-    fs.mkdirSync(tmpDir, { recursive: true });
-    const r = await generateWithElevenLabs(text, brand.voice || {}, tmpDir);
-    finish(r.audioPath, "98-ElevenLabs");
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  } catch (err) {
-    console.warn(`⚠️  ElevenLabs: ${err.message}`);
-  }
 }
 
 try {

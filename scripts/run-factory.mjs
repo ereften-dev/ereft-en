@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
 import { selectAndScriptNews } from "./select-and-script.mjs";
-import { generateNewsVoiceover, pickBrandVoice, withVoiceCredit } from "./generate-voiceover.mjs";
+import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { prepareNewsMedia } from "./prepare-media.mjs";
 import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
 
@@ -185,15 +185,12 @@ async function main() {
   });
 
   // Save social copy bundle (JSON + readable Markdown)
-  const socialBundle = withVoiceCredit(
-    {
-      jobId,
-      sourceName: scripted.sourceItem.sourceName,
-      sourceUrl: scripted.sourceItem.url,
-      ...scripted.socialCopy,
-    },
-    voiceResult.provider
-  );
+  const socialBundle = {
+    jobId,
+    sourceName: scripted.sourceItem.sourceName,
+    sourceUrl: scripted.sourceItem.url,
+    ...scripted.socialCopy,
+  };
   writeJson(path.join(outputDir, "social-copy.json"), socialBundle);
   const md = [
     `# ${scripted.headline}`,
