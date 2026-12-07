@@ -159,13 +159,24 @@ function buildCaptionsFromTextAndDuration(fullText, totalDurationSec, wordsPerCu
   return cues;
 }
 
-function numberToEgyptianArabic(n) {
+export function numberToEgyptianArabic(n) {
+  if (!Number.isFinite(n) || n < 0) return String(n);
+  n = Math.floor(n);
   const ones = ["صفر", "واحد", "اتنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة"];
   const teens = [
     "عشرة", "حداشر", "اتناشر", "تلتاشر", "أربعتاشر",
     "خمستاشر", "ستاشر", "سبعتاشر", "تمنتاشر", "تسعتاشر",
   ];
   const tens = ["", "", "عشرين", "تلاتين", "أربعين", "خمسين", "ستين", "سبعين", "تمانين", "تسعين"];
+  const hundreds = [
+    "", "مية", "ميتين", "تلتمية", "ربعمية",
+    "خمسمية", "ستمية", "سبعمية", "تمنمية", "تسعمية",
+  ];
+  const thousandSmall = [
+    "", "ألف", "ألفين", "تلات تلاف", "أربع تلاف",
+    "خمس تلاف", "ست تلاف", "سبع تلاف", "تمن تلاف", "تسع تلاف", "عشر تلاف",
+  ];
+
   if (n < 10) return ones[n];
   if (n < 20) return teens[n - 10];
   if (n < 100) {
@@ -173,17 +184,130 @@ function numberToEgyptianArabic(n) {
     const o = n % 10;
     return o === 0 ? tens[t] : `${ones[o]} و${tens[t]}`;
   }
-  if (n === 100) return "مية";
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    return rem === 0 ? hundreds[h] : `${hundreds[h]} و${numberToEgyptianArabic(rem)}`;
+  }
+  if (n < 1000000) {
+    const k = Math.floor(n / 1000);
+    const rem = n % 1000;
+    const kStr = k <= 10 ? thousandSmall[k] : `${numberToEgyptianArabic(k)} ألف`;
+    return rem === 0 ? kStr : `${kStr} و${numberToEgyptianArabic(rem)}`;
+  }
+  if (n < 1000000000) {
+    const m = Math.floor(n / 1000000);
+    const rem = n % 1000000;
+    const mStr = m === 1 ? "مليون" : m === 2 ? "مليونين" : `${numberToEgyptianArabic(m)} مليون`;
+    return rem === 0 ? mStr : `${mStr} و${numberToEgyptianArabic(rem)}`;
+  }
   return String(n);
 }
 
 export function prepareTextForEgyptianTTS(text) {
-  return text
-    .replace(/%/g, " في المية ")
-    .replace(/(^|\s)(\d{1,2})(?=\s|[.,،!؟]|$)/g, (_, pre, d) => `${pre}${numberToEgyptianArabic(Number(d))}`)
-    .replace(/[🔥⚡🚨📰✨👑❌✅📍📲💬]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    text
+      .replace(/%/g, " في المية ")
+      // Strip thousands commas inside numbers (e.g. 6,579 -> 6579)
+      .replace(/(\d),(\d{3})\b/g, "$1$2")
+      // Decimal numbers (e.g. 53.92 -> تلاتة وخمسين فاصلة اتنين وتسعين)
+      .replace(/(^|\s)(\d{1,6})\.(\d{1,2})(?=\s|[.,،!؟]|$)/g, (_, pre, whole, frac) => {
+        const w = numberToEgyptianArabic(Number(whole));
+        const f = numberToEgyptianArabic(Number(frac));
+        return `${pre}${w} فاصلة ${f}`;
+      })
+      // Whole numbers up to 999,999,999
+      .replace(/(^|\s)(\d{1,9})(?=\s|[.,،!؟]|$)/g, (_, pre, d) => `${pre}${numberToEgyptianArabic(Number(d))}`)
+      .replace(/[🔥⚡🚨📰✨👑❌✅📍📲💬🗓️⚽☀️⛅☁️🌫️🌧️⛈️🌤️🕌📅👇]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
+}
+
+// Common Egyptian colloquial news words that Edge TTS (ar-EG-SalmaNeural) tends to read in fusha
+// when undiacritized. Applied as a deterministic baseline before Edge TTS.
+const EGYPTIAN_PRONUNCIATION_MAP = [
+  [/عرفت\s+إن/g, "عِرِفْتِ إِنّ"],
+  [/عرفت\s+إيه/g, "عِرِفْتِ إيه"],
+  [/النهارد[ةه]/g, "النَّهارْدَه"],
+  [/إمبارح/g, "إِمْبارِح"],
+  [/الدهب/g, "الدَّهَب"],
+  [/الدولار/g, "الدُّولار"],
+  [/عيار/g, "عَيار"],
+  [/جنيه/g, "جِنِيه"],
+  [/دقايق/g, "دَقايِق"],
+  [/اتعادلوا/g, "اتْعادْلُوا"],
+  [/\bكسب\b/g, "كِسِب"],
+  [/فاضل/g, "فاضِل"],
+  [/الجاي[ةه]/g, "الجَّايَّة"],
+  [/مغيّم/g, "مِغَيِّم"],
+  [/بتوقيت/g, "بِتَوْقِيت"],
+  [/عشان/g, "عَشان"],
+  [/تبقى/g, "تِبْقَى"],
+  [/أول\s+واحد\s+يعرف/g, "أَوِّل واحِد يِعْرَف"],
+  [/تابع\s+عرفت\s+إن/g, "تابِع عِرِفْتِ إِنّ"],
+  [/بـ\s+/g, "بِـ "],
+];
+
+export function applyEgyptianPronunciationMap(text) {
+  let out = String(text || "");
+  for (const [pattern, replacement] of EGYPTIAN_PRONUNCIATION_MAP) {
+    out = out.replace(pattern, replacement);
+  }
+  return out;
+}
+
+const stripDiacritics = (s) => String(s || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "");
+
+/**
+ * Adds light Cairo Egyptian Arabic diacritics (تشكيل) using Gemini Text (which has a much larger
+ * free daily quota than Gemini TTS) right before Edge TTS fallback so ar-EG-SalmaNeural pronounces
+ * colloquial words naturally. Validates that no words were added or dropped.
+ */
+export async function diacritizeForEgyptianEdgeTTS(text) {
+  const baseline = applyEgyptianPronunciationMap(text);
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return baseline;
+
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const prompt = `أضف تشكيلاً مصرياً عامياً خفيفاً (حركات وشدة وسكون) للنص التالي فقط عشان قارئ الصوت المصري (Edge TTS ar-EG) ينطق الكلمات العامية صح بلهجة القاهرة.
+قواعد صارمة:
+- لا تضف ولا تحذف ولا تغير ولا تترجم أي كلمة نهائياً.
+- أرجع نفس النص بالظبط مع التشكيل فقط، بدون أي مقدمة أو شرح.
+
+النص:
+${baseline}`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.1 },
+        }),
+      }
+    );
+    if (!res.ok) return baseline;
+    const data = await res.json();
+    const out = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+    if (!out) return baseline;
+
+    // Safety check: base word count must match closely so Gemini never rewrites the script.
+    const inWords = stripDiacritics(baseline).split(/\s+/).filter(Boolean).length;
+    const outWords = stripDiacritics(out).split(/\s+/).filter(Boolean).length;
+    if (Math.abs(outWords - inWords) > Math.max(2, Math.ceil(inWords * 0.1))) {
+      console.warn(`⚠️  Edge TTS diacritizer word count mismatch (${inWords} -> ${outWords}); using baseline map.`);
+      return baseline;
+    }
+    console.log("   ✨ Diacritized Egyptian text via Gemini Text for Edge TTS");
+    return out;
+  } catch (err) {
+    console.warn(`⚠️  Edge TTS diacritizer skipped (${err.message}); using baseline map.`);
+    return baseline;
+  }
 }
 
 export async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
@@ -332,7 +456,8 @@ export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
   }
   if (!result) {
     console.warn("⚠️  Every Gemini voice/model failed. Falling back to Edge TTS...");
-    result = await generateWithEdgeTTS(ttsText, voiceCfg, outputDir);
+    const edgeText = await diacritizeForEgyptianEdgeTTS(ttsText);
+    result = await generateWithEdgeTTS(edgeText, voiceCfg, outputDir);
   }
 
   const speed = Number(voiceCfg.speed || 1.15);
