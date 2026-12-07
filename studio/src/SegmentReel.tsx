@@ -4,6 +4,7 @@ import type { SegmentReelProps, SegmentRow } from "./types";
 import {
   BODY_FONT,
   C,
+  COVER_INTRO_FRAMES,
   DISPLAY_FONT,
   INTRO,
   Intro,
@@ -13,6 +14,7 @@ import {
   clamp,
   formatNumber,
 } from "./NewsReel";
+import { SegmentCover } from "./Cover";
 import { SAFE, SafeZoneGuide } from "./safe";
 
 /*
@@ -610,6 +612,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
       </div>
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
       <Intro accent={C.gold} />
+      {frame < COVER_INTRO_FRAMES ? <SegmentCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>
   );

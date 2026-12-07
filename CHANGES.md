@@ -79,3 +79,5 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-07 | Claude | YouTube daily cap: at most 5 YouTube videos a day (Cairo), none before 9:00 Cairo; counted from Postiz posts that did not fail | scripts/publish-postiz.mjs, config/postiz-routing.json
 
 2026-12-07 | Claude | Stories only for the important videos (prices, currencies, weather, fixtures, breaking news), config storiesFor | scripts/publish-postiz.mjs, config/postiz-routing.json
+
+2026-12-07 23:03 | Gemini | Baked 9:16 cover (`NewsCover`/`SegmentCover`) into frames 0..4 (0.16s) of every video + added `thumbnailTimestamp: 50` for Instagram/TikTok in Postiz publisher | studio/src/NewsReel.tsx, studio/src/SegmentReel.tsx, scripts/publish-postiz.mjs
