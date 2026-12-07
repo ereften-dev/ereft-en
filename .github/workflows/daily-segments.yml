@@ -11,6 +11,10 @@ on:
     - cron: "0 20 * * *"   # 22:00 Cairo -> top 5 news of the day
     - cron: "30 21 * * *"  # 23:30 Cairo -> Egyptian league results
     - cron: "0 19 * * 5"   # 21:00 Cairo (Friday) -> weekly top 5 summary
+    - cron: "30 1 * * *"   # 3:30 Cairo  -> prayer times (owner 2026-12-07)
+    - cron: "5 7 * * *"    # 9:05 Cairo  -> currencies (euro, riyal...)
+    - cron: "0 17 * * *"   # 19:00 Cairo -> trends
+    - cron: "0 18 * * *"   # 20:00 Cairo -> on this day
   workflow_dispatch:
     inputs:
       segment:
@@ -99,6 +103,10 @@ jobs:
               "0 20 * * *") SEG=top5 ;;
               "30 21 * * *") SEG=league ;;
               "0 19 * * 5") SEG=weekly ;;
+              "30 1 * * *") SEG=prayer ;;
+              "5 7 * * *") SEG=currencies ;;
+              "0 17 * * *") SEG=trends ;;
+              "0 18 * * *") SEG=onthisday ;;
             esac
           fi
           echo "segment=$SEG" >> "$GITHUB_OUTPUT"

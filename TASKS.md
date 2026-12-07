@@ -104,6 +104,8 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] Claude 2026-12-06: owner heard Salma (Edge) in the last videos: Gemini free limit is 10 voices a day PER MODEL (quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier), used up by the tests. Samples of Autonoe and Gacrux on every Gemini voice model (run 47704505829); owner approved: Autonoe on 3.8-flash-lite, 3.8-flash, 2.5-flash-preview; Gacrux on 3.8-flash-lite, 3.8-flash, 3.1-flash-preview, 2.5-flash-preview (2.5-pro has no free limit). Now each video tries its voice on each of its models, then the other voice, then Edge (`voice.voiceModels` in `config/brand.json`, `geminiAttempts` in `scripts/generate-voiceover.mjs`); about 40 voices a day. Tested offline with fake answers (no quota used).
 - [ ] Watch tomorrow's logs: line "Voice: <name> on <model>" in each run; Salma only if all 4 models are used up.
 
+- [x] Claude 2026-12-07: owner gave times for the segments that were still manual: prayer 3:30, currencies 9:05, trends 19:00, on this day 20:00 (Cairo). Added to `.github/workflows/daily-segments.yml`. Fuel and seasons stay manual. Cron times are UTC (Cairo +2); if Egypt summer time starts (+3), every time runs one hour later in Cairo.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.
