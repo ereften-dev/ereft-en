@@ -68,3 +68,5 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-07 | Claude | Safe area: all text and boxes kept away from the platform buttons, top bar and caption | studio/src/safe.tsx, studio/src/NewsReel.tsx, studio/src/SegmentReel.tsx, studio/src/types.ts
 2026-12-07 | Claude | Gemini JSON calls retry on broken JSON or busy server (a quiz test failed on broken JSON); test state removed | scripts/segments-extra.mjs, state/
 2026-12-07 | Claude | Silent segments (text + music, no voice): quiz, league table, Egypt in numbers, seasons | config/segments.json, scripts/run-segment.mjs, studio/src/SegmentReel.tsx, studio/src/types.ts
+
+2026-12-07 | Gemini | Expand `numberToEgyptianArabic` (hundreds/thousands/millions/decimals) + add Egyptian pronunciation map and Gemini Text diacritizer before Edge TTS fallback | scripts/generate-voiceover.mjs
