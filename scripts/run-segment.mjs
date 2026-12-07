@@ -21,13 +21,24 @@ import {
   buildSeasonsSegment,
   buildTrendsSegment,
 } from "./segments-extra.mjs";
+import {
+  buildDifferenceSegment,
+  buildGoldAlertSegment,
+  buildNumbersSegment,
+  buildProsSegment,
+  buildQuizSegment,
+  buildTableSegment,
+  buildWalletSegment,
+  buildWarningSegment,
+} from "./segments-more.mjs";
 
 /**
  * Daily fixed segments (owner 2026-12-06), one video each:
  *   node scripts/run-segment.mjs --type=prices   gold and dollar (morning)
  *   node scripts/run-segment.mjs --type=league   Egyptian league results (night)
  *   node scripts/run-segment.mjs --type=top5     "أهم 5 أخبار النهاردة" (end of day)
- *   also: weather, fixtures, weekly, currencies, prayer, trends, onthisday, fuel, seasons
+ *   also: weather, fixtures, weekly, currencies, prayer, trends, onthisday, fuel, seasons,
+ *         quiz, pros, goldalert, warning, wallet, numbers, table, difference (scripts/segments-more.mjs)
  * Options: --date=YYYY-MM-DD (league only), --voice=Name, --dry-run (no render).
  * Output: outputs/<segment-...>/reel-9x16.mp4 + social-copy.md/json + segment-job.json.
  * Nothing is published here.
@@ -83,6 +94,14 @@ async function main() {
     onthisday: () => buildOnThisDaySegment(),
     fuel: () => buildFuelSegment(),
     seasons: () => buildSeasonsSegment(),
+    quiz: () => buildQuizSegment(),
+    pros: () => buildProsSegment(),
+    goldalert: () => buildGoldAlertSegment(),
+    warning: () => buildWarningSegment(),
+    wallet: () => buildWalletSegment(),
+    numbers: () => buildNumbersSegment(),
+    table: () => buildTableSegment(),
+    difference: () => buildDifferenceSegment(),
   };
   if (!builders[args.type]) {
     throw new Error(`Unknown --type "${args.type}". Use one of: ${Object.keys(builders).join(", ")}.`);
