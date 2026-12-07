@@ -37,7 +37,6 @@ jobs:
       - name: Record the samples
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           VOICES: ${{ github.event.inputs.voices }}
           MODELS: ${{ github.event.inputs.models }}

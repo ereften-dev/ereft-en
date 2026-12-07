@@ -67,12 +67,7 @@
         "gemini-2.5-flash-preview-tts"
       ]
     },
-    "voiceModelsNote": "Owner 2026-12-06 picked these voice+model pairs from the samples (Autonoe on 3.1 sounded different, so it is left out). Each Gemini model has its own free limit of 10 voices a day: when one is used up the next model is tried, then the other brand voice, and only then the Edge voice.",
-    "elevenLabs": {
-      "voiceId": "Fzd3U2Lg11XFN32IEcQV",
-      "model": "eleven_multilingual_v2",
-      "note": "Owner 2026-12-07: backup voice after every Gemini model, before Salma. Key is the GitHub secret ELEVENLABS_API_KEY. Free plan: about 10 minutes a month, and the caption gets a credit line."
-    }
+    "voiceModelsNote": "Owner 2026-12-06 picked these voice+model pairs from the samples (Autonoe on 3.1 sounded different, so it is left out). Each Gemini model has its own free limit of 10 voices a day: when one is used up the next model is tried, then the other brand voice, and only then the Edge voice."
   },
   "video": {
     "fps": 30,
