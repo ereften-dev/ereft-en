@@ -43,9 +43,9 @@
       "postizIntegration": "x"
     }
   },
-  "_youtubeNote": "Owner 2026-12-07: YouTube limits uploads per channel in a rolling 24 hours (blocked after 9 on 2026-12-06, uploadLimitExceeded). At most maxPer24h in any 24 hours, and none before startHourCairo. Channel phone-verified 2026-12-07: raise maxPer24h once it is clear the channel takes more.",
+  "_youtubeNote": "Owner 2026-12-08: Channel phone-verified 2026-12-07; raised YouTube rolling 24h cap to 15 videos (none before startHourCairo).",
   "youtube": {
-    "maxPer24h": 8,
+    "maxPer24h": 15,
     "startHourCairo": 9
   },
   "_facebookNote": "Owner 2026-12-08: Meta rejected posts on the new page with 'You are posting too fast, please slow down'. Cap maxPer24h in a rolling 24h window, space posts at least minGapMinutes apart, back off errorCooldownMinutes after any Facebook ERROR, and pause Facebook stories until the page matures.",
