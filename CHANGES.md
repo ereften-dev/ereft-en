@@ -73,3 +73,5 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-07 | Claude | ElevenLabs removed at the owner's request (the free plan needs a credit line in the caption): code reverted, GitHub secret ELEVENLABS_API_KEY deleted. Backup stays Edge Salma | scripts/generate-voiceover.mjs, scripts/run-factory.mjs, scripts/run-segment.mjs, scripts/voice-samples.mjs, config/brand.json, .github/workflows/*.yml
 
 2026-12-07 | Claude | Test script for Gemini Live voice models as a backup voice (voice-samples models=live); nothing in the videos changed | scripts/live-voice-test.mjs, .github/workflows/voice-samples.yml
+
+2026-12-07 | Claude | Fewer posts while the pages are new (owner): news every 2 hours; paused schedules for Egypt in numbers, pros, quiz, difference, trends, top 5 (still runnable by hand) | .github/workflows/news-factory.yml, .github/workflows/daily-segments.yml
