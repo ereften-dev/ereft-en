@@ -48,6 +48,13 @@
     "maxPer24h": 8,
     "startHourCairo": 9
   },
+  "_facebookNote": "Owner 2026-12-08: Meta rejected posts on the new page with 'You are posting too fast, please slow down'. Cap maxPer24h in a rolling 24h window, space posts at least minGapMinutes apart, back off errorCooldownMinutes after any Facebook ERROR, and pause Facebook stories until the page matures.",
+  "facebook": {
+    "maxPer24h": 6,
+    "minGapMinutes": 180,
+    "errorCooldownMinutes": 360,
+    "disableStories": true
+  },
   "_storiesNote": "Owner 2026-12-06: every video also goes up as a Story where the platform allows it through Postiz (Facebook Page, Instagram). TikTok and YouTube have no story posting in their APIs.",
   "stories": {
     "facebook_story": {
