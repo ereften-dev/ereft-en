@@ -11,7 +11,7 @@ on:
         required: false
         default: ""
       models:
-        description: "موديلات الصوت (auto = كل موديلات Gemini للصوت بصوتين Autonoe و Gacrux، فاضي = الموديل العادي)"
+        description: "موديلات الصوت (auto = كل موديلات Gemini للصوت بصوتين Autonoe و Gacrux، live = تجربة موديلات Gemini Live، فاضي = الموديل العادي)"
         required: false
         default: ""
 
@@ -41,6 +41,7 @@ jobs:
           VOICES: ${{ github.event.inputs.voices }}
           MODELS: ${{ github.event.inputs.models }}
         run: |
+          if [ "$MODELS" = "live" ]; then node scripts/live-voice-test.mjs; exit $?; fi
           ARGS=()
           if [ -n "$VOICES" ]; then ARGS+=("--voices=$VOICES"); fi
           if [ -n "$MODELS" ]; then ARGS+=("--models=$MODELS"); fi
