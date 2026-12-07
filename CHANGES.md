@@ -66,3 +66,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-07 | Claude | Automatic times for prayer (3:30), currencies (9:05), trends (19:00), on this day (20:00) | .github/workflows/daily-segments.yml
 2026-12-07 | Claude | Eight new segments (quiz, pros, gold alert, warning, wallet, numbers, league table, difference) with times; quiz and difference fact-checked by a second model | scripts/segments-more.mjs, scripts/segments-extra.mjs, scripts/run-segment.mjs, scripts/generate-sfx.mjs, config/segments.json, .github/workflows/daily-segments.yml
 2026-12-07 | Claude | Safe area: all text and boxes kept away from the platform buttons, top bar and caption | studio/src/safe.tsx, studio/src/NewsReel.tsx, studio/src/SegmentReel.tsx, studio/src/types.ts
+2026-12-07 | Claude | Gemini JSON calls retry on broken JSON or busy server (a quiz test failed on broken JSON); test state removed | scripts/segments-extra.mjs, state/
