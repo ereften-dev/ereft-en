@@ -18,6 +18,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { ROOT, loadEnvFile, readJson } from "./lib/env.mjs";
 
 loadEnvFile();
@@ -141,6 +142,62 @@ export function youtubeSkipReason(posts, cfg = {}, now = new Date()) {
 }
 
 /**
+ * Facebook rate-limit & cooldown guard (owner 2026-12-08): Meta rejected posts on the new page with
+ * "You are posting too fast, please slow down". Enforces:
+ *   1. Backoff for errorCooldownMinutes after any Facebook ERROR so retries do not extend Meta's block.
+ *   2. At least minGapMinutes between non-error Facebook posts.
+ *   3. At most maxPer24h non-error Facebook posts in a rolling 24-hour window.
+ * Returns a reason string to skip, or "" to post.
+ */
+export function facebookSkipReason(posts, cfg = {}, now = new Date()) {
+  const nowMs = now.getTime();
+  const cap = Number(cfg.maxPer24h ?? 6);
+  const minGapMin = Number(cfg.minGapMinutes ?? 180);
+  const errCooldownMin = Number(cfg.errorCooldownMinutes ?? 360);
+  const fbPosts = (posts || []).filter(
+    (p) => (p.integration?.providerIdentifier || "").toLowerCase() === "facebook" && !p.deletedAt
+  );
+
+  if (errCooldownMin > 0) {
+    let latestErrMs = -Infinity;
+    for (const p of fbPosts) {
+      if (p.state !== "ERROR") continue;
+      const t = new Date(p.publishDate).getTime();
+      if (Number.isFinite(t) && t <= nowMs + 3600 * 1000 && t > latestErrMs) latestErrMs = t;
+    }
+    if (latestErrMs > -Infinity) {
+      const agoMin = Math.max(0, Math.round((nowMs - latestErrMs) / 60000));
+      if (agoMin < errCooldownMin) {
+        return `Facebook had an error ${agoMin}m ago (cooldown ${errCooldownMin}m)`;
+      }
+    }
+  }
+
+  const okPosts = fbPosts.filter((p) => p.state !== "ERROR");
+
+  if (minGapMin > 0) {
+    let latestOkMs = -Infinity;
+    for (const p of okPosts) {
+      const t = new Date(p.publishDate).getTime();
+      if (Number.isFinite(t) && t <= nowMs + 3600 * 1000 && t > latestOkMs) latestOkMs = t;
+    }
+    if (latestOkMs > -Infinity) {
+      const agoMin = Math.max(0, Math.round((nowMs - latestOkMs) / 60000));
+      if (agoMin < minGapMin) {
+        return `last Facebook post was ${agoMin}m ago (min gap ${minGapMin}m)`;
+      }
+    }
+  }
+
+  const since = nowMs - 24 * 3600 * 1000;
+  const used = okPosts.filter((p) => {
+    const t = new Date(p.publishDate).getTime();
+    return Number.isFinite(t) && t >= since && t <= nowMs + 3600 * 1000;
+  }).length;
+  return used >= cap ? `${used}/${cap} Facebook posts in the last 24 hours already` : "";
+}
+
+/**
  * Which videos also go up as a story (owner 2026-12-07: stories count toward the Facebook and Instagram
  * limits, so only the important ones): segment types in storiesFor.segments, and breaking news if
  * storiesFor.breakingNews. No storiesFor in the config = every video (the old behaviour).
@@ -246,14 +303,17 @@ async function main() {
   const publishDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
   let youtubeSkip = "";
-  if (routing.youtube && postType === "now") {
+  let facebookSkip = "";
+  if ((routing.youtube || routing.facebook) && postType === "now") {
     try {
       const start = new Date(Date.now() - 30 * 3600 * 1000).toISOString();
       const end = new Date(Date.now() + 3600 * 1000).toISOString();
       const list = await postizFetch(baseUrl, apiKey, `/posts?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`);
-      youtubeSkip = youtubeSkipReason(list.posts || list, routing.youtube);
+      const recentPosts = list.posts || list;
+      if (routing.youtube) youtubeSkip = youtubeSkipReason(recentPosts, routing.youtube);
+      if (routing.facebook) facebookSkip = facebookSkipReason(recentPosts, routing.facebook);
     } catch (err) {
-      console.warn(`⚠️  Could not count today's YouTube posts (${err.message}); posting to YouTube anyway.`);
+      console.warn(`⚠️  Could not count recent Postiz posts (${err.message}); posting without rate-limit checks.`);
     }
   }
 
@@ -267,6 +327,10 @@ async function main() {
     if (matching.length === 0) continue;
     if (route.postizIntegration === "youtube" && youtubeSkip) {
       console.log(`   ⏭️  ${channelKey} skipped: ${youtubeSkip}`);
+      continue;
+    }
+    if (route.postizIntegration === "facebook" && facebookSkip) {
+      console.log(`   ⏭️  ${channelKey} skipped: ${facebookSkip}`);
       continue;
     }
 
@@ -321,6 +385,11 @@ async function main() {
   for (const [storyKey, route] of Object.entries(storyOk ? routing.stories || {} : {})) {
     const matching = integrations.filter((i) => (i.identifier || "").toLowerCase() === route.postizIntegration);
     if (matching.length === 0) continue;
+    if (route.postizIntegration === "facebook" && (routing.facebook?.disableStories || facebookSkip)) {
+      const reason = routing.facebook?.disableStories ? "Facebook stories paused (new page cooldown)" : facebookSkip;
+      console.log(`   ⏭️  ${storyKey} skipped: ${reason}`);
+      continue;
+    }
     const payload = {
       type: postType,
       date: publishDate,
@@ -357,7 +426,9 @@ async function main() {
   if (createdCount === 0) process.exitCode = 1;
 }
 
-main().catch((err) => {
-  console.error("❌ Postiz publisher error:", err.message);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error("❌ Postiz publisher error:", err.message);
+    process.exit(1);
+  });
+}
