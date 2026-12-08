@@ -43,17 +43,23 @@
       "postizIntegration": "x"
     }
   },
-  "_youtubeNote": "Owner 2026-12-08: Channel phone-verified 2026-12-07; raised YouTube rolling 24h cap to 15 videos (none before startHourCairo).",
+  "_tiktokNote": "Owner 2026-12-08: paused temporarily while TikTok Production app (7716259577787926536) is under review. Set disabled: false after approval.",
+  "tiktok": {
+    "disabled": true
+  },
+  "_youtubeNote": "Owner 2026-12-08: Channel phone-verified 2026-12-07; raised YouTube rolling 24h cap to 20 videos (none before startHourCairo).",
   "youtube": {
-    "maxPer24h": 15,
+    "maxPer24h": 20,
     "startHourCairo": 9
   },
-  "_facebookNote": "Owner 2026-12-08: Meta rejected posts on the new page with 'You are posting too fast, please slow down'. Cap maxPer24h in a rolling 24h window, space posts at least minGapMinutes apart, back off errorCooldownMinutes after any Facebook ERROR, and pause Facebook stories until the page matures.",
+  "_facebookNote": "Owner 2026-12-08: up to 15 posts (Reels) and 15 stories per rolling 24h on Facebook, with 180m cooldown if Meta returns an ERROR.",
   "facebook": {
-    "maxPer24h": 6,
-    "minGapMinutes": 180,
-    "errorCooldownMinutes": 360,
-    "disableStories": true
+    "maxPer24h": 15,
+    "maxStoriesPer24h": 15,
+    "minGapMinutes": 0,
+    "errorCooldownMinutes": 180,
+    "disableStories": false,
+    "allVideosAsStories": true
   },
   "_storiesNote": "Owner 2026-12-06: every video also goes up as a Story where the platform allows it through Postiz (Facebook Page, Instagram). TikTok and YouTube have no story posting in their APIs.",
   "stories": {
