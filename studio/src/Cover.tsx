@@ -2,6 +2,22 @@ import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import type { NewsReelProps, SegmentReelProps } from "./types";
 import { BODY_FONT, C, DISPLAY_FONT, KineticBackground } from "./NewsReel";
+import { SAFE, SafeZoneGuide } from "./safe";
+
+/**
+ * Everything on the cover sits inside the safe area (owner 2026-12-08): the platform buttons cover the
+ * edges in the first frames, and the Instagram profile grid crops the cover to 3:4 (about 240 px off top and bottom).
+ */
+const safeFrame: React.CSSProperties = {
+  position: "absolute",
+  top: SAFE.top,
+  bottom: SAFE.bottom,
+  left: SAFE.side,
+  right: SAFE.side,
+  display: "flex",
+  flexDirection: "column",
+  gap: 36,
+};
 
 /**
  * Scroll-stopping 9:16 cover thumbnails (1080x1920) rendered via `remotion still`
@@ -86,18 +102,9 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
         }}
       />
 
+      <div style={safeFrame}>
       {/* Top Bar */}
-      <div
-        style={{
-          position: "absolute",
-          top: 90,
-          left: 56,
-          right: 56,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <BrandPill brandName={props.brandName} />
         <div
           style={{
@@ -116,17 +123,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
       </div>
 
       {/* Center Punchy Headline / Hook */}
-      <div
-        style={{
-          position: "absolute",
-          left: 64,
-          right: 64,
-          bottom: 340,
-          display: "flex",
-          flexDirection: "column",
-          gap: 24,
-        }}
-      >
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 24, overflow: "hidden" }}>
         <div
           style={{
             width: 140,
@@ -166,10 +163,6 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
       {/* Bottom Tagline */}
       <div
         style={{
-          position: "absolute",
-          bottom: 96,
-          left: 64,
-          right: 64,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -180,12 +173,14 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
         <span style={{ fontFamily: BODY_FONT, fontSize: 34, fontWeight: 700, color: C.muted }}>{props.tagline}</span>
         <span style={{ fontFamily: DISPLAY_FONT, fontSize: 30, fontWeight: 800, color: C.gold }}>{props.dateLabel}</span>
       </div>
+      </div>
+      <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>
   );
 };
 
 export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
-  const previewRows = (props.rows || []).slice(0, 3);
+  const previewRows = (props.rows || []).slice(0, 5);
   return (
     <AbsoluteFill
       style={{
@@ -214,18 +209,9 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
         }}
       />
 
+      <div style={safeFrame}>
       {/* Top Bar */}
-      <div
-        style={{
-          position: "absolute",
-          top: 90,
-          left: 56,
-          right: 56,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <BrandPill brandName={props.brandName} />
         <div
           style={{
@@ -243,22 +229,12 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
       </div>
 
       {/* Main Title */}
-      <div
-        style={{
-          position: "absolute",
-          top: 320,
-          left: 64,
-          right: 64,
-          display: "flex",
-          flexDirection: "column",
-          gap: 26,
-        }}
-      >
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 26, overflow: "hidden" }}>
         <div style={{ width: 140, height: 12, borderRadius: 6, backgroundColor: C.gold }} />
         <div
           style={{
             fontFamily: DISPLAY_FONT,
-            fontSize: 94,
+            fontSize: (props.title || "").length > 28 ? 78 : 90,
             fontWeight: 900,
             lineHeight: 1.22,
             color: C.white,
@@ -271,7 +247,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
 
         {/* Preview badges */}
         {previewRows.length > 0 ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 28 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 20 }}>
             {previewRows.map((r, i) => {
               const summary =
                 r.kind === "price"
@@ -295,9 +271,12 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
                     backgroundColor: "rgba(19,26,42,0.92)",
                     borderRight: `8px solid ${C.gold}`,
                     borderRadius: 20,
-                    padding: "22px 28px",
+                    padding: "18px 26px",
                     fontFamily: DISPLAY_FONT,
-                    fontSize: 40,
+                    fontSize: 36,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
                     fontWeight: 800,
                     color: C.white,
                     boxShadow: "0 12px 28px rgba(0,0,0,0.45)",
@@ -314,10 +293,6 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
       {/* Bottom Tagline */}
       <div
         style={{
-          position: "absolute",
-          bottom: 96,
-          left: 64,
-          right: 64,
           borderTop: "2px solid rgba(255,255,255,0.2)",
           paddingTop: 26,
           fontFamily: BODY_FONT,
@@ -329,6 +304,8 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
       >
         {props.tagline}
       </div>
+      </div>
+      <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>
   );
 };
