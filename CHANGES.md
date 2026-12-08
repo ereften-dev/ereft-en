@@ -90,3 +90,6 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-08 16:07 | Gemini | Added automatic retry + free backup Gemini text models (gemini-3.8-flash, gemini-2.5-flash-lite) on 503/429/timeout and GET retry on fetchWithTimeout | scripts/lib/env.mjs, scripts/select-and-script.mjs, scripts/segments.mjs, scripts/segments-extra.mjs, TASKS.md
 2026-12-08 16:29 | Claude | Moved news and segment cover contents (brand pill, category, title, rows, tagline/date) inside the safe area; segment covers show up to 5 rows | studio/src/Cover.tsx, TASKS.md
 2026-12-08 16:31 | Gemini | Connected Threads (@ereft.en) on Ereft En Postiz (meta app Ereft En Threads) and added its integration ID cmxesqd9w0001pd7dvdcke26f to allowedIntegrationIds | config/postiz-routing.json, TASKS.md
+
+2026-12-08 16:33 | Gemini | Synced handover docs (TASKS.md, deploy/README.md) with Threads app details, TikTok pause/review status, and Instagram healthy status | TASKS.md, deploy/README.md
+2026-12-08 16:42 | Gemini | Paused Facebook for 48h cooldown (Meta Sentry 368/1390008), pre-configured safe warm-up (6 posts/24h, 180m gap, 1440m error cooldown, stories off), and generalized channel/story disabled check | config/postiz-routing.json, scripts/publish-postiz.mjs, TASKS.md

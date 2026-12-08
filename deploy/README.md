@@ -10,7 +10,7 @@
 | Secrets | `~/ereft-en-postiz/.env` (chmod 600; JWT, DB passwords, developer app keys). On the PC: `.env.postiz` (git-ignored) |
 | Containers | `ereft-postiz`, `ereft-postiz-postgres`, `ereft-postiz-redis`, `ereft-temporal`, `ereft-temporal-db`, `ereft-temporal-es` (network `ereft-postiz-net`) |
 | Organization | `Ereft En` (registration is closed: `DISABLE_REGISTRATION=true` in .env) |
-| Developer apps (عرفت إن accounts only) | Google Cloud project `ereft-en-postiz` (YouTube, in production), Meta app `Ereft En Postiz` (Facebook + Instagram), TikTok app `Ereft En Postiz` (Sandbox `ereft-en`, target user @ereft.en; posts are private until TikTok approves the app) |
+| Developer apps (عرفت إن accounts only) | Google Cloud project `ereft-en-postiz` (YouTube, in production), Meta app `Ereft En Postiz` (`1518658911325178`, Facebook + Instagram, Live), Meta app `Ereft En Threads` (`1044305732036186` / Threads App ID `4693941637543366`, `@ereft.en` as accepted Threads Tester, Unpublished mode posts publicly to own account), TikTok app `Ereft En Postiz` (`7716259577787926536`, Sandbox `ereft-en` currently paused in `postiz-routing.json` while Production app is In Review) |
 | Legal pages for the apps | `/privacy`, `/terms` and the TikTok verification file, served by Caddy from `/srv/ereft-en-legal/` |
 
 Change a key: edit `~/ereft-en-postiz/.env` (back it up first), then `cd ~/ereft-en-postiz && docker compose up -d postiz`.
