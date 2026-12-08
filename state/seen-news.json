@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:rss-masrawy-egypt:https://www.masrawy.com/news/news_egypt/details/2026/12/8/3091014/%D9%85%D8%AD%D8%A7%D9%81%D8%B8-%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9-%D9%88%D8%B1%D8%A6%D9%8A%D8%B3-%D8%AC%D8",
     "rss:rss-masrawy-egypt:https://www.masrawy.com/news/news_egypt/details/2026/12/8/3091005/%D9%85%D8%B5%D8%B1-%D8%AA%D9%86%D8%B6%D9%85-%D9%84%D9%85%D8%A8%D8%A7%D8%AF%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D9%8A%D8",
     "rss:rss-masrawy-egypt:https://www.masrawy.com/news/news_egypt/details/2026/12/8/3091003/%D8%A7%D9%84%D8%AE%D9%85%D9%8A%D8%B3-10-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-%D8%A3%D9%88%D9%84-%D8%A3%D9%8A%D8%A7",
     "rss:rss-masrawy-egypt:https://www.masrawy.com/news/news_egypt/details/2026/12/8/3090780/%D9%88%D8%B2%D9%8A%D8%B1-%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D8%A9-%D9%8A%D8%B1%D9%81%D8%B9-%D9%85%D8%B3%D8%AA%D9",
@@ -30,6 +31,7 @@
     "rss:rss-skynews:1-1909247"
   ],
   "recentHeadlines": [
+    "إنشاء مجمع طبي بحلوان باستثمارات 12 مليار جنيه",
     "مصر تنضم لمبادرة المياه للمستقبل وتطلق ميثاق 2030",
     "المعهد الفلكي: 10 ديسمبر أول أيام شهر رجب فلكيًا",
     "وزير الزراعة يرفع مستهدف توزيع شتلات الزيتون بسيناء إلى مليوني شتلة مجانًا",
@@ -59,5 +61,5 @@
     "مقاتلة أمريكية تتحطم بالقرب من مضيق هرمز وسط غموض حول سقوطها",
     "راشد الظاهري أول إماراتي يشارك في بطولة الفورمولا 3"
   ],
-  "lastRunAt": "2026-12-08T15:23:08.864Z"
+  "lastRunAt": "2026-12-08T15:26:27.695Z"
 }
