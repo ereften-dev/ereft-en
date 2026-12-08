@@ -48,9 +48,9 @@
   "tiktok": {
     "disabled": true
   },
-  "_youtubeNote": "Owner 2026-12-08: Channel phone-verified 2026-12-07; raised YouTube rolling 24h cap to 20 videos (none before startHourCairo).",
+  "_youtubeNote": "Owner 2026-12-08: YouTube cap 9 videos per rolling 24h (none before startHourCairo). The new channel is blocked by YouTube (uploadLimitExceeded) after about 10 uploads in 24h; the cap was 20 and the 11th video failed. Raise it again when YouTube allows more.",
   "youtube": {
-    "maxPer24h": 20,
+    "maxPer24h": 9,
     "startHourCairo": 9
   },
   "_facebookNote": "Owner 2026-12-08: paused temporarily for 48h (until ~2026-12-10 16:40 Cairo) to let Meta Sentry rate-limit (code 368/1390008) expire cleanly (Page Status is clean/no violations). When re-enabling (set disabled: false), starts with safe warm-up: 6 posts/24h, 180m min gap, stories paused, 24h (1440m) error cooldown.",
