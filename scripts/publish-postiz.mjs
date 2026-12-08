@@ -352,7 +352,7 @@ async function main() {
   let createdCount = 0;
   const created = [];
   for (const [channelKey, route] of Object.entries(routing.channels || {})) {
-    if (route.disabled || (route.postizIntegration === "tiktok" && routing.tiktok?.disabled)) {
+    if (route.disabled || routing[route.postizIntegration]?.disabled) {
       console.log(`   ⏭️  ${channelKey} skipped: paused in config (postiz-routing.json)`);
       continue;
     }
@@ -418,6 +418,10 @@ async function main() {
   // A failed story only logs a warning; it never fails the run.
   const storyOk = wantsStory(outputDir, routing.storiesFor);
   for (const [storyKey, route] of Object.entries(routing.stories || {})) {
+    if (route.disabled || routing[route.postizIntegration]?.disabled) {
+      console.log(`   ⏭️  ${storyKey} skipped: paused in config (postiz-routing.json)`);
+      continue;
+    }
     const matching = integrations.filter((i) => (i.identifier || "").toLowerCase() === route.postizIntegration);
     if (matching.length === 0) continue;
     if (route.postizIntegration === "facebook") {
