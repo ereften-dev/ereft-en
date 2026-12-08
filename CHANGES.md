@@ -87,3 +87,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-08 01:31 | Gemini | Raised YouTube rolling 24h cap (`youtube.maxPer24h`) from 8 to 15 | config/postiz-routing.json
 
 2026-12-08 15:50 | Gemini | Paused TikTok until app approval, set Facebook to 15 posts + 15 stories per 24h (all videos as FB stories, 180m error cooldown), and raised YouTube rolling 24h cap to 20 | config/postiz-routing.json, scripts/publish-postiz.mjs, TASKS.md
+2026-12-08 16:07 | Gemini | Added automatic retry + free backup Gemini text models (gemini-3.8-flash, gemini-2.5-flash-lite) on 503/429/timeout and GET retry on fetchWithTimeout | scripts/lib/env.mjs, scripts/select-and-script.mjs, scripts/segments.mjs, scripts/segments-extra.mjs, TASKS.md

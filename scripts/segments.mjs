@@ -1,5 +1,5 @@
 import path from "node:path";
-import { ROOT, readJson, writeJson, fetchWithTimeout } from "./lib/env.mjs";
+import { ROOT, readJson, writeJson, fetchWithTimeout, fetchGeminiContent } from "./lib/env.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
 import { fixLetters, pickCandidates } from "./select-and-script.mjs";
 
@@ -448,19 +448,15 @@ Respond ONLY with JSON: {"stories": [{"index": 0, "title": "...", "line": "..."}
 `.trim();
 
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
-      }),
-    }
-  );
-  if (!res.ok) throw new Error(`Gemini top 5 error (${res.status}): ${await res.text()}`);
-  const data = await res.json();
+  const data = await fetchGeminiContent({
+    apiKey,
+    model,
+    label: "Gemini top 5",
+    body: {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
+    },
+  });
   const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/^```json\s*/i, "").replace(/```$/i, "");
   const parsed = JSON.parse(raw);
   const seenIdx = new Set();
