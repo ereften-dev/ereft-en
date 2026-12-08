@@ -85,3 +85,5 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-07 | Claude | YouTube cap now 8 in any rolling 24 hours (YouTube blocked after 9 on 2026-12-06), still none before 9:00 Cairo; channel phone-verified by the owner | scripts/publish-postiz.mjs, config/postiz-routing.json
 2026-12-08 00:41 | Gemini | Added Facebook rate-limit & error-cooldown guard (`maxPer24h: 6`, `minGapMinutes: 180`, `errorCooldownMinutes: 360`, `disableStories: true`) | config/postiz-routing.json, scripts/publish-postiz.mjs
 2026-12-08 01:31 | Gemini | Raised YouTube rolling 24h cap (`youtube.maxPer24h`) from 8 to 15 | config/postiz-routing.json
+
+2026-12-08 15:50 | Gemini | Paused TikTok until app approval, set Facebook to 15 posts + 15 stories per 24h (all videos as FB stories, 180m error cooldown), and raised YouTube rolling 24h cap to 20 | config/postiz-routing.json, scripts/publish-postiz.mjs, TASKS.md
