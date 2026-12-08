@@ -1,5 +1,5 @@
 import path from "node:path";
-import { ROOT, readJson } from "./lib/env.mjs";
+import { ROOT, readJson, fetchGeminiContent } from "./lib/env.mjs";
 
 /**
  * Uses Gemini to:
@@ -247,25 +247,18 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
 }
 `.trim();
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+  const data = await fetchGeminiContent({
+    apiKey,
+    model,
+    label: "Gemini Director",
+    body: {
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.4,
         responseMimeType: "application/json",
       },
-    }),
+    },
   });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini Director API error (${res.status}): ${errText}`);
-  }
-
-  const data = await res.json();
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
   const parsed = fixAllLetters(JSON.parse(cleaned));
