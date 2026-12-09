@@ -95,3 +95,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-08 16:42 | Gemini | Paused Facebook for 48h cooldown (Meta Sentry 368/1390008), pre-configured safe warm-up (6 posts/24h, 180m gap, 1440m error cooldown, stories off), and generalized channel/story disabled check | config/postiz-routing.json, scripts/publish-postiz.mjs, TASKS.md
 2026-12-08 18:22 | Claude | Lowered YouTube rolling 24h cap from 20 to 9 (YouTube blocks the new channel after ~10 uploads/24h) | config/postiz-routing.json, TASKS.md
 2026-12-10 00:38 | Claude | New manual workflow: publish the video of an earlier run to one channel (optionally past our YouTube cap for that video) | .github/workflows/republish.yml, scripts/publish-postiz.mjs, TASKS.md
+2026-12-10 00:45 | Claude | Published the petrol price rise video (run 48422435729) on YouTube, Instagram and Threads, checked first | TASKS.md
