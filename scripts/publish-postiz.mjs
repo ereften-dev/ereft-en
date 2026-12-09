@@ -8,6 +8,8 @@
  *   POSTIZ_API_KEY                  from Postiz Settings -> API
  *   POSTIZ_MODE                     "draft" (default), "schedule" (+5m) or "now"
  *   POSTIZ_ALLOWED_INTEGRATION_IDS  REQUIRED: comma-separated Postiz integration IDs of the عرفت إن؟ channels
+ *   POSTIZ_ONLY_CHANNEL             optional: post to this one channel only (e.g. youtube), no stories (republish.yml)
+ *   POSTIZ_IGNORE_CAPS              optional: "true" = skip our own YouTube cap / start hour, for one video the owner asked for
  *
  * Safety (owner 2026-12-06: "نتاكد ان الفيديوهات هتتنشر على قنوات عرفت ان بس"):
  *   1. Nothing is posted unless the allow-list of channel IDs is set (fails closed).
@@ -349,9 +351,16 @@ async function main() {
     }
   }
 
+  const onlyChannel = (process.env.POSTIZ_ONLY_CHANNEL || "").trim().toLowerCase();
+  if (youtubeSkip && onlyChannel === "youtube" && process.env.POSTIZ_IGNORE_CAPS === "true") {
+    console.log(`   ↳ Our YouTube limit ignored for this video (${youtubeSkip}).`);
+    youtubeSkip = "";
+  }
+
   let createdCount = 0;
   const created = [];
   for (const [channelKey, route] of Object.entries(routing.channels || {})) {
+    if (onlyChannel && route.postizIntegration !== onlyChannel) continue;
     if (route.disabled || routing[route.postizIntegration]?.disabled) {
       console.log(`   ⏭️  ${channelKey} skipped: paused in config (postiz-routing.json)`);
       continue;
@@ -417,7 +426,7 @@ async function main() {
   // on the allowed channels whose Postiz provider can post stories (Facebook Page, Instagram).
   // A failed story only logs a warning; it never fails the run.
   const storyOk = wantsStory(outputDir, routing.storiesFor);
-  for (const [storyKey, route] of Object.entries(routing.stories || {})) {
+  for (const [storyKey, route] of Object.entries(onlyChannel ? {} : routing.stories || {})) {
     if (route.disabled || routing[route.postizIntegration]?.disabled) {
       console.log(`   ⏭️  ${storyKey} skipped: paused in config (postiz-routing.json)`);
       continue;
