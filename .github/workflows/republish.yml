@@ -1,0 +1,66 @@
+name: عرفت إن؟ — Publish an old video to one channel
+
+# Manual only. Takes the finished video of an earlier run (kept 14 days) and posts it to one channel,
+# e.g. a video YouTube missed because of the daily cap. Nothing is rendered again.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "رقم الـ run اللي فيه الفيديو (من لينك الـ run)"
+        required: true
+      channel:
+        description: "المنصة"
+        type: choice
+        default: "youtube"
+        options:
+          - youtube
+          - instagram
+          - threads
+          - facebook
+      ignore_caps:
+        description: "يعدّي حد يوتيوب اليومي بتاعنا للفيديو ده بس؟"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: republish
+  cancel-in-progress: false
+
+jobs:
+  republish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download the video of that run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: outputs/republish
+          merge-multiple: true
+
+      - name: Publish to one channel
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          POSTIZ_MODE: now
+          POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
+          POSTIZ_ONLY_CHANNEL: ${{ inputs.channel }}
+          POSTIZ_IGNORE_CAPS: ${{ inputs.ignore_caps }}
+        run: |
+          mapfile -t FILES < <(find outputs/republish -name social-copy.json)
+          if [ "${#FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one video in that run, found ${#FILES[@]}."
+            exit 1
+          fi
+          node scripts/publish-postiz.mjs "$(dirname "${FILES[0]}")"
