@@ -240,6 +240,8 @@ ${JSON.stringify(topCandidates, null, 2)}
 7. KEY NUMBER: if the story's most important fact is a number written in the item (a price, a percentage, a count, a score, an amount), give it in "keyNumber": {"value": the number exactly as written in the item (Western digits, no commas), "prefix": text before it like "$" or "" , "suffix": unit after it like "جنيه" or "%" or "مليار دولار", "label": what it is in 2 to 6 words}. Never a year, a date or an hour. If there is no such number, "keyNumber": null.
 8. PLACE: if the story happens in one specific city, area or country written in the item (in Egypt, the Middle East or North Africa), give "location": {"name": the place in Arabic as written, "lat": latitude, "lon": longitude} (approximate coordinates of that place). Otherwise "location": null.
 9. Write tailored social media captions + hashtags in Egyptian Arabic for TikTok, Instagram, Facebook, YouTube Shorts, Threads, and X — do NOT mention the source or any news outlet name.
+   - "shortCaption" is a Threads post (owner's rule): write it like an Egyptian telling friends something and asking them, NOT a headline. 1 or 2 short sentences in عامية with the key fact, then one specific question people can answer from their own life, e.g. "بنزين 92 بقى بـ 24.5 جنيه من النهاردة.. هتقلل مشاوير العربية ولا مفيش فرق معاك؟". No "شاركنا رأيك", no hashtags in it.
+   - First hashtag "#عرفت_إن", second the most specific topic of the story.
 
 Respond ONLY with valid JSON matching this exact schema (no markdown fences):
 {
@@ -265,8 +267,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   "socialCopy": {
     "title": "عنوان مناسب ليوتيوب وتيك توك (أقل من 85 حرف)",
     "caption": "كابشن جذاب بالعامية المصرية + سؤال للتفاعل في التعليقات (من غير ذكر المصدر)",
-    "shortCaption": "نسخة مختصرة أقل من 220 حرف لـ X و Threads (من غير ذكر المصدر)",
-    "hashtags": ["#عرفت_إن", "#أخبار_مصر", "#الشرق_الأوسط", "#عاجل"]
+    "shortCaption": "كلام مصري لـ Threads: المعلومة وبعدها سؤال محدد للناس، أقل من 220 حرف",
+    "hashtags": ["#عرفت_إن", "#موضوع_الخبر", "#أخبار_مصر"]
   }
 }
 `.trim();
