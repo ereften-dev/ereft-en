@@ -7,7 +7,6 @@ import {
   COVER_INTRO_FRAMES,
   DISPLAY_FONT,
   INTRO,
-  Intro,
   KineticBackground,
   Outro,
   Ticker,
@@ -410,7 +409,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
   const h = Math.max(84, Math.min(rowHeight(rows.length), Math.floor((rowsSpace - ROW_GAP * Math.max(0, rows.length - 1)) / Math.max(1, rows.length))));
 
   const hud = spring({ frame: frame - INTRO + 2, fps, config: { damping: 14, stiffness: 130 } });
-  const titleIn = spring({ frame: frame - INTRO - 4, fps, config: { damping: 14, stiffness: 140 } });
+  const titleIn = spring({ frame: frame - INTRO + 4, fps, config: { damping: 14, stiffness: 140 } });
   const fadeOut = interpolate(frame, [outroStart - 8, outroStart + 4], [1, 0], clamp);
   const progressPct = Math.min(100, (frame / Math.max(1, durationInFrames - 1)) * 100);
   const titleWords = props.title.split(/\s+/).filter(Boolean);
@@ -531,7 +530,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
           }}
         >
           {titleWords.map((w, i) => {
-            const s = spring({ frame: frame - INTRO - 4 - i * 3, fps, config: { damping: 13, stiffness: 170 } });
+            const s = spring({ frame: frame - INTRO + 4 - i, fps, config: { damping: 13, stiffness: 170 } });
             return (
               <span
                 key={i}
@@ -611,7 +610,6 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         <div style={{ width: `${progressPct}%`, height: "100%", backgroundColor: C.gold }} />
       </div>
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
-      <Intro accent={C.gold} />
       {frame < COVER_INTRO_FRAMES ? <SegmentCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>

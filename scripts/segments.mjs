@@ -127,7 +127,7 @@ export async function buildPricesSegment() {
   }
 
   const scriptLines = [
-    "عرفت إن ده سعر الدهب والدولار النهاردة؟",
+    "سعر الدهب والدولار النهاردة.",
     dollarLine,
     `وجرام الدهب عيار 24 بـ ${todaySnapshot.g24} جنيه.`,
     g21Line,
@@ -210,7 +210,7 @@ export async function buildWeatherSegment() {
   else if (cairo.tempMin <= 14) tip = "الجو هيبرد بالليل، متنساش تاخد جاكيت معاك.";
 
   const scriptLines = [
-    "عرفت إن ده طقس مصر النهاردة؟",
+    "طقس مصر النهاردة.",
     ...rows.map((r) => `${r.city}: العظمى ${r.tempMax} والصغرى ${r.tempMin}، والجو ${r.condition}.`),
     tip,
     brand.outroCta,
@@ -322,7 +322,7 @@ export async function buildFixturesSegment(dateISO = cairoDateISO()) {
   const when = isToday ? "النهاردة" : `يوم ${dateLabel}`;
 
   const scriptLines = [
-    `عرفت إن دي أهم ماتشات ${when} بتوقيت القاهرة؟`,
+    `أهم ماتشات ${when} بتوقيت القاهرة.`,
     ...fixtures.map((m) => `${m.home} ضد ${m.away}${m.player ? ` (ماتش ${m.player})` : ""}، ${m.spokenKickoff}.`),
     brand.outroCta,
   ];
@@ -401,7 +401,7 @@ export async function buildLeagueSegment(dateISO = cairoDateISO()) {
   const dateLabel = cairoDateLabel(new Date(`${dateISO}T12:00:00Z`));
   const when = isToday ? "النهاردة" : `يوم ${dateLabel}`;
   const opener =
-    matches.length === 1 ? `عرفت إن دي نتيجة ماتش الدوري المصري ${when}؟` : `عرفت إن دي نتايج الدوري المصري ${when}؟`;
+    matches.length === 1 ? `نتيجة ماتش الدوري المصري ${when}.` : `نتايج الدوري المصري ${when}.`;
   return {
     label: cfg.label,
     title: isToday ? (matches.length === 1 ? "نتيجة الدوري المصري النهاردة" : cfg.title) : "نتايج الدوري المصري",
@@ -504,7 +504,7 @@ export async function buildTop5Segment() {
     tickerText: stories.map((s) => s.title).join("  ◆  "),
     rows,
     scriptLines: [
-      `عرفت إن دي أهم ${stories.length === 5 ? "5" : stories.length} أخبار النهاردة؟`,
+      `أهم ${stories.length === 5 ? "5" : stories.length} أخبار النهاردة.`,
       ...stories.map((s, i) => `${ordinals[i]}: ${s.line.replace(/[.!؟?]*$/, "")}.`),
       brand.outroCta,
     ],
@@ -577,7 +577,7 @@ export async function buildWeeklySegment() {
     tickerText: stories.map((s) => s.title).join("  ◆  "),
     rows,
     scriptLines: [
-      `عرفت إن دي أهم ${stories.length} أخبار حصلت الأسبوع ده في دقيقة؟`,
+      `أهم ${stories.length} أخبار حصلت الأسبوع ده في دقيقة.`,
       ...stories.map((s, i) => `${ordinals[i]}: ${s.line.replace(/[.!؟?]*$/, "")}.`),
       brand.outroCta,
     ],
