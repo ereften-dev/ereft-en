@@ -103,14 +103,15 @@ function buildProviderSettings(integIdentifier, copyBundle) {
   return { __type: integIdentifier };
 }
 
-function formatCaptionForProvider(integIdentifier, copyBundle) {
+function formatCaptionForProvider(integIdentifier, copyBundle, segment = "") {
   const id = (integIdentifier || "").toLowerCase();
+  if (id === "threads") return threadsText(copyBundle, segment);
   const tags = Array.isArray(copyBundle.hashtags) ? copyBundle.hashtags.join(" ") : "";
-  const isShort = id === "x" || id === "threads";
+  const isShort = id === "x";
   const base = isShort ? copyBundle.shortCaption || copyBundle.caption : copyBundle.caption;
   const full = [base, tags].filter(Boolean).join("\n\n");
 
-  const limits = { x: 275, threads: 495, tiktok: 1950, instagram: 2150 };
+  const limits = { x: 275, tiktok: 1950, instagram: 2150 };
   const limit = limits[id];
   if (!limit || full.length <= limit) return full;
   return `${full.slice(0, limit - 1).trimEnd()}…`;
@@ -158,8 +159,55 @@ export function youtubeSegmentSkip(outputDir, cfg = {}) {
   return cfg.segments.includes(type) ? "" : `the "${type}" segment is not for YouTube (config youtube.segments)`;
 }
 
+/** The segment type of this video ("weather", "prayer"...), or "" for a news video. */
+function segmentType(outputDir) {
+  try { return JSON.parse(fs.readFileSync(path.join(outputDir, "segment-job.json"), "utf8")).type || ""; } catch { return ""; }
+}
+
+/**
+ * Limits for Instagram and Threads (owner 2026-12-11: about 20 videos a day on new accounts got almost no
+ * views). Same settings as YouTube: maxPer24h, startHourCairo, minGapMinutes. Stories are not counted.
+ * Segment types in alwaysSegments (prayer times, weather) are posted whatever the limits say.
+ */
+export function channelSkipReason(posts, provider, cfg = {}, now = new Date(), { isBreaking = false, segment = "" } = {}) {
+  if (segment && (cfg.alwaysSegments || []).includes(segment)) return "";
+  const startHour = Number(cfg.startHourCairo ?? 0);
+  if (cairoNow(now).hour < startHour) return `before ${startHour}:00 Cairo`;
+  const times = (posts || [])
+    .filter((p) => (p.integration?.providerIdentifier || "").toLowerCase() === provider && p.state !== "ERROR" && p.state !== "DRAFT" && !p.deletedAt && !isStoryPost(p))
+    .map((p) => new Date(p.publishDate).getTime())
+    .filter((t) => t >= now.getTime() - 24 * 3600 * 1000 && t <= now.getTime() + 3600 * 1000);
+  const cap = Number(cfg.maxPer24h ?? Infinity);
+  if (times.length >= cap) return `${times.length}/${cap} ${provider} posts in the last 24 hours already`;
+  const minGap = Number(cfg.minGapMinutes ?? 0);
+  if (minGap > 0 && times.length && !isBreaking) {
+    const ago = Math.max(0, Math.round((now.getTime() - Math.max(...times)) / 60000));
+    if (ago < minGap) return `last ${provider} post was ${ago}m ago (min gap ${minGap}m)`;
+  }
+  return "";
+}
+
+/**
+ * Threads text (owner 2026-12-11): people's talk and a question, with ONE hashtag (Threads turns only one
+ * into a topic, the rest is plain text). News uses the short caption; segments use the full one, because
+ * their short caption is only a list of numbers.
+ */
+export function threadsText(copyBundle, segment = "") {
+  const limit = 495;
+  const full = String(copyBundle.caption || "").trim();
+  const short = String(copyBundle.shortCaption || "").trim();
+  const strip = (t) => t.replace(/(^|\s)#[^\s#]+/g, "$1").replace(/[ \t]+\n/g, "\n").trim();
+  let text = strip(segment ? full || short : short || full);
+  const tags = (Array.isArray(copyBundle.hashtags) ? copyBundle.hashtags : []).filter((t) => /^#\S+$/.test(String(t)));
+  const tag = tags.find((t) => t !== "#عرفت_إن") || tags[0] || "";
+  const room = limit - (tag ? tag.length + 2 : 0);
+  if (text.length > room) text = `${text.slice(0, room - 1).trimEnd()}…`;
+  return [text, tag].filter(Boolean).join("\n\n");
+}
+
 function isStoryPost(p) {
   if (!p) return false;
+  if (/\/stories\//.test(String(p.releaseURL || ""))) return true;
   let s = p.settings;
   if (typeof s === "string") {
     try { s = JSON.parse(s); } catch { s = null; }
@@ -176,6 +224,8 @@ function isStoryPost(p) {
  */
 export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "post" } = {}) {
   if (kind === "story" && cfg.disableStories) return "Facebook stories paused in config";
+  const startHour = Number(cfg.startHourCairo ?? 0);
+  if (cairoNow(now).hour < startHour) return `before ${startHour}:00 Cairo`;
   const nowMs = now.getTime();
   const postCap = Number(cfg.maxPer24h ?? 15);
   const storyCap = Number(cfg.maxStoriesPer24h ?? 15);
@@ -349,16 +399,21 @@ async function main() {
   let youtubeSkip = "";
   let facebookSkip = "";
   let facebookStorySkip = "";
-  if ((routing.youtube || routing.facebook) && postType === "now") {
+  const channelSkip = {}; // instagram, threads
+  const segment = segmentType(outputDir);
+  if (postType === "now") {
     try {
       const start = new Date(Date.now() - 30 * 3600 * 1000).toISOString();
       const end = new Date(Date.now() + 3600 * 1000).toISOString();
       const list = await postizFetch(baseUrl, apiKey, `/posts?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`);
       const recentPosts = list.posts || list;
       const now = new Date();
+      let isBreaking = false;
+      try { isBreaking = Boolean(readJson(path.join(outputDir, "props.json")).isBreaking); } catch { /* no props: not breaking */ }
+      for (const provider of ["instagram", "threads"]) {
+        if (routing[provider]) channelSkip[provider] = channelSkipReason(recentPosts, provider, routing[provider], now, { isBreaking, segment });
+      }
       if (routing.youtube) {
-        let isBreaking = false;
-        try { isBreaking = Boolean(readJson(path.join(outputDir, "props.json")).isBreaking); } catch { /* no props: not breaking */ }
         youtubeSkip = youtubeSkipReason(recentPosts, routing.youtube, now, { isBreaking });
       }
       if (routing.facebook) {
@@ -366,7 +421,9 @@ async function main() {
         facebookStorySkip = facebookSkipReason(recentPosts, routing.facebook, now, { kind: "story" });
       }
     } catch (err) {
-      console.warn(`⚠️  Could not count recent Postiz posts (${err.message}); posting without rate-limit checks.`);
+      console.warn(`⚠️  Could not count recent Postiz posts (${err.message}); posting without rate-limit checks, and not on Facebook.`);
+      // Facebook blocked the page for posting too fast (2026-12-07): never post there without the checks.
+      facebookSkip = facebookStorySkip = "could not check the last Facebook posts";
     }
   }
 
@@ -377,8 +434,14 @@ async function main() {
     console.log(`   ↳ Our YouTube limit ignored for this video (${youtubeSkip}).`);
     youtubeSkip = "";
   }
+  // The owner picked this one video for this one channel by hand.
+  if (onlyChannel && process.env.POSTIZ_IGNORE_CAPS === "true" && channelSkip[onlyChannel]) {
+    console.log(`   ↳ Our ${onlyChannel} limit ignored for this video (${channelSkip[onlyChannel]}).`);
+    channelSkip[onlyChannel] = "";
+  }
 
   let createdCount = 0;
+  let attempted = onlyChannel ? 1 : 0; // a video asked for by hand must be posted
   const created = [];
   for (const [channelKey, route] of Object.entries(routing.channels || {})) {
     if (onlyChannel && route.postizIntegration !== onlyChannel) continue;
@@ -397,6 +460,10 @@ async function main() {
     }
     if (route.postizIntegration === "facebook" && facebookSkip) {
       console.log(`   ⏭️  ${channelKey} skipped: ${facebookSkip}`);
+      continue;
+    }
+    if (channelSkip[route.postizIntegration]) {
+      console.log(`   ⏭️  ${channelKey} skipped: ${channelSkip[route.postizIntegration]}`);
       continue;
     }
 
@@ -420,7 +487,7 @@ async function main() {
           integration: { id: integ.id },
           value: [
             {
-              content: formatCaptionForProvider(integ.identifier, copyBundle),
+              content: formatCaptionForProvider(integ.identifier, copyBundle, segment),
               image: [mediaItem],
             },
           ],
@@ -429,6 +496,7 @@ async function main() {
       }),
     };
 
+    attempted++;
     try {
       const response = await postizFetch(baseUrl, apiKey, "/posts", {
         method: "POST",
@@ -501,7 +569,8 @@ async function main() {
     )
   );
   console.log(`\n🚀 Postiz publishing done: ${createdCount} post(s) sent as [${postType}].`);
-  if (createdCount === 0) process.exitCode = 1;
+  // Every channel may be inside its limits (night videos, 2026-12-11): that is normal, not a failed run.
+  if (createdCount === 0 && attempted > 0) process.exitCode = 1;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

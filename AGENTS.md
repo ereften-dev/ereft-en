@@ -8,7 +8,7 @@
 - Gemini picks the story and writes the script in light Egyptian Arabic, Gemini TTS does the voice-over: `scripts/select-and-script.mjs`, `scripts/generate-voiceover.mjs`.
 - Remotion renders one 9:16 video with the "عرفت إن؟" template: `studio/src/NewsReel.tsx`, brand in `config/brand.json`.
 - Postiz publishes it: `scripts/publish-postiz.mjs`, routing in `config/postiz-routing.json`.
-- Runs on **GitHub Actions** every hour at :20 (on since 2026-12-06), daily segments on their own times (`.github/workflows/news-factory.yml`); whole run: `scripts/run-factory.mjs`. News already used: `state/seen-news.json`.
+- Runs on **GitHub Actions**: news 8 times a day, so videos come out from about 10:00 to 23:00 Cairo (since 2026-12-11; every channel posts from 9:00 only), daily segments on their own times. Per-channel limits: `config/postiz-routing.json` (`.github/workflows/news-factory.yml`); whole run: `scripts/run-factory.mjs`. News already used: `state/seen-news.json`.
 - Setup steps and secrets: `README.md` and `.env.example`.
 - Built in Antigravity in the chat "AI Automated Video News System" (under the owner's other project there); also discussed in the chat "عرفت إن".
 
