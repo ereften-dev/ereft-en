@@ -45,7 +45,7 @@ export type NewsReelProps = {
   popFile?: string | null;
   outroStingFile?: string | null;
   captions: CaptionCue[];
-  /** Big bold question shown in the first 2 seconds, before the headline. */
+  /** The fact itself in a few words, shown very big in the first 2 seconds, before the headline. */
   hook?: string;
   /** Question to the viewers, shown before the outro. */
   engagementQuestion?: string;

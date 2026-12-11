@@ -109,7 +109,7 @@ export async function buildCurrenciesSegment() {
     tickerText: list.map((c) => `${c.name}: ${c.egp.toFixed(2)} جنيه`).join("  ◆  "),
     rows,
     scriptLines: [
-      "عرفت إن ده سعر العملات قصاد الجنيه النهاردة؟",
+      "سعر العملات قصاد الجنيه النهاردة.",
       ...list.map((c, i) => `${i ? "و" : ""}${c.spoken || c.name} بـ ${sayPounds(c.egp)}.`),
       brand.outroCta,
     ],
@@ -177,12 +177,12 @@ export async function buildPrayerSegment() {
 
   const scriptLines = isRamadan
     ? [
-        `عرفت إن ده ميعاد الفطار والسحور النهاردة، يوم ${ramadanDay} رمضان؟`,
+        `ميعاد الفطار والسحور النهاردة، يوم ${ramadanDay} رمضان.`,
         ...times.map((x) => `${x.name.replace(" (الفطار)", "")} الساعة ${sayTime(x)}.`),
         brand.outroCta,
       ]
     : [
-        "عرفت إن دي مواعيد الصلاة النهاردة في القاهرة؟",
+        "مواعيد الصلاة النهاردة في القاهرة.",
         ...times.map((x) => `${x.name} الساعة ${sayTime(x)}.`),
         brand.outroCta,
       ];
@@ -276,7 +276,7 @@ Respond ONLY with JSON: {"picks": [{"index": 0, "title": "...", "line": "..."}]}
     tickerText: picks.map((p) => p.title).join("  ◆  "),
     rows: picks.map((p, i) => ({ kind: "headline", rank: i + 1, text: p.title })),
     scriptLines: [
-      "عرفت إن دي أكتر حاجات المصريين دوّروا عليها النهاردة؟",
+      "أكتر حاجات المصريين دوّروا عليها النهاردة.",
       ...picks.map((p, i) => `${ordinals[i]}: ${p.line.replace(/[.!؟?]*$/, "")}.`),
       brand.outroCta,
     ],
@@ -463,7 +463,7 @@ Respond ONLY with JSON: {"isNewEgyptPrices": true, "sourceIndex": 0, "items": [{
     tickerText: items.map((x) => `${x.name}: ${x.price} جنيه للتر`).join("  ◆  "),
     rows,
     scriptLines: [
-      "عرفت إن أسعار البنزين والسولار اتغيرت؟",
+      "أسعار البنزين والسولار اتغيرت.",
       ...items.map((x, i) => `${i ? "و" : ""}${x.name} بقى بـ ${sayPounds(x.price)} للتر.`),
       brand.outroCta,
     ],
@@ -583,7 +583,7 @@ export async function buildSeasonsSegment() {
     tickerText: upcoming.map((e) => `${e.name}: ${left(e.days)}`).join("  ◆  "),
     rows,
     scriptLines: [
-      first.days > 2 ? `عرفت إن فاضل ${first.days} يوم بس على ${first.name}؟` : `عرفت إن ${first.name} ${left(first.days)}؟`,
+      first.days > 2 ? `فاضل ${first.days} يوم بس على ${first.name}.` : `${first.name} ${left(first.days)}.`,
       ...upcoming.map((e) => `${e.name}: ${sayLeft(e.days)}${e.tentative ? " تقريباً" : ""}، يوم ${gregLabel(e.date)}.`),
       brand.outroCta,
     ],

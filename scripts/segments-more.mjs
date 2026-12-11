@@ -233,7 +233,7 @@ export async function buildGoldAlertSegment() {
       { kind: "price", label: "أوقية الدهب عالمياً", value: Math.round(ounceUsd), decimals: 0, suffix: "دولار" },
     ],
     scriptLines: [
-      `تنبيه! عرفت إن الدهب ${up ? "طلع" : "نزل"} ${Math.abs(diff)} جنيه ${since}؟`,
+      `الدهب ${up ? "طلع" : "نزل"} ${Math.abs(diff)} جنيه ${since}.`,
       `جرام عيار 21 بقى بـ ${g21} جنيه.`,
       `وعيار 24 بـ ${g24}، من غير مصنعية.`,
       brand.outroCta,
@@ -288,7 +288,7 @@ Respond ONLY with JSON: {"picks": [{"index": 0, "title": "...", "line": "..."}]}
     dateLabel,
     tickerText: picks.map((p) => p.title).join("  ◆  "),
     rows: picks.map((p, i) => ({ kind: "headline", rank: i + 1, text: p.title })),
-    scriptLines: [picks.length > 1 ? "احذر! عرفت إن في حاجات لازم تاخد بالك منها النهاردة؟" : "احذر! عرفت إن في حاجة لازم تاخد بالك منها النهاردة؟", ...picks.map((p) => endDot(p.line)), "ابعت الفيديو ده لأهلك وصحابك، وتابع عرفت إن؟"],
+    scriptLines: ["احذر!", ...picks.map((p) => endDot(p.line)), "ابعت الفيديو ده لأهلك وصحابك، وتابع عرفت إن؟"],
     sourceNote: picks.map((p) => `${pool[p.index].sourceName}: ${pool[p.index].title}`).join(" | "),
     social: {
       title: `احذر! ${picks[0].title}`,
@@ -339,7 +339,7 @@ Respond ONLY with JSON: {"picks": [{"index": 0, "title": "...", "line": "..."}]}
     dateLabel,
     tickerText: picks.map((p) => p.title).join("  ◆  "),
     rows: picks.map((p, i) => ({ kind: "headline", rank: i + 1, text: p.title })),
-    scriptLines: [`عرفت إن دي أهم ${picks.length} قرارات الأسبوع ده هتأثر على جيبك؟`, ...picks.map((p, i) => `${ORDINALS[i]}: ${endDot(p.line)}`), brand.outroCta],
+    scriptLines: [`${picks.length} قرارات الأسبوع ده هتأثر على جيبك.`, ...picks.map((p, i) => `${ORDINALS[i]}: ${endDot(p.line)}`), brand.outroCta],
     sourceNote: picks.map((p) => `${pool[p.index].sourceName}: ${pool[p.index].title}`).join(" | "),
     social: {
       title: `قرارات الأسبوع اللي هتأثر على جيبك • ${dateLabel}`,
@@ -389,7 +389,7 @@ export async function buildNumbersSegment() {
       { kind: "stat", label: `سنة ${older.year}`, valueText: olderText, sub: up ? "كان أقل" : "كان أكتر" },
     ],
     scriptLines: [
-      `عرفت إن ${next.spoken}؟`,
+      `${next.spoken.replace(/^(ده|دي)\s+/, "")}.`,
       `سنة ${latest.year} الرقم كان ${valueText}.`,
       `ولو رجعنا لسنة ${older.year} هنلاقيه كان ${olderText}.`,
       brand.outroCta,
@@ -450,7 +450,7 @@ export async function buildTableSegment() {
     tickerText: table.map((r) => `${r.intRank}. ${nameAr(r.strTeam)} ${r.intPoints}`).join("  ◆  "),
     rows,
     scriptLines: [
-      "عرفت إن ده ترتيب الدوري المصري دلوقتي؟",
+      "ترتيب الدوري المصري دلوقتي.",
       ...table.map((r, i) => `${i === 0 ? "في الصدارة" : `وفي المركز ${RANK[i]}`} ${nameAr(r.strTeam)} بـ ${r.intPoints} نقطة.`),
       brand.outroCta,
     ],
@@ -520,7 +520,7 @@ Respond ONLY with JSON: {"ok": true, "problems": ["short description in English 
     dateLabel,
     tickerText: points.map((p) => p.title).join("  ◆  "),
     rows: points.map((p, i) => ({ kind: "headline", rank: i + 1, text: p.title })),
-    scriptLines: [`عرفت الفرق بين ${a} و${b}؟`, ...points.map((p) => endDot(p.line)), tip ? `${endDot(tip)} تابع عرفت إن؟` : brand.outroCta],
+    scriptLines: [`الفرق بين ${a} و${b}.`, ...points.map((p) => endDot(p.line)), tip ? `${endDot(tip)} تابع عرفت إن؟` : brand.outroCta],
     sourceNote: `Gemini explainer: ${a} / ${b}`,
     social: {
       title: `الفرق بين ${a} و${b}`,

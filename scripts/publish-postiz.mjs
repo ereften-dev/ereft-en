@@ -121,6 +121,7 @@ function formatCaptionForProvider(integIdentifier, copyBundle) {
  * 24 hours (it blocked us after 9 on 2026-12-06 with uploadLimitExceeded, for about 24 hours).
  * Counts YouTube posts in Postiz from the last 24 hours that did not fail; at maxPer24h, or before
  * startHourCairo (night videos would use the window up), YouTube is skipped.
+ * minGapMinutes (owner 2026-12-11) keeps the videos apart; breaking news does not wait for it.
  * Returns a reason string to skip, or "" to post.
  */
 export function cairoNow(now = new Date()) {
@@ -131,16 +132,30 @@ export function cairoNow(now = new Date()) {
   return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) % 24 };
 }
 
-export function youtubeSkipReason(posts, cfg = {}, now = new Date()) {
+export function youtubeSkipReason(posts, cfg = {}, now = new Date(), { isBreaking = false } = {}) {
   const cap = Number(cfg.maxPer24h ?? cfg.dailyCap ?? 8);
   const startHour = Number(cfg.startHourCairo ?? 0);
   if (cairoNow(now).hour < startHour) return `before ${startHour}:00 Cairo`;
   const since = now.getTime() - 24 * 3600 * 1000;
-  const used = (posts || []).filter((p) => {
-    const t = new Date(p.publishDate).getTime();
-    return (p.integration?.providerIdentifier || "").toLowerCase() === "youtube" && p.state !== "ERROR" && !p.deletedAt && t >= since && t <= now.getTime() + 3600 * 1000;
-  }).length;
-  return used >= cap ? `${used}/${cap} YouTube videos in the last 24 hours already` : "";
+  const times = (posts || [])
+    .filter((p) => (p.integration?.providerIdentifier || "").toLowerCase() === "youtube" && p.state !== "ERROR" && !p.deletedAt)
+    .map((p) => new Date(p.publishDate).getTime())
+    .filter((t) => t >= since && t <= now.getTime() + 3600 * 1000);
+  if (times.length >= cap) return `${times.length}/${cap} YouTube videos in the last 24 hours already`;
+  const minGap = Number(cfg.minGapMinutes ?? 0);
+  if (minGap > 0 && times.length && !isBreaking) {
+    const ago = Math.max(0, Math.round((now.getTime() - Math.max(...times)) / 60000));
+    if (ago < minGap) return `last YouTube video was ${ago}m ago (min gap ${minGap}m)`;
+  }
+  return "";
+}
+
+/** Segments stay off YouTube unless their type is in youtube.segments (owner 2026-12-11). News always passes. */
+export function youtubeSegmentSkip(outputDir, cfg = {}) {
+  if (!Array.isArray(cfg.segments)) return "";
+  let type = "";
+  try { type = JSON.parse(fs.readFileSync(path.join(outputDir, "segment-job.json"), "utf8")).type; } catch { return ""; }
+  return cfg.segments.includes(type) ? "" : `the "${type}" segment is not for YouTube (config youtube.segments)`;
 }
 
 function isStoryPost(p) {
@@ -341,7 +356,11 @@ async function main() {
       const list = await postizFetch(baseUrl, apiKey, `/posts?startDate=${encodeURIComponent(start)}&endDate=${encodeURIComponent(end)}`);
       const recentPosts = list.posts || list;
       const now = new Date();
-      if (routing.youtube) youtubeSkip = youtubeSkipReason(recentPosts, routing.youtube, now);
+      if (routing.youtube) {
+        let isBreaking = false;
+        try { isBreaking = Boolean(readJson(path.join(outputDir, "props.json")).isBreaking); } catch { /* no props: not breaking */ }
+        youtubeSkip = youtubeSkipReason(recentPosts, routing.youtube, now, { isBreaking });
+      }
       if (routing.facebook) {
         facebookSkip = facebookSkipReason(recentPosts, routing.facebook, now, { kind: "post" });
         facebookStorySkip = facebookSkipReason(recentPosts, routing.facebook, now, { kind: "story" });
@@ -350,6 +369,8 @@ async function main() {
       console.warn(`⚠️  Could not count recent Postiz posts (${err.message}); posting without rate-limit checks.`);
     }
   }
+
+  youtubeSkip = youtubeSegmentSkip(outputDir, routing.youtube) || youtubeSkip;
 
   const onlyChannel = (process.env.POSTIZ_ONLY_CHANNEL || "").trim().toLowerCase();
   if (youtubeSkip && onlyChannel === "youtube" && process.env.POSTIZ_IGNORE_CAPS === "true") {

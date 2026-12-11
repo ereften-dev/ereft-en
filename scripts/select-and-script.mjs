@@ -6,7 +6,7 @@ import { ROOT, readJson, fetchGeminiContent } from "./lib/env.mjs";
  *  1. Deduplicate semantically against recentHeadlines
  *  2. Apply Safety & Quality Gate (no ads, spam, rumors, graphic violence)
  *  3. Pick the single most engaging Egypt / Middle East news item
- *  4. Write a fact-locked 25–40s Cairo Egyptian Arabic script starting with "عرفت إن..."
+ *  4. Write a fact-locked 25–40s Cairo Egyptian Arabic script that opens with the fact itself (owner 2026-12-11)
  *  5. Generate headline, category, visual search keywords, and social copy for all platforms
  */
 const MAX_CANDIDATES = 30;
@@ -70,6 +70,26 @@ export function checkKeyNumber(keyNumber, itemText) {
     suffix: String(keyNumber.suffix || "").trim().slice(0, 18),
     label: label.slice(0, 60),
   };
+}
+
+/**
+ * Owner 2026-12-11: YouTube viewers swiped away in the first 2 seconds, so every video opens with
+ * the fact or number itself, on screen and in the voice. No "عرفت إن" and no greeting before it.
+ */
+export function stripOpener(text) {
+  const t = String(text || "").trim();
+  const rest = t.replace(/^(?:يا ترى\s+)?(?:هل\s+)?عرفت(?:وا)?\s+إن(?:ه|ها|ك)?\s*[؟?،,:.…]*\s*/, "").trim();
+  if (!rest || rest === t) return t;
+  return rest.replace(/[؟?]\s*$/, ".");
+}
+
+/** The opening words on screen: up to 8 words, and every number in them must be in the news item. */
+export function checkHook(hook, itemText) {
+  const t = stripOpener(hook).replace(/[.،…\s]+$/, "");
+  if (!t || t.split(/\s+/).length > 8) return "";
+  const nums = (s) => (toLatinDigits(s).replace(/(\d)[,،٬](?=\d{3})/g, "$1").match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const known = new Set(nums(itemText));
+  return nums(t).every((n) => known.has(n)) ? t : "";
 }
 
 /** The map is shown only if the place name is written in the news item and the point makes sense. */
@@ -189,6 +209,8 @@ ${JSON.stringify(topCandidates, null, 2)}
 === YOUR TASK ===
 1. Pick the SINGLE best, freshest, highest-impact news story about Egypt or the Middle East.
    - EGYPT FIRST (owner's rule). Highest priority, in this order: prices in Egypt (gold, the dollar and the pound, petrol and fuel, bread, electricity, food), Egyptian government decisions that touch daily life (laws, fees, schools, salaries, pensions, transport), Egyptian football (Al Ahly, Zamalek, the national team, the league). Then other important Egypt news, then big Middle East events.
+   - TOUCHES PEOPLE DIRECTLY (owner's rule, 2026-12-11): ask "does an ordinary Egyptian's money, work, school, health, travel or day change because of this?". Prefer price changes, salaries and pensions, exams and school dates, jobs people can apply for, fees and fines, deadlines, warnings, holidays, services and big football decisions.
+   - AVOID, unless nothing else is usable: officials' visits, meetings, conferences and ceremonies, protocols and partnerships, statistics about a government campaign, factory openings and investments with no effect on people now.
    - A world or regional story beats an Egyptian one only if it is clearly much bigger.
    - Strongly prefer items that have video or image media when quality is similar.
    - REJECT ads, sponsored promos, unverified rumors, graphic gore, hate speech, or anything semantically duplicating RECENTLY PUBLISHED HEADLINES.
@@ -197,7 +219,7 @@ ${JSON.stringify(topCandidates, null, 2)}
    - BREAKING ("isBreaking": true, category "عاجل") ONLY if at least one OTHER outlet in the list (a different sourceName) reports the same event. Put the indexes of those other items in "confirmingIndexes". If no other outlet has it, it is not breaking: set isBreaking false, confirmingIndexes [] and pick a normal category.
 
 2. Write a punchy, engaging short-form news script in **light, natural Cairo Egyptian Arabic (عامية مصرية خفيفة ومثقفة)**:
-   - MUST start naturally with a hook like "عرفت إن..." (e.g. "عرفت إن البنك المركزي النهاردة..." or "عرفت إن فيه قرار جديد...").
+   - THE FIRST LINE IS THE FACT ITSELF (viewers leave in 2 seconds): 5 to 10 words that say the most important fact or number at once, starting with the thing people care about, e.g. "بنزين 92 بقى بـ 24 جنيه ونص." or "امتحانات الإعدادية هتبدأ يوم 16 يناير.". NEVER start with "عرفت إن", a greeting, a question, "قرار جديد", "خبر مهم", the name of a ministry or an official, or any introduction. The next lines give the details.
    - STRICTLY FACT-LOCKED (most important rule):
      * Every sentence must restate a fact that is written in the chosen item's title or text. You may only rephrase it in Egyptian Arabic.
      * NEVER add anything that is not written there: no investigations, officials, reactions, reasons, consequences, numbers, places, times, names, background or "expected" next steps.
@@ -211,7 +233,7 @@ ${JSON.stringify(topCandidates, null, 2)}
 
 3. Choose ONE category from: "عاجل", "مصر", "الشرق الأوسط", "اقتصاد", "تكنولوجيا", "رياضة", "ترند".
 4. "visualKeywords": 2-3 simple English words for a STOCK background video that shows the TYPE of scene, e.g. "rain window storm", "gold jewelry shop", "football stadium night", "oil tanker sea", "money banknotes", "hospital corridor", "fighter jet sky". NEVER a place name, a country, a city skyline, a tower or a landmark (no pyramids, temples, mosques, skyscrapers) or people; never a sound or an abstract idea.
-5. HOOK: "hook" is a short bold QUESTION in Egyptian Arabic (3 to 7 words, ends with "؟") shown big on screen in the first 2 seconds, before the headline. It must come from the story's facts and make people want to know the answer, e.g. "الدهب هيغلى تاني؟" or "مين كسب ماتش القمة؟". No facts that are not in the item, and NO added describing words that the item does not use (no "مرعبة", "صادم", "خطير", "كارثة", "غامض" unless the item itself says so).
+5. HOOK: "hook" is the same first fact in 3 to 7 words, shown very big on screen from the first moment. It STATES the fact, it does not ask and does not tease: e.g. "بنزين 92 بـ 24.5 جنيه" or "امتحانات الإعدادية 16 يناير" or "الأهلي: سامي قمصان مدرب لآخر الموسم". If the story's main fact is a number, the number must be in the hook, in Western digits exactly as in the item. Never start it with "عرفت إن". No facts that are not in the item, and NO added describing words that the item does not use (no "مرعبة", "صادم", "خطير", "كارثة", "غامض" unless the item itself says so).
 6. ENGAGEMENT QUESTION: "engagementQuestion" is one short question (4 to 10 words, ends with "؟") asking viewers their opinion in the comments, shown on screen before the outro, e.g. "شايف القرار ده في صالحك؟". It asks an opinion; it must not state any new fact.
 7. KEY NUMBER: if the story's most important fact is a number written in the item (a price, a percentage, a count, a score, an amount), give it in "keyNumber": {"value": the number exactly as written in the item (Western digits, no commas), "prefix": text before it like "$" or "" , "suffix": unit after it like "جنيه" or "%" or "مليار دولار", "label": what it is in 2 to 6 words}. Never a year, a date or an hour. If there is no such number, "keyNumber": null.
 8. PLACE: if the story happens in one specific city, area or country written in the item (in Egypt, the Middle East or North Africa), give "location": {"name": the place in Arabic as written, "lat": latitude, "lon": longitude} (approximate coordinates of that place). Otherwise "location": null.
@@ -224,7 +246,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   "category": "مصر",
   "isBreaking": false,
   "confirmingIndexes": [],
-  "hook": "سؤال قصير خاطف؟",
+  "hook": "المعلومة نفسها في 3 لـ 7 كلمات",
   "engagementQuestion": "سؤال للتعليقات؟",
   "keyNumber": {"value": 25, "prefix": "", "suffix": "%", "label": "نسبة الزيادة"},
   "location": {"name": "القاهرة", "lat": 30.04, "lon": 31.24},
@@ -233,7 +255,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   "tickerText": "شريط أخبار قصير ملخص في جملة واحدة",
   "visualKeywords": "cairo skyline economy egypt",
   "scriptLines": [
-    "عرفت إن ...",
+    "المعلومة أو الرقم الأهم فوراً.",
     "...",
     "...",
     "${brand.outroCta}"
@@ -299,6 +321,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   if (parsed.keyNumber && !keyNumber) console.log(`ℹ️  Number card dropped (not found in the item): ${JSON.stringify(parsed.keyNumber)}`);
   const location = checkLocation(parsed.location, itemText);
   if (parsed.location && !location) console.log(`ℹ️  Map dropped (place not in the item or outside the map): ${JSON.stringify(parsed.location)}`);
+  const hook = checkHook(parsed.hook, itemText);
+  if (parsed.hook && !hook) console.log(`ℹ️  Opening text dropped (too long, or a number that is not in the item): ${parsed.hook}`);
   const asQuestion = (q, maxWords) => {
     const t = String(q || "").trim().replace(/[?؟]+$/, "");
     if (!t || t.split(/\s+/).length > maxWords) return "";
@@ -312,7 +336,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     category,
     isBreaking,
     confirmedBy,
-    hook: asQuestion(parsed.hook, 9),
+    hook,
     engagementQuestion: asQuestion(parsed.engagementQuestion, 12),
     keyNumber,
     location,
@@ -320,7 +344,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     subheadline: parsed.subheadline || "",
     tickerText: parsed.tickerText || parsed.headline || chosen.title,
     visualKeywords: parsed.visualKeywords || "middle east breaking news city",
-    scriptLines: Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : [],
+    scriptLines: (Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : []).map((l, i) => (i === 0 ? stripOpener(l) : l)),
     socialCopy: cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title),
   };
 }

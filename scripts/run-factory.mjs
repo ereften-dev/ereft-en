@@ -201,7 +201,7 @@ async function main() {
     scripted.scriptLines.map((l) => `- ${l}`).join("\n"),
     "",
     "## على الشاشة",
-    `- سؤال البداية: ${scripted.hook || "(مفيش)"}`,
+    `- كلام البداية: ${scripted.hook || "(مفيش)"}`,
     `- الرقم: ${scripted.keyNumber ? `${scripted.keyNumber.prefix}${scripted.keyNumber.value} ${scripted.keyNumber.suffix} (${scripted.keyNumber.label})` : "(مفيش)"}`,
     `- المكان: ${scripted.location ? scripted.location.name : "(مفيش)"}`,
     `- سؤال التفاعل: ${scripted.engagementQuestion || "(مفيش)"}`,

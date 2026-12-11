@@ -54,94 +54,14 @@ export const C = {
   muted: "#CBD5E1",
 };
 
-// Main content waits for the intro to finish.
-export const INTRO = 22;
 // First 5 frames (0..4, ~0.16s at 30fps) show the 9:16 cover so TikTok, Instagram,
 // Facebook, and YouTube Shorts pick a crisp branded thumbnail instead of a blank frame 0.
 export const COVER_INTRO_FRAMES = 5;
+// The story starts right after the cover (owner 2026-12-11: viewers swiped away in the first
+// 2 seconds, so there is no logo animation before the news any more).
+export const INTRO = COVER_INTRO_FRAMES;
 
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-
-/* ------------------------------------------------------------------ */
-/* Intro: gold "؟" pops in, two bars sweep across and wipe it away     */
-/* ------------------------------------------------------------------ */
-export const Intro: React.FC<{ accent: string }> = ({ accent }) => {
-  const frame = useCurrentFrame();
-  const { fps, width } = useVideoConfig();
-  if (frame > INTRO + 10) return null;
-
-  const pop = spring({ frame, fps, config: { damping: 11, stiffness: 160 } });
-  const bar1 = interpolate(frame, [4, 20], [width * 1.2, -width * 1.4], {
-    ...clamp,
-    easing: Easing.inOut(Easing.cubic),
-  });
-  const bar2 = interpolate(frame, [7, 24], [width * 1.2, -width * 1.4], {
-    ...clamp,
-    easing: Easing.inOut(Easing.cubic),
-  });
-  const fade = interpolate(frame, [INTRO - 4, INTRO + 6], [1, 0], clamp);
-
-  return (
-    <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <AbsoluteFill style={{ backgroundColor: C.bg, opacity: fade }} />
-      <AbsoluteFill
-        style={{
-          alignItems: "center",
-          justifyContent: "center",
-          opacity: interpolate(frame, [12, 18], [1, 0], clamp),
-        }}
-      >
-        <div
-          style={{
-            width: 220,
-            height: 220,
-            borderRadius: "50%",
-            backgroundColor: C.gold,
-            color: C.bg,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: DISPLAY_FONT,
-            fontSize: 150,
-            fontWeight: 900,
-            transform: `scale(${pop}) rotate(${interpolate(pop, [0, 1], [-25, 0])}deg)`,
-            boxShadow: `0 0 0 ${interpolate(frame, [0, 14], [0, 60], clamp)}px rgba(255,183,3,${interpolate(
-              frame,
-              [0, 14],
-              [0.35, 0],
-              clamp
-            )})`,
-          }}
-        >
-          ؟
-        </div>
-      </AbsoluteFill>
-      {/* Sweeping bars */}
-      <div
-        style={{
-          position: "absolute",
-          top: -400,
-          height: 2800,
-          width: 520,
-          left: 0,
-          backgroundColor: accent,
-          transform: `translateX(${bar1}px) rotate(18deg)`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: -400,
-          height: 2800,
-          width: 300,
-          left: 0,
-          backgroundColor: C.gold,
-          transform: `translateX(${bar2}px) rotate(18deg)`,
-        }}
-      />
-    </AbsoluteFill>
-  );
-};
 
 /* ------------------------------------------------------------------ */
 /* Background media                                                    */
@@ -700,82 +620,62 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
 };
 
 /* ------------------------------------------------------------------ */
-/* Hook: a big bold question in the first 2 seconds                    */
+/* Hook: the fact itself, very big, from the first moment              */
 /* ------------------------------------------------------------------ */
 const HOOK_FRAMES = 56;
 
 const Hook: React.FC<{ text: string; accent: string }> = ({ text, accent }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const f = frame - INTRO + 6;
-  const end = HOOK_FRAMES + 6;
-  if (f < 0 || f > end + 10) return null;
-  const words = text.replace(/[?؟]+$/, "").split(/\s+/).filter(Boolean);
-  const dim = interpolate(f, [0, 6, end - 2, end + 8], [0, 1, 1, 0], clamp);
-  const qPop = spring({ frame: f - 4, fps, config: { damping: 9, stiffness: 150 } });
+  const f = frame - INTRO;
+  const end = HOOK_FRAMES;
+  if (f < 0 || f > end + 8) return null;
+  // "بـ 24.5" stays on one line: a lone "بـ" or "لـ" goes with the word after it.
+  const words = text.replace(/(^|\s)([بل]ـ?)\s+/g, "$1$2\u00a0").split(/[^\S\u00a0]+/).filter(Boolean);
   const out = interpolate(f, [end - 4, end + 6], [1, 0], clamp);
-  const zoom = interpolate(f, [0, end], [1, 1.06]);
+  // Fully readable on its very first frame: it only settles and grows slowly, nothing waits to fly in.
+  const land = spring({ frame: f, fps, config: { damping: 11, stiffness: 190 } });
+  const zoom = interpolate(land, [0, 1], [1.08, 1]) * interpolate(f, [0, end], [1, 1.04]);
+  const longest = Math.max(...words.map((w) => w.length));
+  const size = Math.min(words.length > 6 ? 92 : words.length > 4 ? 104 : 128, Math.floor(1200 / Math.max(6, longest)));
   return (
-    <AbsoluteFill style={{ backgroundColor: `rgba(11,15,25,${0.72 * dim})`, alignItems: "center", justifyContent: "center" }}>
-      <div
-        style={{
-          width: 920,
-          textAlign: "center",
-          opacity: out,
-          transform: `scale(${zoom}) translateY(${interpolate(out, [0, 1], [-40, 0])}px)`,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: DISPLAY_FONT,
-            fontSize: 250,
-            fontWeight: 900,
-            lineHeight: 1,
-            color: C.gold,
-            transform: `scale(${qPop}) rotate(${interpolate(qPop, [0, 1], [-25, 0])}deg)`,
-            textShadow: "0 12px 40px rgba(0,0,0,0.6)",
-            marginBottom: 10,
-          }}
-        >
-          ؟
-        </div>
+    <AbsoluteFill style={{ backgroundColor: `rgba(11,15,25,${0.62 * out})`, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 810, textAlign: "center", opacity: out, transform: `scale(${zoom})` }}>
         <div
           style={{
             display: "flex",
             flexWrap: "wrap",
             justifyContent: "center",
-            gap: "0 22px",
+            alignItems: "baseline",
+            gap: "0 24px",
             fontFamily: DISPLAY_FONT,
-            fontSize: words.length > 5 ? 84 : 98,
+            fontSize: size,
             fontWeight: 900,
             lineHeight: 1.3,
             color: C.white,
-            textShadow: "0 8px 30px rgba(0,0,0,0.7)",
+            textShadow: "0 8px 30px rgba(0,0,0,0.85)",
           }}
         >
-          {words.map((w, i) => {
-            const sp = spring({ frame: f - 8 - i * 3, fps, config: { damping: 12, stiffness: 190 } });
-            const last = i === words.length - 1;
-            return (
-              <span
-                key={i}
-                style={{
-                  display: "inline-block",
-                  opacity: sp,
-                  transform: `translateY(${interpolate(sp, [0, 1], [60, 0])}px) scale(${interpolate(sp, [0, 1], [1.4, 1])})`,
-                }}
-              >
-                {w}
-                {last ? <span style={{ color: accent }}>؟</span> : null}
-              </span>
-            );
-          })}
+          {words.map((w, i) => (
+            <span key={i} style={{ whiteSpace: "nowrap" }}>
+              {w.split("\u00a0").map((part, j) => (
+                <React.Fragment key={j}>
+                  {j > 0 ? " " : null}
+                  {/[0-9٠-٩]/.test(part) ? (
+                    <span style={{ color: C.gold, fontSize: Math.min(size * 1.4, Math.floor(1200 / part.length)), lineHeight: 1.1 }}>{part}</span>
+                  ) : (
+                    part
+                  )}
+                </React.Fragment>
+              ))}
+            </span>
+          ))}
         </div>
         <div
           style={{
-            margin: "26px auto 0",
-            height: 10,
-            width: `${interpolate(f, [14, 34], [0, 62], clamp)}%`,
+            margin: "30px auto 0",
+            height: 12,
+            width: `${interpolate(f, [0, 16], [20, 62], clamp)}%`,
             backgroundColor: accent,
             borderRadius: 6,
           }}
@@ -1086,7 +986,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
   const accent = props.isBreaking ? C.red : C.gold;
   const images = props.imageFiles || [];
 
-  // Timeline: intro -> hook question (2 s) -> story -> viewers' question -> outro.
+  // Timeline: the fact, very big (2 s) -> story -> viewers' question -> outro.
   const hook = (props.hook || "").trim();
   const contentStart = hook ? INTRO + HOOK_FRAMES : INTRO;
   const question = (props.engagementQuestion || "").trim();
@@ -1311,7 +1211,8 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         <QuestionCard text={question} from={questionStart} to={outroStart} accent={accent} />
       ) : null}
 
-      <Captions captions={props.captions} hideFrom={outroStart} />
+      {/* The big opening text already says the first words, so captions start after it. */}
+      {frame >= contentStart ? <Captions captions={props.captions} hideFrom={outroStart} /> : null}
 
       <Ticker
         text={props.tickerText || props.headline}
@@ -1329,7 +1230,6 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
 
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
       {hook ? <Hook text={hook} accent={accent} /> : null}
-      <Intro accent={accent} />
       {frame < COVER_INTRO_FRAMES ? <NewsCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>

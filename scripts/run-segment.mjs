@@ -132,7 +132,7 @@ async function main() {
   if (silent) {
     // Reading pace: each row stays alone long enough to read it, then a hold at the end to think / comment.
     const fpsGuess = brand.video?.fps || 30;
-    let t = 22 / fpsGuess + 1.6; // after the intro, time to read the title
+    let t = 5 / fpsGuess + 1.6; // after the cover, time to read the title
     silentStarts = segment.rows.map((r) => {
       const start = t;
       const words = String(r.text || r.label || "").split(/\s+/).length + (r.valueText ? 2 : 0) + (r.home ? 3 : 0);
