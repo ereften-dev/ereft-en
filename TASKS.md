@@ -127,6 +127,7 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] (2026-12-11) YouTube views fell to ~0 (viewers swiped away, daily segments repeated): every video now opens with the fact itself, YouTube max 8 a day at least 90 min apart, daily segments stay off YouTube. Check the viewed-vs-swiped rate about 2026-12-18.
 - [x] (2026-12-11) Instagram (median 2 views), Threads (~0) and Facebook (paused since 12-07, last reels 951/563/578 views): Facebook back on at 6 a day 3h apart, Instagram 8 a day 1h apart (prayer times and weather always), Threads 6 a day 2h apart in Egyptian talk with a question and one hashtag; all from 9:00 Cairo. News runs moved to daytime; league results now next morning, table 10:20. Check views about 2026-12-18.
 - [x] (2026-12-13) Owner verified the YouTube channel (advanced features). Egyptian news only (no foreign accidents), YouTube titles in search words, a story held back only by the gap is scheduled for when the gap ends (YouTube gap 75 min), the news sites' own 640-768 px pictures are used instead of stock ones, and each daily segment has its own colours and background (weather blue, warning red, matches green, prices gold, prayer mint...). Decide about raising the daily limits after checking views about 2026-12-18.
+
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
 - Polish the look of `studio/src/NewsReel.tsx`.
