@@ -48,11 +48,13 @@
   "tiktok": {
     "disabled": true
   },
+  "_lateNote": "Owner 2026-12-13: a channel skipped only because of minGapMinutes gets the post scheduled in Postiz for when the gap ends, if that is within lateMaxWaitMinutes. YouTube gap 75 (was 90: GitHub starts the runs late, so they come 80-105 minutes apart).",
+  "lateMaxWaitMinutes": 60,
   "_youtubeNote": "Owner 2026-12-11: at most 8 videos per rolling 24h, none before startHourCairo, at least minGapMinutes apart (breaking news does not wait). Views fell to almost 0 on 2026-12-10: viewers swiped away and the daily segments repeated. So only the segment types in 'segments' go to YouTube; gold/dollar, currencies, weather, matches, prayer times and on-this-day stay on Instagram and Threads. YouTube itself blocks this new channel after about 10 uploads in 24h (uploadLimitExceeded).",
   "youtube": {
     "maxPer24h": 8,
     "startHourCairo": 9,
-    "minGapMinutes": 90,
+    "minGapMinutes": 75,
     "segments": [
       "warning",
       "goldalert",

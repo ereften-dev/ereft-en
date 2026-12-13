@@ -58,11 +58,36 @@ export function imageSize(filePath) {
 // under this many pixels would be blown up more than ~2x and look blurry
 // (Telegram's public pages give 180-320 px pictures), so it is not used.
 const MIN_IMAGE_SHORT_SIDE = 600;
+// Owner 2026-12-13: the news' own picture beats a stock one. Egyptian sites give 640x427 to 768x432
+// pictures, which the rule above threw away, so half the videos got stock photos. A wide picture is
+// shown whole in a frame about 960 px wide (withFits), so 620 px of width is enough for it.
+const MIN_FRAMED_WIDTH = 620;
 
-function isSharpEnough(filePath) {
+export function isSharpEnough(filePath) {
   const size = imageSize(filePath);
   if (!size) return false;
+  if (size.w / size.h > 0.8) return size.w >= MIN_FRAMED_WIDTH;
   return Math.min(size.w, size.h) >= MIN_IMAGE_SHORT_SIDE;
+}
+
+/** A bigger copy of the same picture where the site has one (Masrawy: /img/large/ is 768 px, /img/original/ 1280 px). */
+export function biggerVariant(url) {
+  const u = String(url || "");
+  if (/^https?:\/\/media\.gemini\.media\/img\/large\//i.test(u)) return u.replace(/\/img\/large\//i, "/img/original/");
+  return "";
+}
+
+/** Downloads the picture, trying its bigger copy first. */
+async function downloadPicture(url, destPath) {
+  const big = biggerVariant(url);
+  if (big) {
+    try {
+      return await downloadBinary(big, destPath);
+    } catch {
+      // the bigger copy is missing: use the normal one
+    }
+  }
+  return downloadBinary(url, destPath);
 }
 
 async function fetchOgImage(articleUrl) {
@@ -73,8 +98,11 @@ async function fetchOgImage(articleUrl) {
     const html = await res.text();
     const og =
       html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
-      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1];
-    return og || null;
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1] ||
+      html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)?.[1];
+    // A site's logo or share icon is not the news picture.
+    if (!og || /logo|socail|social|share.?icon|default/i.test(og)) return null;
+    return new URL(og.replace(/&amp;/g, "&"), articleUrl).href;
   } catch {
     return null;
   }
@@ -319,7 +347,7 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
     try {
       const filename = `bg-image-${downloadedImages.length}.jpg`;
       const dest = path.join(mediaPublicDir, filename);
-      await downloadBinary(imageItems[i].url, dest);
+      await downloadPicture(imageItems[i].url, dest);
       if (!isSharpEnough(dest)) {
         const s = imageSize(dest);
         console.log(`ℹ️  Image #${i} skipped: too small (${s ? `${s.w}x${s.h}` : "unknown size"}), it would look blurry.`);
@@ -343,7 +371,7 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
     if (ogUrl) {
       try {
         const dest = path.join(mediaPublicDir, "bg-image-0.jpg");
-        await downloadBinary(ogUrl, dest);
+        await downloadPicture(ogUrl, dest);
         if (isSharpEnough(dest)) downloadedImages.push("media/bg-image-0.jpg");
         else fs.rmSync(dest, { force: true });
       } catch {

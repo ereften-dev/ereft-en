@@ -164,6 +164,7 @@ async function main() {
     tagline: brand.tagline,
     outroCta: brand.outroCta,
     segmentLabel: segment.label,
+    segmentType: args.type,
     title: segment.title,
     note: segment.note,
     dateLabel: segment.dateLabel || cairoDateLabel(),
