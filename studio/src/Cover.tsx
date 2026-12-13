@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import type { NewsReelProps, SegmentReelProps } from "./types";
 import { BODY_FONT, C, DISPLAY_FONT, KineticBackground } from "./NewsReel";
+import { themeFor } from "./themes";
 import { SAFE, SafeZoneGuide } from "./safe";
 
 /**
@@ -180,22 +181,23 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
 };
 
 export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
+  const T = themeFor(props.segmentType);
   const previewRows = (props.rows || []).slice(0, 5);
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: C.bg,
+        backgroundColor: T.base[0],
         fontFamily: BODY_FONT,
         direction: "rtl",
         color: C.white,
         overflow: "hidden",
       }}
     >
-      <KineticBackground />
+      <KineticBackground theme={T} />
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(circle at 50% 30%, rgba(255,183,3,0.16) 0%, rgba(11,15,25,0.88) 62%, rgba(11,15,25,0.98) 100%)",
+            `radial-gradient(circle at 50% 30%, rgba(${T.glow},0.16) 0%, rgba(0,0,0,0.72) 62%, rgba(0,0,0,0.9) 100%)`,
         }}
       />
       <div
@@ -203,7 +205,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
           position: "absolute",
           inset: 28,
           borderRadius: 36,
-          border: `4px solid ${C.gold}`,
+          border: `4px solid ${T.accent}`,
           opacity: 0.55,
           pointerEvents: "none",
         }}
@@ -215,8 +217,8 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
         <BrandPill brandName={props.brandName} />
         <div
           style={{
-            backgroundColor: C.gold,
-            color: C.bg,
+            backgroundColor: T.accent,
+            color: T.onAccent,
             padding: "14px 32px",
             borderRadius: 999,
             fontFamily: DISPLAY_FONT,
@@ -230,7 +232,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
 
       {/* Main Title */}
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 26, overflow: "hidden" }}>
-        <div style={{ width: 140, height: 12, borderRadius: 6, backgroundColor: C.gold }} />
+        <div style={{ width: 140, height: 12, borderRadius: 6, backgroundColor: T.accent }} />
         <div
           style={{
             fontFamily: DISPLAY_FONT,
@@ -243,7 +245,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
         >
           {props.title}
         </div>
-        <div style={{ fontFamily: BODY_FONT, fontSize: 38, fontWeight: 700, color: C.gold }}>{props.dateLabel}</div>
+        <div style={{ fontFamily: BODY_FONT, fontSize: 38, fontWeight: 700, color: T.accent }}>{props.dateLabel}</div>
 
         {/* Preview badges */}
         {previewRows.length > 0 ? (
@@ -269,7 +271,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
                   key={i}
                   style={{
                     backgroundColor: "rgba(19,26,42,0.92)",
-                    borderRight: `8px solid ${C.gold}`,
+                    borderRight: `8px solid ${T.accent}`,
                     borderRadius: 20,
                     padding: "18px 26px",
                     fontFamily: DISPLAY_FONT,

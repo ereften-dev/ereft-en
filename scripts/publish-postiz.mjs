@@ -188,6 +188,19 @@ export function channelSkipReason(posts, provider, cfg = {}, now = new Date(), {
 }
 
 /**
+ * A channel held back only by minGapMinutes does not lose the story (owner 2026-12-13: on 12 Dec a story
+ * was skipped everywhere because YouTube's last video was 86 of 90 minutes ago). If the gap ends within
+ * maxWait minutes, returns the minutes to wait; the post is then scheduled in Postiz for that time.
+ * Returns 0 when the skip is for another reason (daily limit, night) or the wait is too long.
+ */
+export function gapWaitMinutes(reason, maxWait = 60) {
+  const m = String(reason || "").match(/was (\d+)m ago \(min gap (\d+)m\)/);
+  if (!m) return 0;
+  const wait = Number(m[2]) - Number(m[1]);
+  return wait > 0 && wait <= maxWait ? wait : 0;
+}
+
+/**
  * Threads text (owner 2026-12-11): people's talk and a question, with ONE hashtag (Threads turns only one
  * into a topic, the rest is plain text). News uses the short caption; segments use the full one, because
  * their short caption is only a list of numbers.
@@ -454,7 +467,15 @@ async function main() {
       return id === route.postizIntegration || id.startsWith(`${route.postizIntegration}-`);
     });
     if (matching.length === 0) continue;
-    if (route.postizIntegration === "youtube" && youtubeSkip) {
+    let channelType = postType;
+    let channelDate = publishDate;
+    const gapReason = route.postizIntegration === "youtube" ? youtubeSkip : channelSkip[route.postizIntegration];
+    const wait = postType === "now" ? gapWaitMinutes(gapReason, Number(routing.lateMaxWaitMinutes ?? 60)) : 0;
+    if (wait) {
+      channelType = "schedule";
+      channelDate = new Date(Date.now() + (wait + 2) * 60 * 1000).toISOString();
+      console.log(`   ⏰ ${channelKey}: ${gapReason}, so it is scheduled for ${channelDate} instead of skipped.`);
+    } else if (route.postizIntegration === "youtube" && youtubeSkip) {
       console.log(`   ⏭️  ${channelKey} skipped: ${youtubeSkip}`);
       continue;
     }
@@ -462,14 +483,14 @@ async function main() {
       console.log(`   ⏭️  ${channelKey} skipped: ${facebookSkip}`);
       continue;
     }
-    if (channelSkip[route.postizIntegration]) {
+    if (!wait && channelSkip[route.postizIntegration]) {
       console.log(`   ⏭️  ${channelKey} skipped: ${channelSkip[route.postizIntegration]}`);
       continue;
     }
 
     const payload = {
-      type: postType,
-      date: publishDate,
+      type: channelType,
+      date: channelDate,
       shortLink: false,
       tags: [],
       posts: matching.map((integ) => {
@@ -505,7 +526,7 @@ async function main() {
       });
       createdCount += matching.length;
       created.push({ channel: channelKey, integrations: matching.map((i) => i.id), response });
-      console.log(`   ✅ [${postType.toUpperCase()}] ${channelKey} -> ${matching.length} account(s)`);
+      console.log(`   ✅ [${channelType.toUpperCase()}] ${channelKey} -> ${matching.length} account(s)`);
     } catch (err) {
       console.warn(`   ⚠️  Failed to post to ${channelKey}: ${err.message}`);
     }

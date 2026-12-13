@@ -15,6 +15,7 @@ import {
 } from "./NewsReel";
 import { SegmentCover } from "./Cover";
 import { SAFE, SafeZoneGuide } from "./safe";
+import { SegThemeContext, themeFor, useSegTheme } from "./themes";
 
 /*
  * Daily & weekly fixed segments: gold & dollar prices (with delta vs yesterday),
@@ -27,6 +28,7 @@ const rowHeight = (count: number) => (count > 6 ? 124 : count > 5 ? 150 : count 
 
 /** Label on the right, big text value on the left (prayer time, "فاضل 12 يوم"). */
 const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const T = useSegTheme();
   const { fps } = useVideoConfig();
   const pop = spring({ frame: age - 6, fps, config: { damping: 11, stiffness: 170 } });
   const flash = interpolate(age - 6, [0, 14], [1, 0], clamp);
@@ -39,10 +41,10 @@ const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, a
         justifyContent: "space-between",
         gap: 20,
         padding: "0 34px",
-        backgroundColor: "rgba(19,26,42,0.94)",
-        borderRadius: 24,
-        borderRight: `10px solid ${C.gold}`,
-        boxShadow: `0 14px 36px rgba(0,0,0,0.45), 0 0 ${30 * flash}px rgba(255,183,3,${0.6 * flash})`,
+        backgroundColor: T.card,
+        borderRadius: T.radius,
+        borderRight: `10px solid ${T.accent}`,
+        boxShadow: `0 14px 36px rgba(0,0,0,0.45), 0 0 ${30 * flash}px rgba(${T.glow},${0.6 * flash})`,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
@@ -59,7 +61,7 @@ const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, a
           fontFamily: DISPLAY_FONT,
           fontSize: h > 170 ? 66 : 54,
           fontWeight: 900,
-          color: C.gold,
+          color: T.accent,
           transform: `scale(${interpolate(pop, [0, 1], [0.6, 1])})`,
           opacity: pop,
         }}
@@ -72,6 +74,7 @@ const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, a
 
 /** Year badge + what happened ("حصل في زي النهاردة"). */
 const EventRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const T = useSegTheme();
   const { fps } = useVideoConfig();
   const badge = spring({ frame: age - 2, fps, config: { damping: 10, stiffness: 160 } });
   return (
@@ -82,16 +85,16 @@ const EventRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
         alignItems: "center",
         gap: 24,
         padding: "18px 26px",
-        backgroundColor: "rgba(19,26,42,0.94)",
-        borderRadius: 24,
+        backgroundColor: T.card,
+        borderRadius: T.radius,
         boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
       }}
     >
       <div
         style={{
           flex: "0 0 auto",
-          backgroundColor: C.gold,
-          color: C.bg,
+          backgroundColor: T.accent,
+          color: T.onAccent,
           borderRadius: 18,
           padding: "12px 22px",
           fontFamily: DISPLAY_FONT,
@@ -111,6 +114,7 @@ const EventRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
 };
 
 const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const T = useSegTheme();
   const { fps } = useVideoConfig();
   const count = interpolate(age, [4, 4 + fps * 1.1], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const flash = interpolate(age - (4 + fps * 1.1), [0, 12], [1, 0], clamp);
@@ -132,10 +136,10 @@ const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
         alignItems: "center",
         justifyContent: "space-between",
         padding: "0 34px",
-        backgroundColor: "rgba(19,26,42,0.94)",
-        borderRadius: 24,
-        borderRight: `10px solid ${C.gold}`,
-        boxShadow: `0 14px 36px rgba(0,0,0,0.45), 0 0 ${36 * flash}px rgba(255,183,3,${0.7 * flash})`,
+        backgroundColor: T.card,
+        borderRadius: T.radius,
+        borderRight: `10px solid ${T.accent}`,
+        boxShadow: `0 14px 36px rgba(0,0,0,0.45), 0 0 ${36 * flash}px rgba(${T.glow},${0.7 * flash})`,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -165,7 +169,7 @@ const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
             fontFamily: DISPLAY_FONT,
             fontSize: h > 170 ? 82 : 70,
             fontWeight: 900,
-            color: C.gold,
+            color: T.accent,
             direction: "ltr",
             unicodeBidi: "isolate",
             fontVariantNumeric: "tabular-nums",
@@ -180,6 +184,7 @@ const PriceRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
 };
 
 const WeatherRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const T = useSegTheme();
   const { fps } = useVideoConfig();
   const pop = spring({ frame: age - 4, fps, config: { damping: 12, stiffness: 160 } });
   return (
@@ -190,8 +195,8 @@ const WeatherRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row
         alignItems: "center",
         justifyContent: "space-between",
         padding: "0 30px",
-        backgroundColor: "rgba(19,26,42,0.94)",
-        borderRadius: 24,
+        backgroundColor: T.card,
+        borderRadius: T.radius,
         borderRight: "10px solid #38BDF8",
         boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
       }}
@@ -215,7 +220,7 @@ const WeatherRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row
           padding: "12px 24px",
         }}
       >
-        <span style={{ fontFamily: DISPLAY_FONT, fontSize: 64, fontWeight: 900, color: C.gold }}>{row.tempMax}°</span>
+        <span style={{ fontFamily: DISPLAY_FONT, fontSize: 64, fontWeight: 900, color: T.accent }}>{row.tempMax}°</span>
         <span style={{ fontFamily: BODY_FONT, fontSize: 36, fontWeight: 700, color: C.muted }}>/ {row.tempMin}°</span>
       </div>
     </div>
@@ -223,6 +228,7 @@ const WeatherRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row
 };
 
 const FixtureRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const T = useSegTheme();
   const { fps } = useVideoConfig();
   const badgeIn = spring({ frame: age - 8, fps, config: { damping: 12, stiffness: 160 } });
   const team = (name: string | undefined) => (
@@ -248,9 +254,9 @@ const FixtureRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row
         alignItems: "center",
         gap: 14,
         padding: "0 22px",
-        backgroundColor: "rgba(19,26,42,0.94)",
-        borderRadius: 24,
-        borderRight: `8px solid ${C.gold}`,
+        backgroundColor: T.card,
+        borderRadius: T.radius,
+        borderRight: `8px solid ${T.accent}`,
         boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
       }}
     >
@@ -261,8 +267,8 @@ const FixtureRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row
           flexDirection: "column",
           alignItems: "center",
           gap: 4,
-          backgroundColor: C.gold,
-          color: C.bg,
+          backgroundColor: T.accent,
+          color: T.onAccent,
           borderRadius: 18,
           padding: "10px 20px",
           minWidth: 205,
@@ -281,6 +287,7 @@ const FixtureRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row
 };
 
 const MatchRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const T = useSegTheme();
   const { fps } = useVideoConfig();
   const scoreIn = spring({ frame: age - 10, fps, config: { damping: 10, stiffness: 170 } });
   const hs = row.homeScore ?? 0;
@@ -308,8 +315,8 @@ const MatchRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
         alignItems: "center",
         gap: 16,
         padding: "0 22px",
-        backgroundColor: "rgba(19,26,42,0.94)",
-        borderRadius: 24,
+        backgroundColor: T.card,
+        borderRadius: T.radius,
         boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
       }}
     >
@@ -344,6 +351,7 @@ const MatchRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, 
 };
 
 const HeadlineRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
+  const T = useSegTheme();
   const { fps } = useVideoConfig();
   const badge = spring({ frame: age - 2, fps, config: { damping: 9, stiffness: 160 } });
   return (
@@ -354,8 +362,8 @@ const HeadlineRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ ro
         alignItems: "center",
         gap: 24,
         padding: "0 26px",
-        backgroundColor: "rgba(19,26,42,0.94)",
-        borderRadius: 24,
+        backgroundColor: T.card,
+        borderRadius: T.radius,
         boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
       }}
     >
@@ -365,8 +373,8 @@ const HeadlineRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ ro
           width: 92,
           height: 92,
           borderRadius: "50%",
-          backgroundColor: row.rank === 1 ? C.red : C.gold,
-          color: row.rank === 1 ? C.white : C.bg,
+          backgroundColor: row.rank === 1 ? C.red : T.accent,
+          color: row.rank === 1 ? C.white : T.onAccent,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -394,6 +402,7 @@ const HeadlineRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ ro
 };
 
 export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
+  const T = themeFor(props.segmentType);
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const outroFrames = props.outroFrames || 72;
@@ -415,7 +424,8 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
   const titleWords = props.title.split(/\s+/).filter(Boolean);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: C.bg, fontFamily: BODY_FONT, direction: "rtl", color: C.white, overflow: "hidden" }}>
+    <SegThemeContext.Provider value={T}>
+    <AbsoluteFill style={{ backgroundColor: T.base[0], fontFamily: BODY_FONT, direction: "rtl", color: C.white, overflow: "hidden" }}>
       {/* === AUDIO (with ducking + row pop & outro SFX) === */}
       {props.voiceoverFile ? <Audio src={staticFile(props.voiceoverFile)} volume={1.0} /> : null}
       {props.newsBedFile ? (
@@ -448,11 +458,11 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         </Sequence>
       ) : null}
 
-      <KineticBackground />
+      <KineticBackground theme={T} />
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(180deg, rgba(11,15,25,0.7) 0%, rgba(11,15,25,0.2) 30%, rgba(11,15,25,0.35) 60%, rgba(11,15,25,0.96) 86%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 30%, rgba(0,0,0,0.25) 60%, rgba(0,0,0,0.85) 86%)",
         }}
       />
 
@@ -475,7 +485,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
             alignItems: "center",
             gap: 14,
             backgroundColor: "rgba(19,26,42,0.92)",
-            border: "2px solid rgba(255,183,3,0.7)",
+            border: `2px solid rgba(${T.glow},0.7)`,
             padding: "10px 26px 10px 12px",
             borderRadius: 999,
             transform: `translateX(${interpolate(hud, [0, 1], [260, 0])}px)`,
@@ -486,8 +496,8 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
               width: 50,
               height: 50,
               borderRadius: "50%",
-              backgroundColor: C.gold,
-              color: C.bg,
+              backgroundColor: T.accent,
+              color: T.onAccent,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -502,8 +512,8 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         </div>
         <div
           style={{
-            backgroundColor: C.gold,
-            color: C.bg,
+            backgroundColor: T.accent,
+            color: T.onAccent,
             padding: "12px 28px",
             borderRadius: 999,
             fontFamily: DISPLAY_FONT,
@@ -522,6 +532,8 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
           style={{
             display: "flex",
             flexWrap: "wrap",
+            justifyContent: T.titleAlign === "center" ? "center" : "flex-start",
+            textAlign: T.titleAlign,
             gap: "0 18px",
             fontFamily: DISPLAY_FONT,
             fontSize: titleFont,
@@ -544,13 +556,15 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         <div
           style={{
             marginTop: 10,
+            marginRight: T.titleAlign === "center" ? "auto" : 0,
+            marginLeft: T.titleAlign === "center" ? "auto" : 0,
             height: 8,
             width: `${interpolate(titleIn, [0, 1], [0, 44])}%`,
-            backgroundColor: C.gold,
+            backgroundColor: T.accent,
             borderRadius: 4,
           }}
         />
-        <div style={{ marginTop: 12, fontSize: 28, fontWeight: 500, color: C.muted, opacity: titleIn, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{props.note}</div>
+        <div style={{ marginTop: 12, fontSize: 28, fontWeight: 500, color: C.muted, opacity: titleIn, textAlign: T.titleAlign, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{props.note}</div>
       </div>
 
       {/* Rows */}
@@ -602,16 +616,17 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         text={props.tickerText || props.note}
         label={props.segmentLabel}
         date={props.dateLabel}
-        accent={C.gold}
-        fg={C.bg}
+        accent={T.accent}
+        fg={T.onAccent}
         hideFrom={outroStart}
       />
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 10, backgroundColor: "rgba(255,255,255,0.12)" }}>
-        <div style={{ width: `${progressPct}%`, height: "100%", backgroundColor: C.gold }} />
+        <div style={{ width: `${progressPct}%`, height: "100%", backgroundColor: T.accent }} />
       </div>
       <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
       {frame < COVER_INTRO_FRAMES ? <SegmentCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>
+    </SegThemeContext.Provider>
   );
 };

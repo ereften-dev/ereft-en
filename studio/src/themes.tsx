@@ -1,0 +1,182 @@
+import React from "react";
+
+/*
+ * Each daily segment has its own colour and look (owner 2026-12-13), so a viewer knows
+ * "this is the weather" or "this is a warning" from the first frame, and the videos do
+ * not all look the same. The logo, the fonts and the outro stay the same everywhere.
+ */
+export type SegTheme = {
+  /** Main colour: label pill, row edges, title line, ticker, progress bar. */
+  accent: string;
+  /** Text drawn on the accent colour. */
+  onAccent: string;
+  /** The accent as "r,g,b" for glows and see-through borders. */
+  glow: string;
+  /** Background: two coloured lights and a three-stop base gradient. */
+  spotA: string;
+  spotB: string;
+  base: [string, string, string];
+  /** Moving pattern behind everything. */
+  pattern: "grid" | "rain" | "pitch" | "hazard" | "diagonal" | "dots";
+  /** Big faint character in the background (the brand "؟" by default). */
+  mark: string;
+  /** Title placement and row corners. */
+  titleAlign: "right" | "center";
+  radius: number;
+  /** Row card colour. */
+  card: string;
+};
+
+const GOLD: SegTheme = {
+  accent: "#FFB703",
+  onAccent: "#0B0F19",
+  glow: "255,183,3",
+  spotA: "rgba(230,57,70,0.32)",
+  spotB: "rgba(255,183,3,0.18)",
+  base: ["#0B0F19", "#121A2E", "#090D16"],
+  pattern: "grid",
+  mark: "؟",
+  titleAlign: "right",
+  radius: 24,
+  card: "rgba(19,26,42,0.94)",
+};
+
+const MONEY: SegTheme = {
+  ...GOLD,
+  spotA: "rgba(255,183,3,0.30)",
+  spotB: "rgba(180,120,20,0.22)",
+  base: ["#14100A", "#221A0C", "#0E0B06"],
+  pattern: "diagonal",
+  mark: "$",
+  radius: 14,
+  card: "rgba(34,26,12,0.94)",
+};
+
+const SKY: SegTheme = {
+  accent: "#38BDF8",
+  onAccent: "#04121F",
+  glow: "56,189,248",
+  spotA: "rgba(56,189,248,0.34)",
+  spotB: "rgba(14,116,144,0.30)",
+  base: ["#06182B", "#0B2A47", "#04101F"],
+  pattern: "rain",
+  mark: "°",
+  titleAlign: "center",
+  radius: 32,
+  card: "rgba(8,34,58,0.92)",
+};
+
+const PITCH: SegTheme = {
+  accent: "#22C55E",
+  onAccent: "#04140A",
+  glow: "34,197,94",
+  spotA: "rgba(34,197,94,0.30)",
+  spotB: "rgba(255,255,255,0.10)",
+  base: ["#05170C", "#0A2914", "#030F07"],
+  pattern: "pitch",
+  mark: "",
+  titleAlign: "right",
+  radius: 18,
+  card: "rgba(8,36,18,0.92)",
+};
+
+const ALERT: SegTheme = {
+  accent: "#EF4444",
+  onAccent: "#FFFFFF",
+  glow: "239,68,68",
+  spotA: "rgba(239,68,68,0.38)",
+  spotB: "rgba(250,204,21,0.20)",
+  base: ["#1A0707", "#2A0C0C", "#120404"],
+  pattern: "hazard",
+  mark: "!",
+  titleAlign: "center",
+  radius: 8,
+  card: "rgba(40,12,12,0.94)",
+};
+
+const FUEL: SegTheme = {
+  accent: "#F97316",
+  onAccent: "#140800",
+  glow: "249,115,22",
+  spotA: "rgba(249,115,22,0.34)",
+  spotB: "rgba(120,53,15,0.30)",
+  base: ["#170B04", "#26130A", "#0F0702"],
+  pattern: "diagonal",
+  mark: "%",
+  titleAlign: "right",
+  radius: 12,
+  card: "rgba(38,19,10,0.94)",
+};
+
+const TEAL: SegTheme = {
+  accent: "#2DD4BF",
+  onAccent: "#031614",
+  glow: "45,212,191",
+  spotA: "rgba(45,212,191,0.30)",
+  spotB: "rgba(59,130,246,0.20)",
+  base: ["#041614", "#0A2623", "#020E0D"],
+  pattern: "dots",
+  mark: "=",
+  titleAlign: "right",
+  radius: 28,
+  card: "rgba(8,38,35,0.92)",
+};
+
+const CALM: SegTheme = {
+  accent: "#A7F3D0",
+  onAccent: "#052E1F",
+  glow: "167,243,208",
+  spotA: "rgba(16,185,129,0.28)",
+  spotB: "rgba(250,204,21,0.14)",
+  base: ["#03140F", "#08241B", "#020C09"],
+  pattern: "dots",
+  mark: "",
+  titleAlign: "center",
+  radius: 36,
+  card: "rgba(6,36,27,0.92)",
+};
+
+const STORY: SegTheme = {
+  accent: "#A78BFA",
+  onAccent: "#12082A",
+  glow: "167,139,250",
+  spotA: "rgba(167,139,250,0.32)",
+  spotB: "rgba(236,72,153,0.18)",
+  base: ["#0E0820", "#1A1036", "#080514"],
+  pattern: "grid",
+  mark: "؟",
+  titleAlign: "right",
+  radius: 24,
+  card: "rgba(26,16,54,0.92)",
+};
+
+/** Segment type (config/segments.json key) -> look. Unknown types keep the brand gold. */
+const BY_TYPE: Record<string, SegTheme> = {
+  prices: MONEY,
+  goldalert: MONEY,
+  currencies: { ...MONEY, accent: "#FACC15", glow: "250,204,21", mark: "€" },
+  weather: SKY,
+  seasons: { ...SKY, pattern: "dots", mark: "°" },
+  fixtures: PITCH,
+  league: PITCH,
+  table: { ...PITCH, titleAlign: "center" },
+  pros: { ...PITCH, accent: "#84CC16", glow: "132,204,22" },
+  warning: ALERT,
+  fuel: FUEL,
+  wallet: TEAL,
+  numbers: TEAL,
+  difference: { ...TEAL, mark: "≠" },
+  prayer: CALM,
+  onthisday: STORY,
+  weekly: STORY,
+  top5: STORY,
+  trends: { ...STORY, accent: "#F472B6", glow: "244,114,182", mark: "#" },
+  quiz: { ...STORY, titleAlign: "center" },
+
+};
+
+export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;
+
+export const SegThemeContext = React.createContext<SegTheme>(GOLD);
+export const useSegTheme = () => React.useContext(SegThemeContext);
+export const BRAND_THEME = GOLD;

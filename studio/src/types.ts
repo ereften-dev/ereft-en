@@ -103,6 +103,8 @@ export type SegmentReelProps = {
   tagline: string;
   outroCta: string;
   segmentLabel: string;
+  /** Segment key from config/segments.json: picks its colours and look (themes.tsx). */
+  segmentType?: string;
   title: string;
   note: string;
   dateLabel: string;

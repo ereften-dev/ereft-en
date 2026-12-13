@@ -212,7 +212,7 @@ ${JSON.stringify(topCandidates, null, 2)}
    - TOUCHES PEOPLE DIRECTLY (owner's rule, 2026-12-11): ask "does an ordinary Egyptian's money, work, school, health, travel or day change because of this?". Prefer price changes, salaries and pensions, exams and school dates, jobs people can apply for, fees and fines, deadlines, warnings, holidays, services and big football decisions.
    - AVOID, unless nothing else is usable: officials' visits, meetings, conferences and ceremonies, protocols and partnerships, statistics about a government campaign, factory openings and investments with no effect on people now.
    - NOT NEWS: routine daily price updates. Gold moving less than 50 EGP a gram, the dollar moving a few piasters, "prices today" lists and "prices stable" items are never picked: the channel already has its own daily price videos.
-   - A world or regional story beats an Egyptian one only if it is clearly much bigger.
+   - EGYPTIAN NEWS ONLY (owner's rule, 2026-12-13): the viewers are Egyptians. A story that happens outside Egypt is picked ONLY if it is a huge regional event Egyptians follow (a war or ceasefire, a big disaster in an Arab country, a Gulf or Arab decision about Egyptian workers, visas, Hajj or Umrah) or if NO Egyptian item is usable. Never an accident, a crime, an explosion, a fire or local news in a foreign country (e.g. a factory blast near Belgrade, a helicopter crash in Somalia): if only such items are left, return skip.
    - Strongly prefer items that have video or image media when quality is similar.
    - REJECT ads, sponsored promos, unverified rumors, graphic gore, hate speech, or anything semantically duplicating RECENTLY PUBLISHED HEADLINES.
    - If ALL candidates are duplicates or unsafe, return { "skip": true, "reason": "..." }.
@@ -242,6 +242,7 @@ ${JSON.stringify(topCandidates, null, 2)}
 9. Write tailored social media captions + hashtags in Egyptian Arabic for TikTok, Instagram, Facebook, YouTube Shorts, Threads, and X — do NOT mention the source or any news outlet name.
    - "shortCaption" is a Threads post (owner's rule): write it like an Egyptian telling friends something and asking them, NOT a headline. 1 or 2 short sentences in عامية with the key fact, then one specific question people can answer from their own life, e.g. "بنزين 92 بقى بـ 24.5 جنيه من النهاردة.. هتقلل مشاوير العربية ولا مفيش فرق معاك؟". No "شاركنا رأيك", no hashtags in it.
    - First hashtag "#عرفت_إن", second the most specific topic of the story.
+   - "title" is the YouTube title (owner's rule, 2026-12-13): people also find Shorts by SEARCH, so start with the words an Egyptian types in YouTube search, then the fact with its number, in simple Egyptian words: e.g. "سعر تذكرة الأتوبيس في القاهرة بقى 22 جنيه", "مواعيد امتحانات الإعدادية 2027 الترم الأول", "سعر البنزين النهاردة بعد الزيادة الجديدة", "نتيجة ماتش الأهلي والزمالك". Under 70 characters, no hashtags, no emoji, no "عاجل", no clickbait and no question, never the item's title copied.
 
 Respond ONLY with valid JSON matching this exact schema (no markdown fences):
 {
@@ -265,7 +266,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     "${brand.outroCta}"
   ],
   "socialCopy": {
-    "title": "عنوان مناسب ليوتيوب وتيك توك (أقل من 85 حرف)",
+    "title": "عنوان يوتيوب بكلام الناس بيدوروا بيه + الرقم (أقل من 70 حرف)",
     "caption": "كابشن جذاب بالعامية المصرية + سؤال للتفاعل في التعليقات (من غير ذكر المصدر)",
     "shortCaption": "كلام مصري لـ Threads: المعلومة وبعدها سؤال محدد للناس، أقل من 220 حرف",
     "hashtags": ["#عرفت_إن", "#موضوع_الخبر", "#أخبار_مصر"]

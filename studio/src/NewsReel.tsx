@@ -17,6 +17,7 @@ import type { CaptionCue, KeyNumber, NewsReelProps, StoryLocation } from "./type
 import menaMap from "./mena-map.json";
 import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
 import { NewsCover } from "./Cover";
+import { BRAND_THEME, type SegTheme } from "./themes";
 
 // Fonts ship inside the project (studio/public/fonts, from Google Fonts, OFL),
 // so a render never depends on downloading them. Remotion waits until they load.
@@ -150,57 +151,86 @@ const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ra
   );
 };
 
-export const KineticBackground: React.FC = () => {
+const PATTERNS: Record<SegTheme["pattern"], { image: string; size: number; dx: number; dy: number }> = {
+  grid: { image: "linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)", size: 72, dx: 0, dy: 0.6 },
+  rain: { image: "linear-gradient(170deg, transparent 46%, rgba(186,230,253,0.16) 48%, transparent 50%)", size: 64, dx: -0.4, dy: 5 },
+  pitch: { image: "repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 120px, rgba(0,0,0,0.05) 120px 240px)", size: 240, dx: 0.5, dy: 0 },
+  hazard: { image: "repeating-linear-gradient(135deg, rgba(250,204,21,0.07) 0 34px, transparent 34px 68px)", size: 96, dx: 1, dy: 0 },
+  diagonal: { image: "repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 36px)", size: 51, dx: 0.5, dy: 0.5 },
+  dots: { image: "radial-gradient(rgba(255,255,255,0.10) 2px, transparent 2.5px)", size: 48, dx: 0, dy: 0.4 },
+};
+
+/** Moving background; each segment passes its own theme (owner 2026-12-13), news keeps the brand look. */
+export const KineticBackground: React.FC<{ theme?: SegTheme }> = ({ theme = BRAND_THEME }) => {
   const frame = useCurrentFrame();
+  const p = PATTERNS[theme.pattern] || PATTERNS.grid;
   return (
     <AbsoluteFill
       style={{
-        background:
-          "radial-gradient(circle at 75% 22%, rgba(230,57,70,0.32), transparent 52%), radial-gradient(circle at 20% 75%, rgba(255,183,3,0.18), transparent 48%), linear-gradient(165deg, #0B0F19 0%, #121A2E 55%, #090D16 100%)",
+        background: `radial-gradient(circle at 75% 22%, ${theme.spotA}, transparent 52%), radial-gradient(circle at 20% 75%, ${theme.spotB}, transparent 48%), linear-gradient(165deg, ${theme.base[0]} 0%, ${theme.base[1]} 55%, ${theme.base[2]} 100%)`,
       }}
     >
       <div
         style={{
           position: "absolute",
-          inset: 0,
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-          transform: `translateY(${(frame * 0.6) % 72}px)`,
+          inset: -300,
+          backgroundImage: p.image,
+          backgroundSize: `${p.size}px ${p.size}px`,
+          transform: `translate(${(frame * p.dx) % p.size}px, ${(frame * p.dy) % p.size}px)`,
         }}
       />
-      {/* Rotating rings behind the big "؟" */}
-      {[0, 1].map((i) => (
+      {theme.pattern === "pitch" ? (
+        <>
+          <div style={{ position: "absolute", top: 960, left: 0, right: 0, height: 4, backgroundColor: "rgba(255,255,255,0.10)" }} />
+          <div
+            style={{
+              position: "absolute",
+              top: 960 - 230,
+              left: "50%",
+              width: 460,
+              height: 460,
+              marginLeft: -230,
+              borderRadius: "50%",
+              border: "4px solid rgba(255,255,255,0.10)",
+              transform: `scale(${1 + 0.03 * Math.sin(frame / 25)})`,
+            }}
+          />
+        </>
+      ) : (
+        [0, 1].map((i) => (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              top: 330 - i * 60,
+              left: "50%",
+              width: 560 + i * 120,
+              height: 560 + i * 120,
+              marginLeft: -(280 + i * 60),
+              borderRadius: "50%",
+              border: `3px dashed rgba(${theme.glow},${0.12 - i * 0.04})`,
+              transform: `rotate(${(i ? -1 : 1) * frame * 0.4}deg)`,
+            }}
+          />
+        ))
+      )}
+      {theme.mark ? (
         <div
-          key={i}
           style={{
             position: "absolute",
-            top: 330 - i * 60,
+            top: 330,
             left: "50%",
-            width: 560 + i * 120,
-            height: 560 + i * 120,
-            marginLeft: -(280 + i * 60),
-            borderRadius: "50%",
-            border: `3px dashed rgba(255,183,3,${0.12 - i * 0.04})`,
-            transform: `rotate(${(i ? -1 : 1) * frame * 0.4}deg)`,
+            transform: `translateX(-50%) scale(${1 + 0.04 * Math.sin(frame / 25)})`,
+            fontFamily: DISPLAY_FONT,
+            fontSize: 480,
+            fontWeight: 900,
+            color: `rgba(${theme.glow},0.08)`,
+            lineHeight: 1.1,
           }}
-        />
-      ))}
-      <div
-        style={{
-          position: "absolute",
-          top: 330,
-          left: "50%",
-          transform: `translateX(-50%) scale(${1 + 0.04 * Math.sin(frame / 25)})`,
-          fontFamily: DISPLAY_FONT,
-          fontSize: 480,
-          fontWeight: 900,
-          color: "rgba(255,183,3,0.08)",
-          lineHeight: 1.1,
-        }}
-      >
-        ؟
-      </div>
+        >
+          {theme.mark}
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };
