@@ -3,10 +3,11 @@ name: تكنولوجيا على الهادي — Tech & AI Factory
 on:
   schedule:
     # Times in UTC (Cairo = UTC+2 in winter):
-    # 10:30, 14:30, 19:30 Cairo -> Tech & AI News
+    # 10:30, 14:30 Cairo -> Tech & AI News
     # 12:30 Cairo -> "يعني إيه؟" (whatis)
     # 17:00 Cairo -> "الفرق بين" (compare)
-    # 21:30 Cairo -> "نصيحة على الهادي" (techtip)
+    # 19:30 Cairo -> "نصيحة على الهادي" (techtip)
+    # 21:30 Cairo -> "أداة AI مجانية" (aitool)
     - cron: "30 8 * * *"
     - cron: "30 10 * * *"
     - cron: "30 12 * * *"
@@ -18,9 +19,10 @@ on:
       mode:
         description: "What to generate"
         required: true
-        default: "news"
+        default: "aitool"
         type: choice
         options:
+          - aitool
           - news
           - whatis
           - compare
@@ -69,7 +71,8 @@ jobs:
             case "${{ github.event.schedule }}" in
               "30 10 * * *") MODE="whatis" ;;
               "0 15 * * *")  MODE="compare" ;;
-              "30 19 * * *") MODE="techtip" ;;
+              "30 17 * * *") MODE="techtip" ;;
+              "30 19 * * *") MODE="aitool" ;;
               *)             MODE="news" ;;
             esac
           fi
@@ -122,7 +125,7 @@ jobs:
           node scripts/run-factory.mjs "${ARGS[@]}"
 
       - name: Run Tech Explainer Video
-        if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'compare' || steps.cfg.outputs.mode == 'techtip'
+        if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'compare' || steps.cfg.outputs.mode == 'techtip' || steps.cfg.outputs.mode == 'aitool'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}

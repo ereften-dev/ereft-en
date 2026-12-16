@@ -47,6 +47,14 @@ const TYPE_META = {
     rowInstruction:
       "Return 4 actionable step rows (each row has kind='headline', rank=1..4, text='1 crisp Egyptian Arabic step under 12 words').",
   },
+  aitool: {
+    label: "أداة AI مجانية",
+    segmentType: "cyber-aitool",
+    promptHint:
+      "Pick ONE real, well-known, verified AI tool that genuinely has a free plan / free tier useful for students, freelancers, or everyday users (e.g. Google NotebookLM, Perplexity, Gamma, Napkin AI, Canva Magic Studio free tools, Remove.bg, Adobe Podcast Enhance, DeepL, QuillBot, Ideogram, Suno free tier, CapCut auto-captions, Photopea). Never invent a fake tool or fake website.",
+    rowInstruction:
+      "Return 4 crisp stat rows (each row has kind='stat'): Row 1 label='اسم الأداة' valueText='<Exact English tool name>' sub='الموقع أو التطبيق'; Row 2 label='بتعمل إيه؟' valueText='<2-4 Arabic words>' sub='<1 short Egyptian Arabic sentence>'; Row 3 label='لمَن تناسب؟' valueText='<2-4 Arabic words>' sub='<1 short Egyptian Arabic sentence>'; Row 4 label='الخطة المجانية' valueText='<2-4 Arabic words>' sub='<1 short Egyptian Arabic sentence explaining free usage honestly>'.",
+  },
 };
 
 function parseArgs(argv) {

@@ -226,6 +226,19 @@ const BY_TYPE: Record<string, SegTheme> = {
     radius: 32,
     card: "rgba(6,38,26,0.92)",
   },
+  "cyber-aitool": {
+    accent: "#F472B6",
+    onAccent: "#190616",
+    glow: "244,114,182",
+    spotA: "rgba(244,114,182,0.34)",
+    spotB: "rgba(0,229,255,0.24)",
+    base: ["#14071D", "#230C33", "#0B0412"],
+    pattern: "grid",
+    mark: "✦",
+    titleAlign: "center",
+    radius: 22,
+    card: "rgba(32,12,48,0.92)",
+  },
 };
 
 export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;
