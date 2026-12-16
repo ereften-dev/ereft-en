@@ -471,6 +471,10 @@ async function main() {
     thumbnailHook: remotionProps.thumbnailHook,
     toolName: remotionProps.toolName,
     toolUrl: remotionProps.toolUrl,
+    caption: fullYoutubeDescription,
+    shortCaption: fixLetters(
+      `${sc.title || content.title}\n\n${content.subtitle || ""}${brandLinks.youtube ? `\n📺 الشرح الكامل على يوتيوب: ${brandLinks.youtube}` : ""}`
+    ).slice(0, 450),
     description: fullYoutubeDescription,
     chaptersText: ytChaptersText,
     hashtags,
@@ -548,6 +552,8 @@ async function main() {
     } catch (err) {
       console.warn(`⚠️  Thumbnail skipped: ${err.message}`);
     }
+
+    fs.writeFileSync(brandCtx.latestJobFile, path.relative(ROOT, outputDir).replace(/\\/g, "/"), "utf8");
 
     const topicEntry = fixLetters(content.topicKey || content.toolName || content.title);
     const nextTopics = [topicEntry, ...(state.seenTopics || []).filter((t) => t !== topicEntry)].slice(0, 200);

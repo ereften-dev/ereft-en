@@ -49,10 +49,10 @@ async function postizFetch(baseUrl, apiKey, endpoint, options = {}) {
   return res.json();
 }
 
-async function uploadMediaToPostiz(baseUrl, apiKey, filePath) {
+async function uploadMediaToPostiz(baseUrl, apiKey, filePath, mimeType = "video/mp4") {
   const form = new FormData();
   const buffer = fs.readFileSync(filePath);
-  const blob = new Blob([buffer], { type: "video/mp4" });
+  const blob = new Blob([buffer], { type: mimeType });
   form.append("file", blob, path.basename(filePath));
 
   const res = await fetch(`${normalizeApiBase(baseUrl)}/upload`, {
@@ -67,7 +67,7 @@ async function uploadMediaToPostiz(baseUrl, apiKey, filePath) {
   return res.json();
 }
 
-function buildProviderSettings(integIdentifier, copyBundle) {
+function buildProviderSettings(integIdentifier, copyBundle, thumbObj = null) {
   const id = (integIdentifier || "").toLowerCase();
   const rawTitle = (copyBundle.title || "عرفت إن؟").replace(/\s+/g, " ").trim();
 
@@ -77,6 +77,7 @@ function buildProviderSettings(integIdentifier, copyBundle) {
       title: rawTitle.slice(0, 100),
       type: process.env.YOUTUBE_PRIVACY || "public",
       selfDeclaredMadeForKids: "no",
+      ...(thumbObj ? { thumbnail: { id: thumbObj.id, path: thumbObj.path } } : {}),
     };
   }
   if (id === "instagram" || id === "instagram-standalone") {
@@ -342,7 +343,13 @@ async function main() {
   const outputDir = path.resolve(ROOT, outputDirArg);
   const routing = readJson(brandCtx.routingFile);
   const copyBundle = readJson(path.join(outputDir, "social-copy.json"));
-  const videoPath = path.join(outputDir, routing.videoFile || "reel-9x16.mp4");
+  if (!copyBundle.caption && copyBundle.description) {
+    copyBundle.caption = copyBundle.description;
+  }
+  const longFormPath = path.join(outputDir, "video-16x9.mp4");
+  const isLongForm = fs.existsSync(longFormPath);
+  const videoPath = isLongForm ? longFormPath : path.join(outputDir, routing.videoFile || "reel-9x16.mp4");
+  const thumbPath = path.join(outputDir, "thumbnail-16x9.png");
 
   if (!fs.existsSync(videoPath)) {
     throw new Error(`Rendered video not found at ${videoPath}`);
@@ -407,7 +414,16 @@ async function main() {
   );
 
   console.log(`⬆️  Uploading ${path.basename(videoPath)} to Postiz...`);
-  const mediaObj = await uploadMediaToPostiz(baseUrl, apiKey, videoPath);
+  const mediaObj = await uploadMediaToPostiz(baseUrl, apiKey, videoPath, "video/mp4");
+  let thumbObj = null;
+  if (isLongForm && fs.existsSync(thumbPath)) {
+    try {
+      console.log(`⬆️  Uploading ${path.basename(thumbPath)} (YouTube thumbnail) to Postiz...`);
+      thumbObj = await uploadMediaToPostiz(baseUrl, apiKey, thumbPath, "image/png");
+    } catch (thumbErr) {
+      console.warn(`⚠️  Thumbnail upload skipped (${thumbErr.message})`);
+    }
+  }
 
   const postType = mode === "draft" ? "draft" : mode === "schedule" ? "schedule" : "now";
   const publishDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
@@ -446,14 +462,21 @@ async function main() {
   youtubeSkip = youtubeSegmentSkip(outputDir, routing.youtube) || youtubeSkip;
 
   const onlyChannel = (process.env.POSTIZ_ONLY_CHANNEL || "").trim().toLowerCase();
-  if (youtubeSkip && onlyChannel === "youtube" && process.env.POSTIZ_IGNORE_CAPS === "true") {
-    console.log(`   ↳ Our YouTube limit ignored for this video (${youtubeSkip}).`);
-    youtubeSkip = "";
-  }
-  // The owner picked this one video for this one channel by hand.
-  if (onlyChannel && process.env.POSTIZ_IGNORE_CAPS === "true" && channelSkip[onlyChannel]) {
-    console.log(`   ↳ Our ${onlyChannel} limit ignored for this video (${channelSkip[onlyChannel]}).`);
-    channelSkip[onlyChannel] = "";
+  if (process.env.POSTIZ_IGNORE_CAPS === "true") {
+    if (youtubeSkip && (!onlyChannel || onlyChannel === "youtube")) {
+      console.log(`   ↳ Our YouTube limit ignored for this video (${youtubeSkip}).`);
+      youtubeSkip = "";
+    }
+    if (facebookSkip && (!onlyChannel || onlyChannel === "facebook")) {
+      console.log(`   ↳ Our Facebook limit ignored for this video (${facebookSkip}).`);
+      facebookSkip = "";
+    }
+    for (const k of Object.keys(channelSkip)) {
+      if (channelSkip[k] && (!onlyChannel || onlyChannel === k)) {
+        console.log(`   ↳ Our ${k} limit ignored for this video (${channelSkip[k]}).`);
+        channelSkip[k] = "";
+      }
+    }
   }
 
   let createdCount = 0;
@@ -515,7 +538,7 @@ async function main() {
               image: [mediaItem],
             },
           ],
-          settings: buildProviderSettings(integ.identifier, copyBundle),
+          settings: buildProviderSettings(integ.identifier, copyBundle, thumbObj),
         };
       }),
     };
