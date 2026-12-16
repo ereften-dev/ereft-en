@@ -1,6 +1,18 @@
-name: تكنولوجيا على الهادي — Tech & AI Factory (Manual Test)
+name: تكنولوجيا على الهادي — Tech & AI Factory
 
 on:
+  schedule:
+    # Times in UTC (Cairo = UTC+2 in winter):
+    # 10:30, 14:30, 19:30 Cairo -> Tech & AI News
+    # 12:30 Cairo -> "يعني إيه؟" (whatis)
+    # 17:00 Cairo -> "الفرق بين" (compare)
+    # 21:30 Cairo -> "نصيحة على الهادي" (techtip)
+    - cron: "30 8 * * *"
+    - cron: "30 10 * * *"
+    - cron: "30 12 * * *"
+    - cron: "0 15 * * *"
+    - cron: "30 17 * * *"
+    - cron: "30 19 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -20,26 +32,26 @@ on:
         default: ""
         type: string
       voice:
-        description: "Voice override (auto alternates brand voices)"
+        description: "Voice override (auto alternates Fenrir / Charon / Orus)"
         required: false
         default: "auto"
         type: string
       publish_mode:
-        description: "Postiz publishing mode (none = test only, draft = safe draft test, now = publish live)"
+        description: "Postiz publishing mode (now = publish live, draft = safe draft, none = render only)"
         required: true
-        default: "draft"
+        default: "now"
         type: choice
         options:
+          - now
           - draft
           - none
-          - now
 
 concurrency:
   group: tech-3alhady-factory
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   tech-3alhady:
@@ -47,6 +59,25 @@ jobs:
     timeout-minutes: 20
 
     steps:
+      - name: Resolve run mode
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+            PUB="${{ inputs.publish_mode }}"
+          else
+            PUB="now"
+            case "${{ github.event.schedule }}" in
+              "30 10 * * *") MODE="whatis" ;;
+              "0 15 * * *")  MODE="compare" ;;
+              "30 19 * * *") MODE="techtip" ;;
+              *)             MODE="news" ;;
+            esac
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "publish_mode=$PUB" >> "$GITHUB_OUTPUT"
+          echo "⚡ Tech 3alhady run: mode=$MODE publish_mode=$PUB"
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -56,7 +87,7 @@ jobs:
           node-version: "22"
 
       - name: Cache studio dependencies & Remotion browser
-        if: inputs.mode != 'voice-samples'
+        if: steps.cfg.outputs.mode != 'voice-samples'
         id: cache-studio
         uses: actions/cache@v4
         with:
@@ -66,14 +97,14 @@ jobs:
           key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
 
       - name: Install studio dependencies
-        if: inputs.mode != 'voice-samples' && steps.cache-studio.outputs.cache-hit != 'true'
+        if: steps.cfg.outputs.mode != 'voice-samples' && steps.cache-studio.outputs.cache-hit != 'true'
         working-directory: studio
         run: npm install --no-audit --no-fund
 
       - name: Install ffmpeg & Remotion headless browser deps
         run: |
           sudo apt-get update -qq
-          if [ "${{ inputs.mode }}" = "voice-samples" ]; then
+          if [ "${{ steps.cfg.outputs.mode }}" = "voice-samples" ]; then
             sudo apt-get install -y -qq ffmpeg python3-pip
             pip3 install --break-system-packages -q edge-tts || true
           else
@@ -82,15 +113,15 @@ jobs:
             pip3 install --break-system-packages -q edge-tts || true
           fi
 
-      - name: Generate Voice Samples (Male + Female energetic voices)
-        if: inputs.mode == 'voice-samples'
+      - name: Generate Voice Samples
+        if: steps.cfg.outputs.mode == 'voice-samples'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
         run: node scripts/voice-samples.mjs --brand=tech-3alhady
 
-      - name: Run Tech News Video (Test — No Publish)
-        if: inputs.mode == 'news'
+      - name: Run Tech News Video
+        if: steps.cfg.outputs.mode == 'news'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -104,8 +135,8 @@ jobs:
           if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
           node scripts/run-factory.mjs "${ARGS[@]}"
 
-      - name: Run Tech Explainer Video (Test — No Publish)
-        if: inputs.mode == 'whatis' || inputs.mode == 'compare' || inputs.mode == 'techtip'
+      - name: Run Tech Explainer Video
+        if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'compare' || steps.cfg.outputs.mode == 'techtip'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -113,17 +144,17 @@ jobs:
           TOPIC: ${{ inputs.custom_topic }}
           VOICE: ${{ inputs.voice }}
         run: |
-          ARGS=("--brand=tech-3alhady" "--type=${{ inputs.mode }}" "--concurrency=2")
+          ARGS=("--brand=tech-3alhady" "--type=${{ steps.cfg.outputs.mode }}" "--concurrency=2")
           if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
           if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
           node scripts/run-tech-explainer.mjs "${ARGS[@]}"
 
       - name: Auto-Publish to Postiz (Tech 3alhady Org Only)
-        if: inputs.mode != 'voice-samples' && inputs.publish_mode != 'none'
+        if: steps.cfg.outputs.mode != 'voice-samples' && steps.cfg.outputs.publish_mode != 'none'
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TECH_3ALHADY }}
-          POSTIZ_MODE: ${{ inputs.publish_mode }}
+          POSTIZ_MODE: ${{ steps.cfg.outputs.publish_mode }}
           YOUTUBE_PRIVACY: public
           TIKTOK_PRIVACY_LEVEL: ${{ vars.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY' }}
         run: |
@@ -134,16 +165,28 @@ jobs:
             echo "ℹ️ No rendered tech-3alhady video job found — skipping Postiz."
           fi
 
-      - name: Upload Test Video / Voice Samples as Artifacts
+      - name: Upload Video / Voice Samples as Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tech-3alhady-${{ inputs.mode }}-${{ github.run_number }}
+          name: tech-3alhady-${{ steps.cfg.outputs.mode }}-${{ github.run_number }}
           path: |
             outputs/tech-3alhady-*/reel-9x16.mp4
             outputs/tech-3alhady-*/cover.png
             outputs/tech-3alhady-*/social-copy.md
             outputs/tech-3alhady-*/social-copy.json
             outputs/voice-samples/*.wav
-          retention-days: 7
+          retention-days: 5
           if-no-files-found: ignore
+
+      - name: Commit updated tech-3alhady state to prevent duplicates
+        if: steps.cfg.outputs.mode != 'voice-samples'
+        run: |
+          git config user.name "Ereft En Factory Bot"
+          git config user.email "bot@ereft-en.local"
+          git add brands/tech-3alhady/state/seen-news.json brands/tech-3alhady/state/seen-topics.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(tech-3alhady): record published item [skip ci]"
+            git pull --rebase --autostash origin main
+            git push
+          fi
