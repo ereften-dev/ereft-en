@@ -18,8 +18,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-// عرفت إن؟ has its own Postiz (containers ereft-postiz*, 2026-12-06); its organization is "Ereft En".
-const ORG_NAMES = (process.env.EREFT_ORG_NAME || "Ereft En,عرفت إن؟").split(",").map((x) => x.trim()).filter(Boolean);
+// عرفت إن؟ has its own Postiz (containers ereft-postiz*, 2026-12-06); supports all isolated Ereft En network orgs.
+const ORG_NAMES = (process.env.EREFT_ORG_NAME || "Ereft En,عرفت إن؟,Tech 3alhady").split(",").map((x) => x.trim()).filter(Boolean);
 const ORG_NAME = ORG_NAMES.join(" / ");
 const BLOCKED_ORG = /grand|pavilion|جراند|بافيليون/i;
 const POSTGRES = process.env.POSTIZ_DB_CONTAINER || "ereft-postiz-postgres";
@@ -65,25 +65,6 @@ function main() {
     log(`organization "${ORG_NAME}" not found: nothing to do`);
     return;
   }
-  if (orgs.length > 1) {
-    log(`more than one organization named "${ORG_NAME}": stopped`);
-    process.exitCode = 1;
-    return;
-  }
-  const org = orgs[0];
-  if (BLOCKED_ORG.test(org.name)) {
-    log(`organization name "${org.name}" looks like the other business: stopped`);
-    process.exitCode = 1;
-    return;
-  }
-
-  // Our media (path → media id).
-  const ours = new Map();
-  for (const r of sql(`SELECT id, path FROM "Media" WHERE "organizationId" = ${lit(org.id)} AND path IS NOT NULL;`)) {
-    const [id, p] = r.split("\t");
-    const up = toUploadPath(p);
-    if (up) ours.set(up, id);
-  }
 
   // Every live post of every organization that has media: org, state, publish date, image JSON.
   const uses = new Map(); // upload path -> [{org, state, publishDate}]
@@ -105,42 +86,57 @@ function main() {
     }
   }
 
-  const now = Date.now();
-  let candidates = 0;
-  let deleted = 0;
-  for (const [up, mediaId] of ours) {
-    const u = uses.get(up) || [];
-    if (u.length === 0) continue; // not used by a post yet (still uploading or a draft not made): keep
-    if (u.some((x) => x.org !== org.id)) {
-      log(`keep ${up}: also used by another organization`);
+  for (const org of orgs) {
+    if (BLOCKED_ORG.test(org.name)) {
+      log(`organization name "${org.name}" looks like the other business: skipped`);
       continue;
     }
-    if (!u.every((x) => x.state === "PUBLISHED")) continue; // queued, draft or error: keep for now
-    const newest = Math.max(...u.map((x) => Date.parse(x.publishDate) || now));
-    if (now - newest < MIN_AGE_HOURS * 3600 * 1000) continue;
-    if (!SAFE_PATH.test(up)) {
-      log(`keep ${up}: unexpected path`);
-      continue;
+
+    // Our media (path → media id).
+    const ours = new Map();
+    for (const r of sql(`SELECT id, path FROM "Media" WHERE "organizationId" = ${lit(org.id)} AND path IS NOT NULL;`)) {
+      const [id, p] = r.split("\t");
+      const up = toUploadPath(p);
+      if (up) ours.set(up, id);
     }
-    candidates++;
-    const exists = (() => {
-      try {
-        execFileSync("docker", ["exec", APP, "test", "-f", up]);
-        return true;
-      } catch {
-        return false;
+
+    const now = Date.now();
+    let candidates = 0;
+    let deleted = 0;
+    for (const [up, mediaId] of ours) {
+      const u = uses.get(up) || [];
+      if (u.length === 0) continue; // not used by a post yet (still uploading or a draft not made): keep
+      if (u.some((x) => x.org !== org.id)) {
+        log(`keep ${up}: also used by another organization`);
+        continue;
       }
-    })();
-    if (!exists) continue; // already gone
-    if (!APPLY) {
-      log(`would delete ${up} (media ${mediaId}, ${u.length} published post(s))`);
-      continue;
+      if (!u.every((x) => x.state === "PUBLISHED")) continue; // queued, draft or error: keep for now
+      const newest = Math.max(...u.map((x) => Date.parse(x.publishDate) || now));
+      if (now - newest < MIN_AGE_HOURS * 3600 * 1000) continue;
+      if (!SAFE_PATH.test(up)) {
+        log(`keep ${up}: unexpected path`);
+        continue;
+      }
+      candidates++;
+      const exists = (() => {
+        try {
+          execFileSync("docker", ["exec", APP, "test", "-f", up]);
+          return true;
+        } catch {
+          return false;
+        }
+      })();
+      if (!exists) continue; // already gone
+      if (!APPLY) {
+        log(`would delete ${up} (media ${mediaId}, ${u.length} published post(s))`);
+        continue;
+      }
+      execFileSync("docker", ["exec", APP, "rm", "-f", "--", up]);
+      deleted++;
+      log(`deleted ${up} (media ${mediaId}, ${u.length} published post(s))`);
     }
-    execFileSync("docker", ["exec", APP, "rm", "-f", "--", up]);
-    deleted++;
-    log(`deleted ${up} (media ${mediaId}, ${u.length} published post(s))`);
+    log(`organization "${org.name}": ${ours.size} media, ${candidates} published and old enough, ${deleted} deleted`);
   }
-  log(`organization "${org.name}": ${ours.size} media, ${candidates} published and old enough, ${deleted} deleted`);
 }
 
 try {
