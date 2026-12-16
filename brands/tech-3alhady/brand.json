@@ -56,20 +56,26 @@
     "engine": "gemini",
     "model": "gemini-3.8-flash-lite-tts",
     "voices": [
-      "Puck",
-      "Zephyr"
+      "Fenrir",
+      "Charon",
+      "Orus"
     ],
-    "defaultVoice": "Puck",
+    "defaultVoice": "Fenrir",
     "edgeFallbackVoice": "ar-EG-ShakirNeural",
     "speed": 1.12,
-    "note": "Male + female energetic voices alternating (distinct from ereft-en's Autonoe/Gacrux). Owner can run voice-samples --brand=tech-3alhady to pick final pair.",
+    "note": "Owner 2026-12-16 picked Fenrir, Charon, and Orus from the voice samples, alternating across runs (distinct from ereft-en's Autonoe/Gacrux).",
     "voiceModels": {
-      "Puck": [
+      "Fenrir": [
         "gemini-3.8-flash-lite-tts",
         "gemini-3.8-flash-tts",
         "gemini-2.5-flash-preview-tts"
       ],
-      "Zephyr": [
+      "Charon": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Orus": [
         "gemini-3.8-flash-lite-tts",
         "gemini-3.8-flash-tts",
         "gemini-2.5-flash-preview-tts"
