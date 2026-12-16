@@ -114,3 +114,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-16 20:06 | Gemini | Removed legacy `voice-samples.yml` workflow from Actions (owner request) | .github/workflows/voice-samples.yml, CHANGES.md
 2026-12-16 20:24 | Gemini | Added `Autonoe` and `Gacrux` alongside `Fenrir`, `Charon`, and `Orus` in `brands/tech-3alhady/brand.json` (5 alternating voices) | brands/tech-3alhady/brand.json, CHANGES.md
 2026-12-16 20:31 | Gemini | Removed `republish.yml` workflow from Actions (owner request) | .github/workflows/republish.yml, CHANGES.md
+2026-12-16 20:38 | Gemini | Added `aitool` ("أداة AI مجانية النهاردة") segment with distinct pink-violet Cyber theme (`cyber-aitool`), fact-check, YouTube allow-list, and scheduled it for 21:30 Cairo tonight & daily | scripts/run-tech-explainer.mjs, studio/src/themes.tsx, brands/tech-3alhady/postiz-routing.json, .github/workflows/tech-3alhady.yml, CHANGES.md
