@@ -206,10 +206,11 @@ async function generateLongFormContent(brand, seenTopics, forcedTopic = "") {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const primaryTag = brand.primaryHashtag || "#تكنولوجيا_على_الهادي";
+  const isFinance = brand.niche === "finance";
 
   // Step 1: Fast, compact Episode Outline + On-Screen Cards JSON (prevents giant-JSON parse/timeout errors)
   const outlinePrompt = `
-You are the Lead Tech Educator & High-Retention YouTube Producer for "${brand.name}" (${brand.englishName}).
+You are the Lead ${isFinance ? "Personal Finance & Investing" : "Tech"} Educator & High-Retention YouTube Producer for "${brand.name}" (${brand.englishName}).
 Design the outline & on-screen cards for a **6 to 8 minute (16:9 YouTube) Deep-Dive Explainer Video** in natural Cairo Egyptian Arabic.
 
 === ALREADY COVERED DEEP-DIVE TOPICS (DO NOT REPEAT) ===
@@ -219,7 +220,9 @@ ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(
 ${
   forcedTopic
     ? `Create a 5-chapter deep-dive outline about: "${forcedTopic}"`
-    : `Pick ONE real, genuinely popular, verified AI tool or new technology that Egyptian/Arab students, freelancers, or tech-curious viewers will love learning in depth (e.g. Google NotebookLM, Perplexity AI, Cursor AI, Gamma App, Notion AI, Claude Projects, n8n Automation, Obsidian, Local LLMs with Ollama, Napkin AI). Never invent a fake tool or fake URL.`
+    : isFinance
+      ? `Pick ONE practical, high-demand Egyptian/Arab investing or personal finance deep-dive topic (e.g. صناديق الاستثمار في الدهب في مصر, أذون الخزانة للمبتدئين خطوة بخطوة, إزاي تبدأ في البورصة المصرية بـ 1000 جنيه, مقارنة الدهب vs الشهادات البنكية, خطة بناء صندوق الطوارئ من الصفر, قاعدة توزيع المرتب والادخار الذكي, شراء السبائك الذهبية بدون خسارة المصنعية). Never invent fake bank rates or promise guaranteed returns.`
+      : `Pick ONE real, genuinely popular, verified AI tool or new technology that Egyptian/Arab students, freelancers, or tech-curious viewers will love learning in depth (e.g. Google NotebookLM, Perplexity AI, Cursor AI, Gamma App, Notion AI, Claude Projects, n8n Automation, Obsidian, Local LLMs with Ollama, Napkin AI). Never invent a fake tool or fake URL.`
 }
 
 === STRICT REQUIREMENTS ===

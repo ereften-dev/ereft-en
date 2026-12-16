@@ -1,0 +1,70 @@
+{
+  "maxItemsPerSource": 8,
+  "maxAgeHours": 24,
+  "sources": [
+    {
+      "id": "rss-youm7-economy",
+      "name": "اليوم السابع - اقتصاد",
+      "type": "rss",
+      "url": "https://www.youm7.com/rss/SectionRss?SectionID=297",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-masrawy-economy",
+      "name": "مصراوي - اقتصاد",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/feed/206/%D8%A5%D9%82%D8%AA%D8%B5%D8%A7%D8%AF",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-almasry-economy",
+      "name": "المصري اليوم - اقتصاد",
+      "type": "rss",
+      "url": "https://www.almasryalyoum.com/rss/rssfeeds?sectionId=4",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-bbc-arabic-business",
+      "name": "بي بي سي عربي - اقتصاد",
+      "type": "rss",
+      "url": "https://feeds.bbci.co.uk/arabic/business/rss.xml",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-investing-ar-news",
+      "name": "Investing.com عربي",
+      "type": "rss",
+      "url": "https://sa.investing.com/rss/news.rss",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-investing-ar-commodities",
+      "name": "Investing.com عربي - الدهب والسلع",
+      "type": "rss",
+      "url": "https://sa.investing.com/rss/news_11.rss",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "rss-cnbc-finance",
+      "name": "CNBC Markets",
+      "type": "rss",
+      "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "rss-marketwatch",
+      "name": "MarketWatch",
+      "type": "rss",
+      "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+      "region": "global",
+      "enabled": true
+    }
+  ]
+}

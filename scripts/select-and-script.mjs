@@ -231,6 +231,60 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
 `.trim();
 }
 
+function buildFinanceNewsPrompt(brand, recentHeadlines, topCandidates) {
+  const primaryTag = brand.primaryHashtag || "#استثمار_على_الهادي";
+  const cats = ["دهب ودولار", "بنوك وشهادات", "بورصة واستثمار", "معاشات ومرتبات", "أسواق وأسعار"];
+  return `
+You are the Finance Editor & Egyptian Arabic Scriptwriter for the short-form channel "${brand.name}" (${brand.englishName}) — simplifying gold, dollar, bank certificates, pensions, stocks, and everyday money news for Egyptian & Arab viewers.
+
+=== RECENTLY PUBLISHED HEADLINES (DO NOT REPEAT) ===
+${recentHeadlines.length ? recentHeadlines.map((h, i) => `${i + 1}. ${h}`).join("\n") : "(None yet)"}
+
+=== CANDIDATE FINANCE NEWS ITEMS ===
+${JSON.stringify(topCandidates, null, 2)}
+
+=== YOUR TASK ===
+1. Pick the SINGLE best, freshest, highest-impact finance/economy story for Egyptian & Arab viewers:
+   - Priority: Egyptian gold & dollar moves, Central Bank of Egypt interest rate & bank CDs (شهادات البنوك), pensions & salaries (المعاشات والمرتبات), EGX / global gold & Fed rate moves that affect savers, everyday prices & practical investing updates.
+   - Strongly prefer items with concrete numbers, percentages, or prices.
+   - REJECT ads, sponsored promos, crypto scams, unverified rumors, or duplicates.
+   - If ALL candidates are duplicates or unusable, return { "skip": true, "reason": "..." }.
+
+2. Write a crystal-clear, calm, engaging short-form script in **light Cairo Egyptian Arabic (عامية مصرية رايقة ومثقفة)**:
+   - FIRST LINE IS THE HOOK FACT/NUMBER ITSELF (5 to 10 words, no greeting, no "أهلاً بيكم").
+   - STRICTLY FACT-LOCKED: every number, rate, and claim must come directly from the item (never invent prices or promise guaranteed returns).
+   - Length: 25 to 65 Arabic words (2 to 5 short spoken lines, 6-14 words each) + final CTA line: "${brand.outroCta}".
+   - Category MUST be one of: ${cats.join(" | ")}.
+
+Respond ONLY with valid JSON:
+{
+  "selectedIndex": 0,
+  "category": "دهب ودولار",
+  "isBreaking": false,
+  "confirmingIndexes": [],
+  "hook": "5-8 كلمات مباشرة بالرقم أو الخبر",
+  "headline": "عنوان قصير واضح (4-9 كلمات)",
+  "subheadline": "جملة واحدة إضافية من الخبر",
+  "tickerText": "ملخص في سطر واحد للشريط السفلي",
+  "keyNumber": { "value": 0, "prefix": "", "suffix": "", "label": "" },
+  "location": null,
+  "engagementQuestion": "سؤال تفاعلي قصير للمشاهدين (مثال: شايف الدهب هيكمل صعود ولا ده وقت جني أرباح؟)",
+  "scriptLines": [
+    "الجملة الأولى المباشرة بالرقم أو القرار.",
+    "...",
+    "${brand.outroCta}"
+  ],
+  "visualKeywords": ["gold bars finance", "stock market chart", "banking money"],
+  "socialCopy": {
+    "title": "عنوان يوتيوب بحثي أقل من 70 حرف",
+    "caption": "كابشن جذاب بالعامية المصرية + سؤال للتعليقات",
+    "shortCaption": "بوست Threads بالعامية المصرية + سؤال محدد أقل من 220 حرف",
+    "hashtags": ["${primaryTag}", "#الدهب", "#الاقتصاد", "#فلوسك"]
+  }
+}
+`.trim();
+}
+
 export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = [], brandCtx = null) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -277,7 +331,12 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
     return null;
   }
 
-  const prompt = niche === "tech" ? buildTechNewsPrompt(brand, recentHeadlines, topCandidates) : `
+  const prompt =
+    niche === "tech"
+      ? buildTechNewsPrompt(brand, recentHeadlines, topCandidates)
+      : niche === "finance"
+        ? buildFinanceNewsPrompt(brand, recentHeadlines, topCandidates)
+        : `
 You are the Executive News Producer & Egyptian Arabic Scriptwriter for the viral short-form news channel "${brand.name}" (${brand.englishName}) covering Egypt & the Middle East.
 
 === RECENTLY PUBLISHED HEADLINES (DO NOT REPEAT THESE STORIES) ===
