@@ -26,12 +26,15 @@ const ROW_GAP = 20;
 
 const rowHeight = (count: number) => (count > 6 ? 124 : count > 5 ? 150 : count > 3 ? 168 : count > 2 ? 210 : 240);
 
-/** Label on the right, big text value on the left (prayer time, "فاضل 12 يوم"). */
+/** Label on the right, big text value on the left (prayer time, "فاضل 12 يوم", tech explainers). */
 const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, age, h }) => {
   const T = useSegTheme();
   const { fps } = useVideoConfig();
   const pop = spring({ frame: age - 6, fps, config: { damping: 11, stiffness: 170 } });
   const flash = interpolate(age - 6, [0, 14], [1, 0], clamp);
+  const valLen = (row.valueText || "").length;
+  const valSize = valLen > 14 ? 32 : valLen > 9 ? 40 : h > 170 ? 60 : 50;
+  const subLen = (row.sub || "").length;
   return (
     <div
       style={{
@@ -39,31 +42,64 @@ const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, a
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: 20,
-        padding: "0 34px",
+        gap: 18,
+        padding: "12px 30px",
         backgroundColor: T.card,
         borderRadius: T.radius,
         borderRight: `10px solid ${T.accent}`,
         boxShadow: `0 14px 36px rgba(0,0,0,0.45), 0 0 ${30 * flash}px rgba(${T.glow},${0.6 * flash})`,
+        overflow: "hidden",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-        <div style={{ fontFamily: DISPLAY_FONT, fontSize: (row.label || "").length > 16 ? 36 : 42, fontWeight: 800, color: C.white, lineHeight: 1.2 }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, minWidth: 0, overflow: "hidden" }}>
+        <div
+          style={{
+            fontFamily: DISPLAY_FONT,
+            fontSize: (row.label || "").length > 16 ? 32 : 38,
+            fontWeight: 800,
+            color: C.white,
+            lineHeight: 1.2,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
           {row.label}
         </div>
         {row.sub ? (
-          <div style={{ fontFamily: BODY_FONT, fontSize: 26, fontWeight: 600, color: C.muted }}>{row.sub}</div>
+          <div
+            style={{
+              fontFamily: BODY_FONT,
+              fontSize: subLen > 45 ? 21 : 24,
+              fontWeight: 600,
+              color: C.muted,
+              lineHeight: 1.32,
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {row.sub}
+          </div>
         ) : null}
       </div>
       <div
         style={{
-          flex: "0 0 auto",
+          flex: "0 1 auto",
+          maxWidth: "44%",
+          textAlign: "left",
           fontFamily: DISPLAY_FONT,
-          fontSize: h > 170 ? 66 : 54,
+          fontSize: valSize,
           fontWeight: 900,
+          lineHeight: 1.15,
           color: T.accent,
           transform: `scale(${interpolate(pop, [0, 1], [0.6, 1])})`,
           opacity: pop,
+          overflow: "hidden",
+          display: "-webkit-box",
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: "vertical",
         }}
       >
         {row.valueText}
