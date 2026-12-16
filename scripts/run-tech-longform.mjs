@@ -256,21 +256,34 @@ Respond ONLY with valid JSON (no markdown fences):
 }
 `.trim();
 
-  const data = await fetchGeminiContent({
-    apiKey,
-    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-    label: "Tech Long-Form Deep-Dive",
-    body: {
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.55, responseMimeType: "application/json" },
-    },
-  });
-
-  const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "")
-    .replace(/^```json\s*/i, "")
-    .replace(/```$/i, "")
-    .trim();
-  const draft = JSON.parse(raw);
+  let draft = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2 && !draft; attempt++) {
+    try {
+      const data = await fetchGeminiContent({
+        apiKey,
+        model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+        label: `Tech Long-Form Deep-Dive (attempt ${attempt})`,
+        body: {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.55,
+            maxOutputTokens: 8192,
+            responseMimeType: "application/json",
+          },
+        },
+      });
+      const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "")
+        .replace(/^```json\s*/i, "")
+        .replace(/```$/i, "")
+        .trim();
+      draft = JSON.parse(raw);
+    } catch (err) {
+      lastErr = err;
+      console.warn(`⚠️  Long-form script attempt ${attempt} failed (${err.message}); retrying...`);
+    }
+  }
+  if (!draft) throw lastErr || new Error("Failed to generate valid long-form JSON script.");
 
   // Second-model technical accuracy check
   try {
@@ -287,7 +300,7 @@ ${JSON.stringify(draft)}
       label: "Long-Form Fact-Check",
       body: {
         contents: [{ parts: [{ text: checkPrompt }] }],
-        generationConfig: { temperature: 0.1, responseMimeType: "application/json" },
+        generationConfig: { temperature: 0.1, maxOutputTokens: 8192, responseMimeType: "application/json" },
       },
     });
     const checkRaw = (checkRes?.candidates?.[0]?.content?.parts?.[0]?.text || "")
@@ -361,6 +374,10 @@ async function main() {
     }
 
     console.log(`\n🎙️  Chapter ${i + 1}/${rawChapters.length} [${layout}] "${ch.chapterTitle}" (${lines.length} lines)...`);
+    if (i > 0) {
+      // Gentle 12s pause between chapters so Gemini Free Tier TTS doesn't trip RPM rate limits
+      await new Promise((r) => setTimeout(r, 12000));
+    }
     const vRes = await generateNewsVoiceover(lines, voiceCfg, chDir);
     chapterAudioPaths.push(vRes.audioPath);
 

@@ -376,16 +376,48 @@ export async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
 }
 
 export async function generateWithEdgeTTS(fullText, voiceCfg, outputDir) {
-  const { EdgeTTS } = require("../studio/node_modules/node-edge-tts");
   const voiceId = voiceCfg.edgeFallbackVoice || "ar-EG-SalmaNeural";
   const audioPath = path.join(outputDir, "voiceover.mp3");
+
+  // Try Python edge-tts CLI first (maintained & supports Microsoft's Sec-MS-GEC token),
+  // then fall back to node-edge-tts if Python edge-tts isn't installed.
+  try {
+    const txtPath = path.join(outputDir, "edge-input.txt");
+    fs.writeFileSync(txtPath, fullText, "utf8");
+    execFileSync(
+      "edge-tts",
+      ["--voice", voiceId, "--rate=+8%", "--file", txtPath, "--write-media", audioPath],
+      { stdio: "ignore", timeout: 90000 }
+    );
+    fs.rmSync(txtPath, { force: true });
+    if (fs.existsSync(audioPath) && fs.statSync(audioPath).size > 1000) {
+      let durationSec = Number((fullText.split(/\s+/).length / 2.6).toFixed(2));
+      try {
+        const probeOut = execFileSync(
+          "ffprobe",
+          ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", audioPath],
+          { encoding: "utf8", timeout: 10000 }
+        ).trim();
+        const parsed = Number(probeOut);
+        if (parsed > 0.5) durationSec = Number(parsed.toFixed(2));
+      } catch {
+        // fallback to word-count estimate
+      }
+      console.log(`   Edge TTS CLI (${voiceId}): ${durationSec}s`);
+      return { audioPath, ext: "mp3", durationSec };
+    }
+  } catch (cliErr) {
+    console.warn(`⚠️  Python edge-tts CLI unavailable (${cliErr.message}); trying node-edge-tts...`);
+  }
+
+  const { EdgeTTS } = require("../studio/node_modules/node-edge-tts");
   const tts = new EdgeTTS({
     voice: voiceId,
     lang: "ar-EG",
     rate: "+8%",
     pitch: "+0Hz",
     saveSubtitles: true,
-    timeout: 30000,
+    timeout: 60000,
   });
 
   await tts.ttsPromise(fullText, audioPath);
