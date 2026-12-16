@@ -110,3 +110,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-16 19:24 | Gemini | Gave each `tech-3alhady` segment (`cyber-whatis`, `cyber-compare`, `cyber-tip`) its own distinct palette, background pattern, watermark mark, card radius, and title alignment | studio/src/themes.tsx, CHANGES.md
 2026-12-16 19:50 | Gemini | Set `tech-3alhady` brand voices to `Fenrir`, `Charon`, and `Orus` alternating (owner selection from samples) | brands/tech-3alhady/brand.json, CHANGES.md
 2026-12-16 19:58 | Gemini | Enabled automatic daily schedule (6/day Cairo: 3 news + whatis/compare/techtip), live `now` publishing, and duplicate-prevention state commits for `tech-3alhady` | .github/workflows/tech-3alhady.yml, TASKS.md, CHANGES.md
+2026-12-16 20:04 | Gemini | Removed `voice-samples` option and step from `tech-3alhady.yml` (owner request) | .github/workflows/tech-3alhady.yml, CHANGES.md

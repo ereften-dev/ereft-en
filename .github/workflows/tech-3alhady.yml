@@ -25,7 +25,6 @@ on:
           - whatis
           - compare
           - techtip
-          - voice-samples
       custom_topic:
         description: "Optional custom tech news or explainer topic"
         required: false
@@ -87,7 +86,6 @@ jobs:
           node-version: "22"
 
       - name: Cache studio dependencies & Remotion browser
-        if: steps.cfg.outputs.mode != 'voice-samples'
         id: cache-studio
         uses: actions/cache@v4
         with:
@@ -97,28 +95,16 @@ jobs:
           key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
 
       - name: Install studio dependencies
-        if: steps.cfg.outputs.mode != 'voice-samples' && steps.cache-studio.outputs.cache-hit != 'true'
+        if: steps.cache-studio.outputs.cache-hit != 'true'
         working-directory: studio
         run: npm install --no-audit --no-fund
 
       - name: Install ffmpeg & Remotion headless browser deps
         run: |
           sudo apt-get update -qq
-          if [ "${{ steps.cfg.outputs.mode }}" = "voice-samples" ]; then
-            sudo apt-get install -y -qq ffmpeg python3-pip
-            pip3 install --break-system-packages -q edge-tts || true
-          else
-            sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
-            sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
-            pip3 install --break-system-packages -q edge-tts || true
-          fi
-
-      - name: Generate Voice Samples
-        if: steps.cfg.outputs.mode == 'voice-samples'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
-        run: node scripts/voice-samples.mjs --brand=tech-3alhady
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          pip3 install --break-system-packages -q edge-tts || true
 
       - name: Run Tech News Video
         if: steps.cfg.outputs.mode == 'news'
@@ -150,7 +136,7 @@ jobs:
           node scripts/run-tech-explainer.mjs "${ARGS[@]}"
 
       - name: Auto-Publish to Postiz (Tech 3alhady Org Only)
-        if: steps.cfg.outputs.mode != 'voice-samples' && steps.cfg.outputs.publish_mode != 'none'
+        if: steps.cfg.outputs.publish_mode != 'none'
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TECH_3ALHADY }}
@@ -165,7 +151,7 @@ jobs:
             echo "ℹ️ No rendered tech-3alhady video job found — skipping Postiz."
           fi
 
-      - name: Upload Video / Voice Samples as Artifacts
+      - name: Upload Video as Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -175,12 +161,10 @@ jobs:
             outputs/tech-3alhady-*/cover.png
             outputs/tech-3alhady-*/social-copy.md
             outputs/tech-3alhady-*/social-copy.json
-            outputs/voice-samples/*.wav
           retention-days: 5
           if-no-files-found: ignore
 
       - name: Commit updated tech-3alhady state to prevent duplicates
-        if: steps.cfg.outputs.mode != 'voice-samples'
         run: |
           git config user.name "Ereft En Factory Bot"
           git config user.email "bot@ereft-en.local"
