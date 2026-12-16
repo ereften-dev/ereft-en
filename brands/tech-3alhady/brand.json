@@ -57,15 +57,22 @@
     "model": "gemini-3.8-flash-lite-tts",
     "voices": [
       "Fenrir",
+      "Autonoe",
       "Charon",
+      "Gacrux",
       "Orus"
     ],
     "defaultVoice": "Fenrir",
     "edgeFallbackVoice": "ar-EG-ShakirNeural",
     "speed": 1.12,
-    "note": "Owner 2026-12-16 picked Fenrir, Charon, and Orus from the voice samples, alternating across runs (distinct from ereft-en's Autonoe/Gacrux).",
+    "note": "Owner 2026-12-16: 3 energetic male voices (Fenrir, Charon, Orus) + ereft-en's 2 female voices (Autonoe, Gacrux) alternating across runs.",
     "voiceModels": {
       "Fenrir": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Autonoe": [
         "gemini-3.8-flash-lite-tts",
         "gemini-3.8-flash-tts",
         "gemini-2.5-flash-preview-tts"
@@ -73,6 +80,12 @@
       "Charon": [
         "gemini-3.8-flash-lite-tts",
         "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Gacrux": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-3.1-flash-tts-preview",
         "gemini-2.5-flash-preview-tts"
       ],
       "Orus": [
