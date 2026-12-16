@@ -129,3 +129,41 @@ export type SegmentReelProps = {
   showSafeZone?: boolean;
   outroFrames: number;
 };
+
+export interface LongFormChapter {
+  id: string;
+  layout: "overview" | "showcase" | "steps" | "proscons" | "verdict";
+  chapterTitle: string;
+  heading: string;
+  summary: string;
+  startSec: number;
+  endSec: number;
+  bullets?: string[];
+  pros?: string[];
+  cons?: string[];
+  verdictBadge?: string;
+}
+
+export type LongFormVideoProps = {
+  brandName: string;
+  brandLogo?: string;
+  tagline: string;
+  outroCta: string;
+  episodeBadge: string;
+  toolName: string;
+  toolUrl?: string;
+  title: string;
+  thumbnailHook: string;
+  subtitle: string;
+  dateLabel: string;
+  siteScreenshotFile?: string | null;
+  chapters: LongFormChapter[];
+  voiceoverFile: string | null;
+  newsBedFile: string | null;
+  introStingFile?: string | null;
+  whooshFile?: string | null;
+  outroStingFile?: string | null;
+  captions: CaptionCue[];
+  durationInFrames: number;
+  outroFrames: number;
+};
