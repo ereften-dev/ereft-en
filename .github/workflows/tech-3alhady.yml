@@ -7,12 +7,14 @@ on:
     # 12:30 Cairo -> "يعني إيه؟" (whatis)
     # 17:00 Cairo -> "الفرق بين" (compare)
     # 19:30 Cairo -> "نصيحة على الهادي" (techtip)
+    # 20:00 Cairo -> "شرح عميق على الهادي" 16:9 Long-Form (deepdive)
     # 21:30 Cairo -> "أداة AI مجانية" (aitool)
     - cron: "30 8 * * *"
     - cron: "30 10 * * *"
     - cron: "30 12 * * *"
     - cron: "0 15 * * *"
     - cron: "30 17 * * *"
+    - cron: "0 18 * * *"
     - cron: "30 19 * * *"
   workflow_dispatch:
     inputs:
@@ -73,6 +75,7 @@ jobs:
               "30 10 * * *") MODE="whatis" ;;
               "0 15 * * *")  MODE="compare" ;;
               "30 17 * * *") MODE="techtip" ;;
+              "0 18 * * *")  MODE="deepdive" ;;
               "30 19 * * *") MODE="aitool" ;;
               *)             MODE="news" ;;
             esac
@@ -139,7 +142,7 @@ jobs:
           if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
           node scripts/run-tech-explainer.mjs "${ARGS[@]}"
 
-      - name: Run Long-Form 16:9 Deep-Dive Video (Manual Review Only — No Publish)
+      - name: Run Long-Form 16:9 Deep-Dive Video (Daily 20:00 Cairo)
         if: steps.cfg.outputs.mode == 'deepdive'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_LONGFORM || secrets.GEMINI_API_KEY }}
@@ -154,7 +157,7 @@ jobs:
           node scripts/run-tech-longform.mjs "${ARGS[@]}"
 
       - name: Auto-Publish to Postiz (Tech 3alhady Org Only)
-        if: steps.cfg.outputs.publish_mode != 'none' && steps.cfg.outputs.mode != 'deepdive'
+        if: steps.cfg.outputs.publish_mode != 'none'
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TECH_3ALHADY }}
