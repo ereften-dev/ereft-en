@@ -160,8 +160,8 @@ async function generateLongFormContent(brand, seenTopics, forcedTopic = "") {
   const primaryTag = brand.primaryHashtag || "#تكنولوجيا_على_الهادي";
 
   const prompt = `
-You are the Lead Tech Educator & YouTube Scriptwriter for "${brand.name}" (${brand.englishName}).
-We are producing a **5 to 7 minute (16:9 YouTube) Deep-Dive Explainer Video** in **natural, engaging Cairo Egyptian Arabic (عامية مصرية رايقة وسلسة ومثقفة)**.
+You are the Lead Tech Educator & High-Retention YouTube Scriptwriter for "${brand.name}" (${brand.englishName}).
+We are producing a **6 to 8 minute (16:9 YouTube) Deep-Dive Explainer Video** in **natural, engaging Cairo Egyptian Arabic (عامية مصرية رايقة وسلسة ومثقفة وشيقة)**.
 
 === ALREADY COVERED DEEP-DIVE TOPICS (DO NOT REPEAT) ===
 ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(None yet)"}
@@ -173,24 +173,22 @@ ${
     : `Pick ONE real, genuinely popular, verified AI tool or new technology that Egyptian/Arab students, freelancers, or tech-curious viewers will love learning in depth (e.g. Google NotebookLM, Perplexity AI, Cursor AI, Gamma App, Notion AI, Claude Projects, n8n Automation, Obsidian, Local LLMs with Ollama, Napkin AI). Never invent a fake tool or fake URL.`
 }
 
-=== STRICT REQUIREMENTS ===
+=== STRICT RETENTION & STRUCTURE REQUIREMENTS ===
 1. Structure the episode into **EXACTLY 5 chapters** in this exact layout order:
-   - Chapter 1 (\`layout: "overview"\`): Hook + what the tool/tech is + why everyone is talking about it. Include 4 crisp \`bullets\`.
-   - Chapter 2 (\`layout: "showcase"\`): Inside the interface / core features / how it actually works under the hood. Include 3 crisp \`bullets\`.
-   - Chapter 3 (\`layout: "steps"\`): Practical 4-step walkthrough to start using it today. Include EXACTLY 4 crisp \`bullets\` (one per step).
-   - Chapter 4 (\`layout: "proscons"\`): Honest pros vs cons & free vs paid reality. Include 3 \`pros\` and 3 \`cons\`.
-   - Chapter 5 (\`layout: "verdict"\`): Who should use it, final rating out of 10, and smooth outro CTA. Include \`verdictBadge\` (e.g. "تقييم على الهادي: 9 / 10") and 3 \`bullets\`.
-2. **Spoken script length:** Target **650 to 820 Arabic words total** across the 5 chapters (~130 to 165 words per chapter, split into 7 to 10 natural spoken sentences in \`scriptLines\` per chapter). That produces a smooth 5 to 6.5 minute YouTube video!
-3. **Voice style:**
-   - Chapter 1 opens with a strong curiosity hook in Egyptian Arabic (no generic "أهلاً بيكم في حلقة جديدة").
-   - Conversational, calm, crystal-clear Egyptian Arabic with real practical examples (students, freelancers, daily work).
-   - Chapter 5 ends with a warm YouTube CTA: "${brand.outroCta}".
-4. **On-screen text:** Keep every \`heading\` (4-8 words), \`summary\` (10-16 words), and every bullet/pro/con (5-11 words) short and scannable so it looks clean on 1920x1080.
+   - Chapter 1 (\`layout: "overview"\`): **KILLER 0-15s PATTERN-INTERRUPT HOOK** (open immediately with a bold relatable pain point, jaw-dropping benefit, or myth-busting question — NO generic "أهلاً بيكم في حلقة جديدة") + **OPEN LOOP** teasing a hidden trick or honest verdict coming in Chapter 4/5 so viewers stay till the end + what the tool/tech actually is. Include 4 crisp \`bullets\`.
+   - Chapter 2 (\`layout: "showcase"\`): Inside the interface / core features / how it actually works under the hood with concrete real-life examples. End with a 1-sentence curiosity bridge to Chapter 3. Include 3 crisp \`bullets\`.
+   - Chapter 3 (\`layout: "steps"\`): Practical 4-step walkthrough to start using it today + one pro trick most beginners miss. End with a 1-sentence bridge to the honest pros/cons. Include EXACTLY 4 crisp \`bullets\` (one per step).
+   - Chapter 4 (\`layout: "proscons"\`): Brutally honest pros vs cons & free vs paid reality (no sugarcoating). End with a 1-sentence bridge to the final verdict. Include 3 \`pros\` and 3 \`cons\`.
+   - Chapter 5 (\`layout: "verdict"\`): Pay off the open loop, clearly say who should use it (and who shouldn't), give the final rating out of 10, and close with a warm YouTube CTA: "${brand.outroCta}". Include \`verdictBadge\` (e.g. "تقييم على الهادي: 9 / 10") and 3 \`bullets\`.
+2. **Spoken script length:** Target **780 to 960 Arabic words total** across the 5 chapters (~155 to 195 words per chapter, split into 9 to 12 punchy, conversational Egyptian Arabic sentences in \`scriptLines\` per chapter). That produces a genuinely rich **6 to 8 minute** YouTube video!
+3. **Retention pacing:**
+   - Every sentence should feel like a smart friend explaining over coffee — concrete examples (مذاكرة جامعة، شغل فريلانس، تلخيص تقارير، توفير وقت), rhetorical questions ("طب ده معناه إنك مش هتحتاج...؟"), and zero robotic filler.
+4. **On-screen text:** Keep every \`heading\` (4-8 words), \`summary\` (10-16 words), and every bullet/pro/con (5-11 words) crisp and scannable on 1920x1080.
 5. **100% factual accuracy:** Only state verified features and real free-tier limits.
 6. **YouTube SEO \`socialCopy\`:**
-   - \`title\`: Strong YouTube Arabic title under 75 chars (curiosity + benefit, no hashtags).
-   - \`thumbnailHook\`: 3 to 5 punchy Arabic words for the 16:9 thumbnail (high contrast, big impact).
-   - \`description\`: Rich Egyptian Arabic YouTube description (2 short paragraphs + engagement question; chapters will be appended automatically).
+   - \`title\`: High-CTR YouTube Arabic title under 75 chars (curiosity + clear payoff, no hashtags).
+   - \`thumbnailHook\`: 3 to 5 punchy, scroll-stopping Arabic words for the 16:9 thumbnail & opening kinetic hook.
+   - \`description\`: Rich Egyptian Arabic YouTube description (2 short paragraphs + engaging question for comments; chapters will be appended automatically).
    - \`hashtags\`: ["${primaryTag}", "#تكنولوجيا", "#ذكاء_اصطناعي", ...2 specific tags].
 
 Respond ONLY with valid JSON (no markdown fences):
