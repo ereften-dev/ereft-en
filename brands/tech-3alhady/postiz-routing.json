@@ -2,7 +2,12 @@
   "brandName": "تكنولوجيا على الهادي",
   "videoFile": "reel-9x16.mp4",
   "expectedOrganizationName": "Tech 3alhady",
-  "allowedIntegrationIds": [],
+  "allowedIntegrationIds": [
+    "cmxqdbhi10089pd7d67n3pyo9",
+    "cmxqdctve008bpd7djkiwtrs4",
+    "cmxqdf6k3008fpd7d4p6nbb2g",
+    "cmxqdcuqe008dpd7dmkhyf7al"
+  ],
   "blockedAccountNamePatterns": [
     "grand",
     "pavilion",

@@ -24,6 +24,15 @@ on:
         required: false
         default: "auto"
         type: string
+      publish_mode:
+        description: "Postiz publishing mode (none = test only, draft = safe draft test, now = publish live)"
+        required: true
+        default: "draft"
+        type: choice
+        options:
+          - draft
+          - none
+          - now
 
 concurrency:
   group: tech-3alhady-factory
@@ -108,6 +117,22 @@ jobs:
           if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
           if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
           node scripts/run-tech-explainer.mjs "${ARGS[@]}"
+
+      - name: Auto-Publish to Postiz (Tech 3alhady Org Only)
+        if: inputs.mode != 'voice-samples' && inputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TECH_3ALHADY }}
+          POSTIZ_MODE: ${{ inputs.publish_mode }}
+          YOUTUBE_PRIVACY: public
+          TIKTOK_PRIVACY_LEVEL: ${{ vars.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY' }}
+        run: |
+          if [ -f outputs/.latest-job-tech-3alhady ]; then
+            JOB_DIR=$(cat outputs/.latest-job-tech-3alhady)
+            node scripts/publish-postiz.mjs "$JOB_DIR" --brand=tech-3alhady
+          else
+            echo "ℹ️ No rendered tech-3alhady video job found — skipping Postiz."
+          fi
 
       - name: Upload Test Video / Voice Samples as Artifacts
         if: always()
