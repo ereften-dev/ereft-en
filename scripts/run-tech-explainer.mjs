@@ -309,7 +309,7 @@ async function main() {
       "remotion",
       "render",
       "src/index.ts",
-      "EreftEnSegmentReel",
+      "EreftEnSegment",
       videoOutPath,
       `--props=${propsPath}`,
       "--codec=h264",
