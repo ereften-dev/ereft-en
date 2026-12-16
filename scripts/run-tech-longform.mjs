@@ -448,10 +448,17 @@ async function main() {
     Array.isArray(sc.hashtags) && sc.hashtags.length
       ? sc.hashtags
       : [brand.primaryHashtag || "#تكنولوجيا_على_الهادي", "#تكنولوجيا", "#ذكاء_اصطناعي"];
+  const brandLinks = brand.links || {};
+  const socialLinksLines = [
+    brandLinks.youtube ? `📺 تابعنا على يوتيوب: ${brandLinks.youtube}` : "",
+    brandLinks.facebook ? `📘 تابعنا على فيسبوك: ${brandLinks.facebook}` : "",
+  ].filter(Boolean);
+
   const fullYoutubeDescription = [
     fixLetters(sc.description || content.subtitle || content.title),
     content.toolUrl ? `\n🔗 رابط الأداة: ${content.toolUrl}` : "",
     `\n⏱️ فصول الحلقة:\n${ytChaptersText}`,
+    socialLinksLines.length ? `\n${socialLinksLines.join("\n")}` : "",
     `\n${hashtags.join(" ")}`,
   ]
     .filter(Boolean)

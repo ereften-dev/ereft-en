@@ -10,6 +10,13 @@
   "tagline": "أخبار وشرح التكنولوجيا والذكاء الاصطناعي ببساطة",
   "outroCta": "عشان تفهم التكنولوجيا بالراحة… تابع تكنولوجيا على الهادي",
   "regionFocus": "التكنولوجيا والذكاء الاصطناعي (للمستخدم المصري والعربي)",
+  "links": {
+    "youtube": "https://www.youtube.com/@tech3alhady",
+    "facebook": "https://www.facebook.com/tech.3alhady/",
+    "instagram": "https://www.instagram.com/tech3alhady",
+    "threads": "https://www.threads.com/@tech3alhady",
+    "tiktok": "https://www.tiktok.com/@tech3alhady"
+  },
   "colors": {
     "bgDark": "#050814",
     "bgCard": "#0C1329",
