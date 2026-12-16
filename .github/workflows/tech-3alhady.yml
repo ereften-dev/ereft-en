@@ -172,6 +172,17 @@ jobs:
             echo "ℹ️ No rendered tech-3alhady video job found — skipping Postiz."
           fi
 
+      - name: Verify All Platforms & Safe Delayed Retry (Long-Form Auto-Cleanup)
+        if: steps.cfg.outputs.mode == 'deepdive' && steps.cfg.outputs.publish_mode == 'now'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TECH_3ALHADY }}
+        run: |
+          if [ -f outputs/.latest-job-tech-3alhady ]; then
+            JOB_DIR=$(cat outputs/.latest-job-tech-3alhady)
+            node scripts/verify-and-retry-postiz.mjs "$JOB_DIR" --wait-sec=180 --retry-delay-min=45 --cleanup-on-success
+          fi
+
       - name: Upload Video as Artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -185,7 +196,8 @@ jobs:
             outputs/tech-3alhady-*/youtube-chapters.txt
             outputs/tech-3alhady-*/social-copy.md
             outputs/tech-3alhady-*/social-copy.json
-          retention-days: 5
+            outputs/tech-3alhady-*/postiz-verify.json
+          retention-days: 2
           if-no-files-found: ignore
 
       - name: Commit updated tech-3alhady state to prevent duplicates
