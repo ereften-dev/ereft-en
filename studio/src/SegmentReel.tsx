@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { SegmentReelProps, SegmentRow } from "./types";
 import {
   BODY_FONT,
@@ -493,10 +493,13 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
         >
           <div
             style={{
-              width: 50,
-              height: 50,
+              width: 54,
+              height: 54,
+              flex: "0 0 auto",
               borderRadius: "50%",
-              backgroundColor: T.accent,
+              overflow: "hidden",
+              backgroundColor: props.brandLogo ? "#050814" : T.accent,
+              border: props.brandLogo ? `2px solid ${T.accent}` : "none",
               color: T.onAccent,
               display: "flex",
               alignItems: "center",
@@ -506,7 +509,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
               fontWeight: 900,
             }}
           >
-            {props.brandMark || "؟"}
+            {props.brandLogo ? <Img src={staticFile(props.brandLogo)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : (props.brandMark || "؟")}
           </div>
           <span style={{ fontFamily: DISPLAY_FONT, fontSize: props.brandName.length > 14 ? 26 : 34, fontWeight: 900, whiteSpace: "nowrap" }}>
             {props.brandName}
@@ -625,7 +628,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 10, backgroundColor: "rgba(255,255,255,0.12)" }}>
         <div style={{ width: `${progressPct}%`, height: "100%", backgroundColor: T.accent }} />
       </div>
-      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} mark={props.brandMark || "؟"} theme={T} />
+      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} mark={props.brandMark || "؟"} logo={props.brandLogo} theme={T} />
       {frame < COVER_INTRO_FRAMES ? <SegmentCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>

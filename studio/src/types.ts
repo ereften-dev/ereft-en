@@ -22,6 +22,7 @@ export type NewsReelProps = {
   brandName: string;
   brandStyle?: "default" | "cyber-tech";
   brandMark?: string;
+  brandLogo?: string;
   tagline: string;
   outroCta: string;
   category: string;
@@ -104,6 +105,7 @@ export type SegmentReelProps = {
   brandName: string;
   brandStyle?: "default" | "cyber-tech";
   brandMark?: string;
+  brandLogo?: string;
   tagline: string;
   outroCta: string;
   segmentLabel: string;
