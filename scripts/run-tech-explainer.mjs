@@ -278,10 +278,20 @@ async function main() {
   });
 
   const sc = content.socialCopy || {};
+  const brandLinks = brand.links || {};
+  const channelFooter = [
+    brandLinks.youtube ? `📺 الفيديوهات الطويلة على يوتيوب: ${brandLinks.youtube}` : "",
+    brandLinks.facebook ? `📘 تابعنا على فيسبوك: ${brandLinks.facebook}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const baseCaption = fixLetters(sc.caption || content.title);
+  const fullCaption = channelFooter ? `${baseCaption}\n\n${channelFooter}`.trim() : baseCaption;
+
   const socialBundle = {
     jobId,
     title: fixLetters(sc.title || content.title),
-    caption: fixLetters(sc.caption || content.title),
+    caption: fullCaption,
     shortCaption: fixLetters(sc.shortCaption || sc.caption || content.title),
     hashtags: Array.isArray(sc.hashtags) && sc.hashtags.length ? sc.hashtags : [brand.primaryHashtag || "#تكنولوجيا_على_الهادي"],
   };

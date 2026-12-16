@@ -196,11 +196,22 @@ async function main() {
   });
 
   // Save social copy bundle (JSON + readable Markdown)
+  const brandLinks = brand.links || {};
+  const channelFooter = [
+    brandLinks.youtube ? `📺 الفيديوهات الطويلة على يوتيوب: ${brandLinks.youtube}` : "",
+    brandLinks.facebook ? `📘 تابعنا على فيسبوك: ${brandLinks.facebook}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const baseCaption = scripted.socialCopy?.caption || "";
+  const fullCaption = channelFooter ? `${baseCaption}\n\n${channelFooter}`.trim() : baseCaption;
+
   const socialBundle = {
     jobId,
     sourceName: scripted.sourceItem.sourceName,
     sourceUrl: scripted.sourceItem.url,
     ...scripted.socialCopy,
+    caption: fullCaption,
   };
   writeJson(path.join(outputDir, "social-copy.json"), socialBundle);
   const md = [
