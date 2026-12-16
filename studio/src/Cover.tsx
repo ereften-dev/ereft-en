@@ -98,19 +98,9 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(180deg, rgba(11,15,25,0.85) 0%, rgba(11,15,25,0.35) 36%, rgba(11,15,25,0.92) 78%, rgba(11,15,25,0.98) 100%)",
-        }}
-      />
-
-      {/* Decorative accent border */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 28,
-          borderRadius: 36,
-          border: `4px solid ${accent}`,
-          opacity: 0.55,
-          pointerEvents: "none",
+            props.brandStyle === "cyber-tech"
+              ? "linear-gradient(180deg, rgba(5,8,20,0.82) 0%, rgba(5,8,20,0.28) 38%, rgba(5,8,20,0.92) 78%, rgba(5,8,20,0.98) 100%)"
+              : "linear-gradient(180deg, rgba(11,15,25,0.85) 0%, rgba(11,15,25,0.35) 36%, rgba(11,15,25,0.92) 78%, rgba(11,15,25,0.98) 100%)",
         }}
       />
 
@@ -123,11 +113,14 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
             backgroundColor: props.categoryBg || C.red,
             color: props.categoryFg || C.white,
             padding: "14px 32px",
-            borderRadius: 999,
+            borderRadius: props.brandStyle === "cyber-tech" ? 18 : 999,
             fontFamily: DISPLAY_FONT,
             fontSize: 34,
             fontWeight: 900,
-            boxShadow: "0 12px 30px rgba(0,0,0,0.5)",
+            boxShadow:
+              props.brandStyle === "cyber-tech"
+                ? `0 10px 28px rgba(0,0,0,0.45), 0 0 24px rgba(${T.glow},0.28)`
+                : "0 12px 30px rgba(0,0,0,0.5)",
           }}
         >
           {props.category}
@@ -135,42 +128,91 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
       </div>
 
       {/* Center Punchy Headline / Hook */}
-      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 24, overflow: "hidden" }}>
-        <div
-          style={{
-            width: 140,
-            height: 12,
-            borderRadius: 6,
-            backgroundColor: accent,
-          }}
-        />
-        <div
-          style={{
-            fontFamily: DISPLAY_FONT,
-            fontSize: coverText.length > 52 ? 78 : 92,
-            fontWeight: 900,
-            lineHeight: 1.24,
-            color: C.white,
-            textShadow: "0 12px 38px rgba(0,0,0,0.85)",
-          }}
-        >
-          {coverText}
-        </div>
-        {props.hook && props.headline && props.hook !== props.headline ? (
+      {props.brandStyle === "cyber-tech" ? (
+        <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", overflow: "hidden" }}>
           <div
             style={{
-              fontFamily: BODY_FONT,
-              fontSize: 40,
-              fontWeight: 700,
-              color: T.accent,
-              lineHeight: 1.35,
-              textShadow: "0 6px 20px rgba(0,0,0,0.85)",
+              backgroundColor: "rgba(12,19,41,0.82)",
+              border: `2px solid rgba(${T.glow},0.42)`,
+              borderTop: `8px solid ${accent}`,
+              borderRadius: 28,
+              padding: "44px 40px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 24,
+              boxShadow: `0 24px 64px rgba(0,0,0,0.6), 0 0 40px rgba(${T.glow},0.14)`,
             }}
           >
-            {props.headline}
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <span style={{ width: 14, height: 14, borderRadius: "50%", backgroundColor: accent, boxShadow: `0 0 14px ${accent}` }} />
+              <span style={{ fontFamily: BODY_FONT, fontSize: 30, fontWeight: 700, color: accent }}>تحديث تكنولوجيا</span>
+            </div>
+            <div
+              style={{
+                fontFamily: DISPLAY_FONT,
+                fontSize: coverText.length > 52 ? 68 : 80,
+                fontWeight: 900,
+                lineHeight: 1.26,
+                color: C.white,
+              }}
+            >
+              {coverText}
+            </div>
+            {props.hook && props.headline && props.hook !== props.headline ? (
+              <div
+                style={{
+                  fontFamily: BODY_FONT,
+                  fontSize: 36,
+                  fontWeight: 600,
+                  color: "#CBD5E1",
+                  lineHeight: 1.4,
+                  borderRight: `5px solid #8B5CF6`,
+                  paddingRight: 20,
+                }}
+              >
+                {props.headline}
+              </div>
+            ) : null}
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : (
+        <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 24, overflow: "hidden" }}>
+          <div
+            style={{
+              width: 140,
+              height: 12,
+              borderRadius: 6,
+              backgroundColor: accent,
+            }}
+          />
+          <div
+            style={{
+              fontFamily: DISPLAY_FONT,
+              fontSize: coverText.length > 52 ? 78 : 92,
+              fontWeight: 900,
+              lineHeight: 1.24,
+              color: C.white,
+              textShadow: "0 12px 38px rgba(0,0,0,0.85)",
+            }}
+          >
+            {coverText}
+          </div>
+          {props.hook && props.headline && props.hook !== props.headline ? (
+            <div
+              style={{
+                fontFamily: BODY_FONT,
+                fontSize: 40,
+                fontWeight: 700,
+                color: T.accent,
+                lineHeight: 1.35,
+                textShadow: "0 6px 20px rgba(0,0,0,0.85)",
+              }}
+            >
+              {props.headline}
+            </div>
+          ) : null}
+        </div>
+      )}
 
       {/* Bottom Tagline */}
       <div
@@ -209,16 +251,6 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
         style={{
           background:
             `radial-gradient(circle at 50% 30%, rgba(${T.glow},0.16) 0%, rgba(0,0,0,0.72) 62%, rgba(0,0,0,0.9) 100%)`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          inset: 28,
-          borderRadius: 36,
-          border: `4px solid ${T.accent}`,
-          opacity: 0.55,
-          pointerEvents: "none",
         }}
       />
 
