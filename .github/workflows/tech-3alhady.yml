@@ -27,6 +27,7 @@ on:
           - whatis
           - compare
           - techtip
+          - deepdive
       custom_topic:
         description: "Optional custom tech news or explainer topic"
         required: false
@@ -57,7 +58,7 @@ permissions:
 jobs:
   tech-3alhady:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     steps:
       - name: Resolve run mode
@@ -138,8 +139,22 @@ jobs:
           if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
           node scripts/run-tech-explainer.mjs "${ARGS[@]}"
 
+      - name: Run Long-Form 16:9 Deep-Dive Video (Manual Review Only — No Publish)
+        if: steps.cfg.outputs.mode == 'deepdive'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          TOPIC: ${{ inputs.custom_topic }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          ARGS=("--brand=tech-3alhady" "--concurrency=2")
+          if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
+          if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
+          node scripts/run-tech-longform.mjs "${ARGS[@]}"
+
       - name: Auto-Publish to Postiz (Tech 3alhady Org Only)
-        if: steps.cfg.outputs.publish_mode != 'none'
+        if: steps.cfg.outputs.publish_mode != 'none' && steps.cfg.outputs.mode != 'deepdive'
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TECH_3ALHADY }}
@@ -162,6 +177,9 @@ jobs:
           path: |
             outputs/tech-3alhady-*/reel-9x16.mp4
             outputs/tech-3alhady-*/cover.png
+            outputs/tech-3alhady-*/video-16x9.mp4
+            outputs/tech-3alhady-*/thumbnail-16x9.png
+            outputs/tech-3alhady-*/youtube-chapters.txt
             outputs/tech-3alhady-*/social-copy.md
             outputs/tech-3alhady-*/social-copy.json
           retention-days: 5
@@ -171,7 +189,7 @@ jobs:
         run: |
           git config user.name "Ereft En Factory Bot"
           git config user.email "bot@ereft-en.local"
-          git add brands/tech-3alhady/state/seen-news.json brands/tech-3alhady/state/seen-topics.json
+          git add brands/tech-3alhady/state/seen-news.json brands/tech-3alhady/state/seen-topics.json brands/tech-3alhady/state/seen-longform.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(tech-3alhady): record published item [skip ci]"
             git pull --rebase --autostash origin main
