@@ -142,7 +142,7 @@ jobs:
       - name: Run Long-Form 16:9 Deep-Dive Video (Manual Review Only — No Publish)
         if: steps.cfg.outputs.mode == 'deepdive'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_LONGFORM || secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           TOPIC: ${{ inputs.custom_topic }}
