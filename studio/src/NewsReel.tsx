@@ -570,11 +570,11 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
           textAlign: "center",
         }}
       >
-        <div style={{ position: "relative", width: 230, height: 230, marginBottom: 40 }}>
+        <div style={{ position: "relative", width: brandLogoFile ? 345 : 230, height: brandLogoFile ? 345 : 230, marginBottom: 42 }}>
           <div
             style={{
               position: "absolute",
-              inset: -26,
+              inset: brandLogoFile ? -32 : -26,
               borderRadius: "50%",
               border: `4px dashed rgba(${theme.glow},0.55)`,
               transform: `rotate(${f * 2}deg) scale(${logo})`,

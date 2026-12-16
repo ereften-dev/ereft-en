@@ -424,11 +424,17 @@ const HeadlineRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ ro
       </div>
       <div
         style={{
+          flex: 1,
+          minWidth: 0,
           fontFamily: DISPLAY_FONT,
-          fontSize: (row.text || "").length > 34 ? 38 : 44,
+          fontSize: (row.text || "").length > 52 ? 32 : (row.text || "").length > 34 ? 36 : 42,
           fontWeight: 800,
           color: C.white,
-          lineHeight: 1.3,
+          lineHeight: 1.28,
+          display: "-webkit-box",
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
         }}
       >
         {row.text}
