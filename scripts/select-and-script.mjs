@@ -1,5 +1,6 @@
 import path from "node:path";
 import { ROOT, readJson, fetchGeminiContent } from "./lib/env.mjs";
+import { resolveBrand } from "./lib/brand.mjs";
 
 /**
  * Uses Gemini to:
@@ -15,7 +16,16 @@ const MAX_CANDIDATES = 30;
  * Owner 2026-12-06: Egypt first. Up to 30 news go to Gemini, newest first,
  * with at least 18 places kept for Egyptian channels when they have news.
  */
-export function pickCandidates(candidates) {
+export function pickCandidates(candidates, niche = "news") {
+  if (niche === "tech") {
+    const ar = candidates.filter((c) => c.region === "tech-ar");
+    const global = candidates.filter((c) => c.region !== "tech-ar");
+    const chosen = [...ar.slice(0, 15), ...global.slice(0, MAX_CANDIDATES - Math.min(15, ar.length))];
+    const rest = candidates.filter((c) => !chosen.includes(c));
+    return [...chosen, ...rest]
+      .slice(0, MAX_CANDIDATES)
+      .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+  }
   const egypt = candidates.filter((c) => c.region === "egypt");
   const other = candidates.filter((c) => c.region !== "egypt");
   const chosen = [...egypt.slice(0, 18), ...other.slice(0, MAX_CANDIDATES - Math.min(18, egypt.length))];
@@ -136,7 +146,7 @@ export function confirmingSources(chosen, others) {
  * Run 5: Gemini wrote "catption" instead of "caption", so the long caption was empty.
  * Every field falls back to a close one, so no caption is ever empty.
  */
-export function cleanSocialCopy(raw, headline) {
+export function cleanSocialCopy(raw, headline, defaultHashtags = ["#عرفت_إن", "#أخبار_مصر"]) {
   const sc = raw && typeof raw === "object" ? raw : {};
   const pick = (re) => {
     const key = Object.keys(sc).find((k) => re.test(k) && typeof sc[k] === "string" && sc[k].trim());
@@ -144,7 +154,7 @@ export function cleanSocialCopy(raw, headline) {
   };
   const shortCaption = String(sc.shortCaption || "").trim() || pick(/short/i);
   const caption = String(sc.caption || "").trim() || pick(/^(?!short)c\w*p\w*tion$|^(?!short).*cap/i) || shortCaption || headline;
-  const hashtags = Array.isArray(sc.hashtags) && sc.hashtags.length ? sc.hashtags : ["#عرفت_إن", "#أخبار_مصر"];
+  const hashtags = Array.isArray(sc.hashtags) && sc.hashtags.length ? sc.hashtags : defaultHashtags;
   return {
     title: String(sc.title || "").trim() || headline,
     caption,
@@ -153,26 +163,96 @@ export function cleanSocialCopy(raw, headline) {
   };
 }
 
-export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = []) {
+function buildTechNewsPrompt(brand, recentHeadlines, topCandidates) {
+  const primaryTag = brand.primaryHashtag || "#تكنولوجيا_على_الهادي";
+  const cats = ["ذكاء اصطناعي", "موبايلات", "شركات تك", "أمن سيبراني", "تطبيقات"];
+  return `
+You are the Tech Editor & Egyptian Arabic Scriptwriter for the short-form channel "${brand.name}" (${brand.englishName}) — simplifying technology, AI, smartphones, apps, and digital safety for Egyptian and Arab viewers.
+
+=== RECENTLY PUBLISHED HEADLINES (DO NOT REPEAT THESE STORIES) ===
+${recentHeadlines.length ? recentHeadlines.map((h, i) => `${i + 1}. ${h}`).join("\n") : "(None yet)"}
+
+=== CANDIDATE TECH ITEMS (Arabic & English) ===
+${JSON.stringify(topCandidates, null, 2)}
+
+=== YOUR TASK ===
+1. Pick the SINGLE best, freshest, most interesting tech/AI/smartphone/app/cybersecurity story for everyday users in Egypt and the Arab world.
+   - PREFER: major AI tools/updates (OpenAI, Google Gemini, Meta, Anthropic, Apple Intelligence), useful WhatsApp/Instagram/iPhone/Android updates, major phone launches, important cybersecurity/privacy warnings, or big consumer tech breakthroughs.
+   - AVOID: obscure B2B enterprise deals, boring earnings calls, minor gadget deals in the US only, ads, sponsored promos, or anything semantically duplicating RECENTLY PUBLISHED HEADLINES.
+   - Strongly prefer items that have image/video media when quality is similar.
+   - If ALL candidates are duplicates or irrelevant, return { "skip": true, "reason": "..." }.
+
+2. Write a clear, friendly, energetic short-form script in **light, natural Cairo Egyptian Arabic (عامية مصرية خفيفة وسهلة)** — translate English source items accurately into natural Egyptian Arabic:
+   - FIRST LINE IS THE MAIN FACT/UPDATE AT ONCE (5 to 10 words, viewers leave in 2 seconds): e.g. "واتساب نزل ميزة جديدة بتحمي رسايلك بالذكاء الاصطناعي." or "جوجل حدثت جيميناي عشان يعمل مهامك على الموبايل لوحده.". NEVER start with a greeting, "خبر مهم", or "عرفت إن".
+   - Explain the fact simply ("على الهادي") so even a non-technical person gets why it matters, WITHOUT inventing any spec, price, release date, or feature not written in the item (STRICTLY FACT-LOCKED).
+   - Keep well-known English tech names pronounced naturally in Arabic script where helpful (e.g. "أبل", "جوجل", "سامسونج", "واتساب", "آيفون", "أندرويد", "الذكاء الاصطناعي").
+   - Length: 25 to 65 Arabic words (2 to 5 short spoken lines of 6-14 words each, plus the final CTA line).
+   - End with the CTA as its own final line: "${brand.outroCta}"
+
+3. Choose ONE category from: ${cats.map((c) => `"${c}"`).join(", ")}.
+4. "visualKeywords": 2-3 simple English words for a sleek TECH stock background video if needed, e.g. "futuristic microchip neon", "smartphone glowing dark", "artificial intelligence circuit", "cybersecurity code screen". Never landmarks or people.
+5. HOOK: 3 to 7 words stating the core tech update/fact in Egyptian Arabic (if there is a key number in the item, include it in Western digits).
+6. ENGAGEMENT QUESTION: one short Egyptian Arabic question (4-10 words, ending with "؟") asking viewers their opinion, e.g. "هتجرب الميزة الجديدة دي ولا لأ؟".
+7. KEY NUMBER: if the item has a standout spec/price/percentage/billion-dollar number written in the text, return {"value": number, "prefix": "", "suffix": "جيجا"|"%"|"مليار دولار"|..., "label": "2-6 Arabic words"}; otherwise null.
+8. "location": always null for tech stories.
+9. Write social copy in Egyptian Arabic (never mention the source site name):
+   - "title": YouTube Shorts search-friendly Egyptian Arabic title under 70 chars (no hashtags, no emoji, no clickbait).
+   - "caption": engaging Egyptian Arabic summary + question for comments.
+   - "shortCaption": Threads post in casual Egyptian Arabic (1-2 sentences + specific question, under 220 chars, no hashtags).
+   - "hashtags": start with "${primaryTag}", then 2-3 relevant Arabic tech hashtags like "#تكنولوجيا", "#ذكاء_اصطناعي".
+
+Respond ONLY with valid JSON matching this exact schema (no markdown fences):
+{
+  "skip": false,
+  "selectedIndex": 0,
+  "category": "ذكاء اصطناعي",
+  "isBreaking": false,
+  "confirmingIndexes": [],
+  "hook": "المعلومة التقنية في 3 لـ 7 كلمات",
+  "engagementQuestion": "سؤال للتعليقات؟",
+  "keyNumber": null,
+  "location": null,
+  "headline": "عنوان قصير وواضح من 5 لـ 10 كلمات",
+  "subheadline": "جملة توضيحية قصيرة سطر واحد",
+  "tickerText": "ملخص تقني قصير في جملة واحدة",
+  "visualKeywords": "futuristic ai microchip neon",
+  "scriptLines": [
+    "المعلومة الأهم فوراً.",
+    "...",
+    "${brand.outroCta}"
+  ],
+  "socialCopy": {
+    "title": "عنوان يوتيوب بحثي أقل من 70 حرف",
+    "caption": "كابشن جذاب بالعامية المصرية + سؤال للتعليقات",
+    "shortCaption": "بوست Threads بالعامية المصرية + سؤال محدد أقل من 220 حرف",
+    "hashtags": ["${primaryTag}", "#تكنولوجيا", "#ذكاء_اصطناعي"]
+  }
+}
+`.trim();
+}
+
+export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = [], brandCtx = null) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is missing. Add it to .env or GitHub Secrets.");
   }
 
-  const brand = readJson(path.join(ROOT, "config", "brand.json"));
+  const ctx = brandCtx || resolveBrand();
+  const brand = ctx.brand || readJson(path.join(ROOT, "config", "brand.json"));
+  const niche = brand.niche || "news";
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   const isManual = Boolean(manualNews && manualNews.trim());
   if (excludeIds.length) candidates = candidates.filter((c) => !excludeIds.includes(c.id));
-  const shown = isManual ? [] : pickCandidates(candidates);
+  const shown = isManual ? [] : pickCandidates(candidates, niche);
   const topCandidates = isManual
     ? [
         {
           index: 0,
           id: `manual:${Date.now()}`,
-          sourceName: "تحرير عرفت إن؟",
+          sourceName: `تحرير ${brand.name}`,
           sourceType: "manual",
-          region: "egypt",
+          region: niche === "tech" ? "tech-ar" : "egypt",
           publishedAt: new Date().toISOString(),
           title: manualNews.slice(0, 120),
           text: manualNews,
@@ -197,7 +277,7 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
     return null;
   }
 
-  const prompt = `
+  const prompt = niche === "tech" ? buildTechNewsPrompt(brand, recentHeadlines, topCandidates) : `
 You are the Executive News Producer & Egyptian Arabic Scriptwriter for the viral short-form news channel "${brand.name}" (${brand.englishName}) covering Egypt & the Middle East.
 
 === RECENTLY PUBLISHED HEADLINES (DO NOT REPEAT THESE STORIES) ===
@@ -310,7 +390,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     : shown[parsed.selectedIndex] || shown[0];
 
   const itemText = `${chosen.title}\n${chosen.text}`;
-  let isBreaking = Boolean(parsed.isBreaking) || parsed.category === "عاجل";
+  let isBreaking = niche === "tech" ? false : Boolean(parsed.isBreaking) || parsed.category === "عاجل";
   let confirmedBy = [];
   if (isBreaking && !isManual) {
     const pointed = (Array.isArray(parsed.confirmingIndexes) ? parsed.confirmingIndexes : []).map((i) => shown[i]);
@@ -324,8 +404,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   }
   const keyNumber = checkKeyNumber(parsed.keyNumber, itemText);
   if (parsed.keyNumber && !keyNumber) console.log(`ℹ️  Number card dropped (not found in the item): ${JSON.stringify(parsed.keyNumber)}`);
-  const location = checkLocation(parsed.location, itemText);
-  if (parsed.location && !location) console.log(`ℹ️  Map dropped (place not in the item or outside the map): ${JSON.stringify(parsed.location)}`);
+  const location = niche === "tech" ? null : checkLocation(parsed.location, itemText);
+  if (niche !== "tech" && parsed.location && !location) console.log(`ℹ️  Map dropped (place not in the item or outside the map): ${JSON.stringify(parsed.location)}`);
   const hook = checkHook(parsed.hook, itemText);
   if (parsed.hook && !hook) console.log(`ℹ️  Opening text dropped (too long, or a number that is not in the item): ${parsed.hook}`);
   const asQuestion = (q, maxWords) => {
@@ -333,8 +413,12 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     if (!t || t.split(/\s+/).length > maxWords) return "";
     return `${t}؟`;
   };
-  let category = parsed.category || "مصر";
-  if (!isBreaking && category === "عاجل") category = chosen.region === "egypt" ? "مصر" : "الشرق الأوسط";
+  const defaultCat = niche === "tech" ? "تكنولوجيا" : "مصر";
+  let category = parsed.category || defaultCat;
+  if (!isBreaking && category === "عاجل") category = niche === "tech" ? "ذكاء اصطناعي" : chosen.region === "egypt" ? "مصر" : "الشرق الأوسط";
+  const defaultTags = niche === "tech"
+    ? [brand.primaryHashtag || "#تكنولوجيا_على_الهادي", "#تكنولوجيا", "#ذكاء_اصطناعي"]
+    : ["#عرفت_إن", "#أخبار_مصر"];
 
   return {
     sourceItem: chosen,
@@ -348,8 +432,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     headline: parsed.headline || chosen.title,
     subheadline: parsed.subheadline || "",
     tickerText: parsed.tickerText || parsed.headline || chosen.title,
-    visualKeywords: parsed.visualKeywords || "middle east breaking news city",
+    visualKeywords: parsed.visualKeywords || (niche === "tech" ? "futuristic microchip neon technology" : "middle east breaking news city"),
     scriptLines: (Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : []).map((l, i) => (i === 0 ? stripOpener(l) : l)),
-    socialCopy: cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title),
+    socialCopy: cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title, defaultTags),
   };
 }

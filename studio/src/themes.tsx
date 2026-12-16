@@ -150,6 +150,20 @@ const STORY: SegTheme = {
   card: "rgba(26,16,54,0.92)",
 };
 
+const CYBER_TECH: SegTheme = {
+  accent: "#00E5FF",
+  onAccent: "#050814",
+  glow: "0,229,255",
+  spotA: "rgba(0,229,255,0.28)",
+  spotB: "rgba(139,92,246,0.34)",
+  base: ["#050814", "#0B122B", "#040712"],
+  pattern: "grid",
+  mark: "⚡",
+  titleAlign: "right",
+  radius: 20,
+  card: "rgba(12,19,41,0.88)",
+};
+
 /** Segment type (config/segments.json key) -> look. Unknown types keep the brand gold. */
 const BY_TYPE: Record<string, SegTheme> = {
   prices: MONEY,
@@ -172,11 +186,16 @@ const BY_TYPE: Record<string, SegTheme> = {
   top5: STORY,
   trends: { ...STORY, accent: "#F472B6", glow: "244,114,182", mark: "#" },
   quiz: { ...STORY, titleAlign: "center" },
-
+  "cyber-tech": CYBER_TECH,
+  "cyber-whatis": CYBER_TECH,
+  "cyber-compare": { ...CYBER_TECH, accent: "#A855F7", onAccent: "#FFFFFF", glow: "168,85,247", spotA: "rgba(168,85,247,0.34)", spotB: "rgba(0,229,255,0.24)", mark: "⇄" },
+  "cyber-tip": { ...CYBER_TECH, accent: "#22C55E", onAccent: "#050814", glow: "34,197,94", spotA: "rgba(34,197,94,0.28)", spotB: "rgba(0,229,255,0.24)", pattern: "dots", mark: "⚡" },
 };
 
 export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;
+export const brandThemeFor = (style?: string): SegTheme => (style === "cyber-tech" ? CYBER_TECH : GOLD);
 
 export const SegThemeContext = React.createContext<SegTheme>(GOLD);
 export const useSegTheme = () => React.useContext(SegThemeContext);
 export const BRAND_THEME = GOLD;
+export { CYBER_TECH };

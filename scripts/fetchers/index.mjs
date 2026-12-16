@@ -10,8 +10,10 @@ import { fetchApifySource } from "./apify.mjs";
  * options.maxAgeHours: override the age limit in config/sources.json.
  */
 export async function fetchAllFreshNews(options = {}) {
-  const cfg = readJson(path.join(ROOT, "config", "sources.json"), { sources: [] });
-  const state = readJson(path.join(ROOT, "state", "seen-news.json"), {
+  const sourcesPath = options.sourcesFile || path.join(ROOT, "config", "sources.json");
+  const seenNewsPath = options.seenNewsFile || path.join(ROOT, "state", "seen-news.json");
+  const cfg = readJson(sourcesPath, { sources: [] });
+  const state = readJson(seenNewsPath, {
     seenIds: [],
     recentHeadlines: [],
   });

@@ -1,0 +1,86 @@
+{
+  "name": "تكنولوجيا على الهادي",
+  "englishName": "Tech 3alhady",
+  "slug": "tech-3alhady",
+  "niche": "tech",
+  "stylePreset": "cyber-tech",
+  "mark": "⚡",
+  "primaryHashtag": "#تكنولوجيا_على_الهادي",
+  "tagline": "أخبار وشرح التكنولوجيا والذكاء الاصطناعي ببساطة",
+  "outroCta": "عشان تفهم التكنولوجيا بالراحة… تابع تكنولوجيا على الهادي",
+  "regionFocus": "التكنولوجيا والذكاء الاصطناعي (للمستخدم المصري والعربي)",
+  "colors": {
+    "bgDark": "#050814",
+    "bgCard": "#0C1329",
+    "accentRed": "#8B5CF6",
+    "accentGold": "#00E5FF",
+    "textPrimary": "#F8FAFC",
+    "textMuted": "#94A3B8"
+  },
+  "categories": {
+    "ذكاء اصطناعي": {
+      "bg": "#8B5CF6",
+      "fg": "#FFFFFF"
+    },
+    "موبايلات": {
+      "bg": "#00E5FF",
+      "fg": "#050814"
+    },
+    "شركات تك": {
+      "bg": "#3B82F6",
+      "fg": "#FFFFFF"
+    },
+    "أمن سيبراني": {
+      "bg": "#F43F5E",
+      "fg": "#FFFFFF"
+    },
+    "تطبيقات": {
+      "bg": "#10B981",
+      "fg": "#050814"
+    },
+    "شرح على الهادي": {
+      "bg": "#06B6D4",
+      "fg": "#050814"
+    },
+    "الفرق بين": {
+      "bg": "#A855F7",
+      "fg": "#FFFFFF"
+    },
+    "نصيحة على الهادي": {
+      "bg": "#22C55E",
+      "fg": "#050814"
+    }
+  },
+  "voice": {
+    "engine": "gemini",
+    "model": "gemini-3.8-flash-lite-tts",
+    "voices": [
+      "Puck",
+      "Zephyr"
+    ],
+    "defaultVoice": "Puck",
+    "edgeFallbackVoice": "ar-EG-ShakirNeural",
+    "speed": 1.12,
+    "note": "Male + female energetic voices alternating (distinct from ereft-en's Autonoe/Gacrux). Owner can run voice-samples --brand=tech-3alhady to pick final pair.",
+    "voiceModels": {
+      "Puck": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Zephyr": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ]
+    }
+  },
+  "video": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "minDurationSec": 14,
+    "maxDurationSec": 55,
+    "outroSec": 2.4
+  }
+}

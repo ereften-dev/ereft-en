@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
+import { resolveBrand } from "./lib/brand.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
 import { selectAndScriptNews } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
@@ -12,6 +13,7 @@ loadEnvFile();
 
 function parseArgs(argv) {
   const args = {
+    brand: process.env.BRAND || "ereft-en",
     manualNews: "",
     voice: "auto",
     concurrency: "2",
@@ -19,7 +21,8 @@ function parseArgs(argv) {
     preflight: false,
   };
   for (const arg of argv.slice(2)) {
-    if (arg.startsWith("--manual-news=")) args.manualNews = arg.slice("--manual-news=".length);
+    if (arg.startsWith("--brand=")) args.brand = arg.slice("--brand=".length);
+    else if (arg.startsWith("--manual-news=")) args.manualNews = arg.slice("--manual-news=".length);
     else if (arg.startsWith("--voice=")) args.voice = arg.slice("--voice=".length);
     else if (arg.startsWith("--concurrency=")) args.concurrency = arg.slice("--concurrency=".length);
     else if (arg === "--dry-run") args.dryRun = true;
@@ -44,13 +47,17 @@ function formatCairoDate() {
 
 async function main() {
   const args = parseArgs(process.argv);
-  const brand = readJson(path.join(ROOT, "config", "brand.json"));
-  const statePath = path.join(ROOT, "state", "seen-news.json");
+  const brandCtx = resolveBrand(args.brand);
+  const brand = brandCtx.brand;
+  const statePath = brandCtx.seenNewsFile;
   const state = readJson(statePath, { seenIds: [], recentHeadlines: [], lastRunAt: null });
 
   let candidates = [];
   if (!args.manualNews) {
-    const fetched = await fetchAllFreshNews();
+    const fetched = await fetchAllFreshNews({
+      sourcesFile: brandCtx.sourcesFile,
+      seenNewsFile: brandCtx.seenNewsFile,
+    });
     candidates = fetched.fresh;
     if (args.preflight) {
       const hasNews = candidates.length > 0;
@@ -76,13 +83,13 @@ async function main() {
   }
 
   // 1. Select best story & generate Egyptian Arabic script
-  let scripted = await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews);
+  let scripted = await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [], brandCtx);
   // Breaking news reported by one channel only is not used (owner 2026-12-06):
   // ask Gemini once more without that story.
   if (scripted?.unconfirmedBreakingId) {
     scripted = await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [
       scripted.unconfirmedBreakingId,
-    ]);
+    ], brandCtx);
     if (scripted?.unconfirmedBreakingId) scripted = null;
   }
   if (!scripted) {
@@ -90,7 +97,8 @@ async function main() {
     return;
   }
 
-  const jobId = `news-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
+  const jobPrefix = brandCtx.isDefault ? "news" : `${brandCtx.slug}-news`;
+  const jobId = `${jobPrefix}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
   const outputDir = path.join(ROOT, "outputs", jobId);
   fs.mkdirSync(outputDir, { recursive: true });
 
@@ -138,9 +146,11 @@ async function main() {
   );
 
   // 4. Build Remotion props & save metadata
-  const catStyle = brand.categories?.[scripted.category] || { bg: "#E63946", fg: "#FFFFFF" };
+  const catStyle = brand.categories?.[scripted.category] || { bg: brand.colors?.accentRed || "#E63946", fg: "#FFFFFF" };
   const remotionProps = {
     brandName: brand.name,
+    brandStyle: brand.stylePreset || "default",
+    brandMark: brand.mark || "؟",
     tagline: brand.tagline,
     outroCta: brand.outroCta,
     category: scripted.category,
@@ -279,7 +289,7 @@ async function main() {
 
     // Mark latest job for Postiz publisher
     fs.writeFileSync(
-      path.join(ROOT, "outputs", ".latest-job"),
+      brandCtx.latestJobFile,
       path.relative(ROOT, outputDir).replace(/\\/g, "/"),
       "utf8"
     );
@@ -299,7 +309,7 @@ async function main() {
       recentHeadlines: nextHeadlines,
       lastRunAt: new Date().toISOString(),
     });
-    console.log(`💾 Updated state/seen-news.json`);
+    console.log(`💾 Updated ${path.relative(ROOT, statePath)}`);
   } else {
     console.log("🧪 Dry run complete — skipped Remotion render & state update.");
   }

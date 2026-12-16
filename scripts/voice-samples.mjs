@@ -23,15 +23,36 @@ const FEMALE_VOICES = [
   "Erinome", "Laomedeia", "Achernar", "Gacrux", "Pulcherrima", "Vindemiatrix", "Sulafat",
 ];
 
-const SAMPLE = [
-  "عرفت إن سعر جرام الدهب عيار 21 النهاردة وصل 5757 جنيه؟",
-  "والدولار بقى بـ 53 جنيه و92 قرش.",
-  "يعني لو ناوي تشتري شبكة، الأحسن تستنى شوية وتتابع الأسعار.",
-  "عشان تبقى أول واحد يعرف… تابع عرفت إن؟",
-].join(" ");
+// Energetic male + female voices for tech-3alhady (excluding ereft-en's Autonoe & Gacrux)
+const TECH_MIXED_VOICES = [
+  "Puck", "Fenrir", "Charon", "Orus", "Alnilam",
+  "Zephyr", "Kore", "Aoede", "Leda", "Laomedeia",
+];
+
+const brandArg = process.argv.find((a) => a.startsWith("--brand="));
+const brandSlug = brandArg ? brandArg.slice(8).trim() : "";
+const isTechBrand = brandSlug === "tech-3alhady";
+
+const SAMPLE = isTechBrand
+  ? [
+      "شركة جوجل حدثت الذكاء الاصطناعي النهاردة عشان يعمل مهامك على الموبايل لوحده.",
+      "يعني تقدر تفتح تطبيق، تحجز، وتلخص ملفاتك بصوتك في ثواني.",
+      "الميزة هتوصل تدريجياً لموبايلات أندرويد الجديدة الشهر الجاي.",
+      "عشان تفهم التكنولوجيا بالراحة… تابع تكنولوجيا على الهادي.",
+    ].join(" ")
+  : [
+      "عرفت إن سعر جرام الدهب عيار 21 النهاردة وصل 5757 جنيه؟",
+      "والدولار بقى بـ 53 جنيه و92 قرش.",
+      "يعني لو ناوي تشتري شبكة، الأحسن تستنى شوية وتتابع الأسعار.",
+      "عشان تبقى أول واحد يعرف… تابع عرفت إن؟",
+    ].join(" ");
 
 const voicesArg = process.argv.find((a) => a.startsWith("--voices="));
-let voices = voicesArg ? voicesArg.slice(9).split(",").map((v) => v.trim()).filter(Boolean) : FEMALE_VOICES;
+let voices = voicesArg
+  ? voicesArg.slice(9).split(",").map((v) => v.trim()).filter(Boolean)
+  : isTechBrand
+  ? TECH_MIXED_VOICES
+  : FEMALE_VOICES;
 
 // --models=auto (or a comma list): the same voices on every Gemini voice model. Owner 2026-12-06:
 // each model has its own free limit (10 voices a day), so 2-3 models with the same voices give 20-30 a day.
@@ -95,14 +116,18 @@ for (let i = 0; i < jobs.length; i++) {
   if (i < jobs.length - 1) await sleep(21000); // stay under the free per-minute limit
 }
 
-try {
-  const tmpDir = path.join(outDir, "tmp-edge");
-  fs.mkdirSync(tmpDir, { recursive: true });
-  const r = await generateWithEdgeTTS(text, { edgeFallbackVoice: "ar-EG-SalmaNeural" }, tmpDir);
-  finish(r.audioPath, "99-Edge-Salma");
-  fs.rmSync(tmpDir, { recursive: true, force: true });
-} catch (err) {
-  console.warn(`⚠️  Edge Salma: ${err.message}`);
+for (const [edgeId, edgeLabel] of isTechBrand
+  ? [["ar-EG-ShakirNeural", "98-Edge-Shakir-Male"], ["ar-EG-SalmaNeural", "99-Edge-Salma-Female"]]
+  : [["ar-EG-SalmaNeural", "99-Edge-Salma"]]) {
+  try {
+    const tmpDir = path.join(outDir, `tmp-${edgeLabel}`);
+    fs.mkdirSync(tmpDir, { recursive: true });
+    const r = await generateWithEdgeTTS(text, { edgeFallbackVoice: edgeId }, tmpDir);
+    finish(r.audioPath, edgeLabel);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  } catch (err) {
+    console.warn(`⚠️  ${edgeLabel}: ${err.message}`);
+  }
 }
 
 console.log(`\n🎧 ${done.length} sample(s) in ${outDir}`);
