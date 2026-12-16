@@ -111,3 +111,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-16 19:50 | Gemini | Set `tech-3alhady` brand voices to `Fenrir`, `Charon`, and `Orus` alternating (owner selection from samples) | brands/tech-3alhady/brand.json, CHANGES.md
 2026-12-16 19:58 | Gemini | Enabled automatic daily schedule (6/day Cairo: 3 news + whatis/compare/techtip), live `now` publishing, and duplicate-prevention state commits for `tech-3alhady` | .github/workflows/tech-3alhady.yml, TASKS.md, CHANGES.md
 2026-12-16 20:04 | Gemini | Removed `voice-samples` option and step from `tech-3alhady.yml` (owner request) | .github/workflows/tech-3alhady.yml, CHANGES.md
+2026-12-16 20:06 | Gemini | Removed legacy `voice-samples.yml` workflow from Actions (owner request) | .github/workflows/voice-samples.yml, CHANGES.md
