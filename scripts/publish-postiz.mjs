@@ -551,7 +551,7 @@ async function main() {
         body: JSON.stringify(payload),
       });
       createdCount += matching.length;
-      created.push({ channel: channelKey, integrations: matching.map((i) => i.id), response });
+      created.push({ channel: channelKey, integrations: matching.map((i) => i.id), payload, response });
       console.log(`   ✅ [${channelType.toUpperCase()}] ${channelKey} -> ${matching.length} account(s)`);
     } catch (err) {
       console.warn(`   ⚠️  Failed to post to ${channelKey}: ${err.message}`);

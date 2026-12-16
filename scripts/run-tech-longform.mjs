@@ -527,7 +527,7 @@ async function main() {
       videoOutPath,
       `--props=${propsPath}`,
       "--codec=h264",
-      "--crf=24",
+      "--crf=20",
       "--pixel-format=yuv420p",
       `--concurrency=${args.concurrency}`,
     ];
