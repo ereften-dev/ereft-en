@@ -53,7 +53,7 @@ const TYPE_META = {
     promptHint:
       "Pick ONE real, well-known, verified AI tool that genuinely has a free plan / free tier useful for students, freelancers, or everyday users (e.g. Google NotebookLM, Perplexity, Gamma, Napkin AI, Canva Magic Studio free tools, Remove.bg, Adobe Podcast Enhance, DeepL, QuillBot, Ideogram, Suno free tier, CapCut auto-captions, Photopea). Never invent a fake tool or fake website.",
     rowInstruction:
-      "Return 4 crisp stat rows (each row has kind='stat'): Row 1 label='اسم الأداة' valueText='<Exact English tool name>' sub='الموقع أو التطبيق'; Row 2 label='بتعمل إيه؟' valueText='<2-4 Arabic words>' sub='<1 short Egyptian Arabic sentence>'; Row 3 label='لمَن تناسب؟' valueText='<2-4 Arabic words>' sub='<1 short Egyptian Arabic sentence>'; Row 4 label='الخطة المجانية' valueText='<2-4 Arabic words>' sub='<1 short Egyptian Arabic sentence explaining free usage honestly>'.",
+      "Return 4 crisp stat rows (each row has kind='stat', keep every sub under 7 Arabic words so it fits cleanly on 1 line): Row 1 label='اسم الأداة' valueText='<Exact English tool name>' sub='أداة مجانية من جوجل/الويب'; Row 2 label='بتعمل إيه؟' valueText='<2-3 Arabic words>' sub='<under 7 Arabic words>'; Row 3 label='لمَن تناسب؟' valueText='<2-3 Arabic words>' sub='<under 7 Arabic words>'; Row 4 label='الخطة المجانية' valueText='<2-3 Arabic words>' sub='<under 7 Arabic words>'.",
   },
 };
 
