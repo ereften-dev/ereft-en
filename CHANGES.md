@@ -113,3 +113,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-16 20:04 | Gemini | Removed `voice-samples` option and step from `tech-3alhady.yml` (owner request) | .github/workflows/tech-3alhady.yml, CHANGES.md
 2026-12-16 20:06 | Gemini | Removed legacy `voice-samples.yml` workflow from Actions (owner request) | .github/workflows/voice-samples.yml, CHANGES.md
 2026-12-16 20:24 | Gemini | Added `Autonoe` and `Gacrux` alongside `Fenrir`, `Charon`, and `Orus` in `brands/tech-3alhady/brand.json` (5 alternating voices) | brands/tech-3alhady/brand.json, CHANGES.md
+2026-12-16 20:31 | Gemini | Removed `republish.yml` workflow from Actions (owner request) | .github/workflows/republish.yml, CHANGES.md
