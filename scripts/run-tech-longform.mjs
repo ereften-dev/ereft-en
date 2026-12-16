@@ -154,14 +154,63 @@ function concatChapterAudio(chapterAudioPaths, finalWavPath, gapSec = CHAPTER_GA
   );
 }
 
+function parseJsonLoose(rawText) {
+  const cleaned = String(rawText || "")
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    // Try extracting the outermost JSON object and stripping trailing commas
+    const first = cleaned.indexOf("{");
+    const last = cleaned.lastIndexOf("}");
+    if (first >= 0 && last > first) {
+      const slice = cleaned.slice(first, last + 1).replace(/,\s*([}\]])/g, "$1");
+      return JSON.parse(slice);
+    }
+    throw new Error(`Invalid JSON from Gemini (${cleaned.slice(0, 120)}...)`);
+  }
+}
+
+async function callGeminiJson(apiKey, prompt, label, temperature = 0.5) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const data = await fetchGeminiContent({
+        apiKey,
+        model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+        label: `${label} (try ${attempt})`,
+        timeoutMs: 60000,
+        body: {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature,
+            maxOutputTokens: 4096,
+            responseMimeType: "application/json",
+          },
+        },
+      });
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      return parseJsonLoose(raw);
+    } catch (err) {
+      lastErr = err;
+      console.warn(`⚠️  ${label} attempt ${attempt} failed (${err.message}); retrying...`);
+    }
+  }
+  throw lastErr || new Error(`${label} failed`);
+}
+
 async function generateLongFormContent(brand, seenTopics, forcedTopic = "") {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const primaryTag = brand.primaryHashtag || "#تكنولوجيا_على_الهادي";
 
-  const prompt = `
-You are the Lead Tech Educator & High-Retention YouTube Scriptwriter for "${brand.name}" (${brand.englishName}).
-We are producing a **6 to 8 minute (16:9 YouTube) Deep-Dive Explainer Video** in **natural, engaging Cairo Egyptian Arabic (عامية مصرية رايقة وسلسة ومثقفة وشيقة)**.
+  // Step 1: Fast, compact Episode Outline + On-Screen Cards JSON (prevents giant-JSON parse/timeout errors)
+  const outlinePrompt = `
+You are the Lead Tech Educator & High-Retention YouTube Producer for "${brand.name}" (${brand.englishName}).
+Design the outline & on-screen cards for a **6 to 8 minute (16:9 YouTube) Deep-Dive Explainer Video** in natural Cairo Egyptian Arabic.
 
 === ALREADY COVERED DEEP-DIVE TOPICS (DO NOT REPEAT) ===
 ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(None yet)"}
@@ -169,155 +218,89 @@ ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(
 === TASK ===
 ${
   forcedTopic
-    ? `Create a comprehensive 5-chapter deep-dive about: "${forcedTopic}"`
+    ? `Create a 5-chapter deep-dive outline about: "${forcedTopic}"`
     : `Pick ONE real, genuinely popular, verified AI tool or new technology that Egyptian/Arab students, freelancers, or tech-curious viewers will love learning in depth (e.g. Google NotebookLM, Perplexity AI, Cursor AI, Gamma App, Notion AI, Claude Projects, n8n Automation, Obsidian, Local LLMs with Ollama, Napkin AI). Never invent a fake tool or fake URL.`
 }
 
-=== STRICT RETENTION & STRUCTURE REQUIREMENTS ===
-1. Structure the episode into **EXACTLY 5 chapters** in this exact layout order:
-   - Chapter 1 (\`layout: "overview"\`): **KILLER 0-15s PATTERN-INTERRUPT HOOK** (open immediately with a bold relatable pain point, jaw-dropping benefit, or myth-busting question — NO generic "أهلاً بيكم في حلقة جديدة") + **OPEN LOOP** teasing a hidden trick or honest verdict coming in Chapter 4/5 so viewers stay till the end + what the tool/tech actually is. Include 4 crisp \`bullets\`.
-   - Chapter 2 (\`layout: "showcase"\`): Inside the interface / core features / how it actually works under the hood with concrete real-life examples. End with a 1-sentence curiosity bridge to Chapter 3. Include 3 crisp \`bullets\`.
-   - Chapter 3 (\`layout: "steps"\`): Practical 4-step walkthrough to start using it today + one pro trick most beginners miss. End with a 1-sentence bridge to the honest pros/cons. Include EXACTLY 4 crisp \`bullets\` (one per step).
-   - Chapter 4 (\`layout: "proscons"\`): Brutally honest pros vs cons & free vs paid reality (no sugarcoating). End with a 1-sentence bridge to the final verdict. Include 3 \`pros\` and 3 \`cons\`.
-   - Chapter 5 (\`layout: "verdict"\`): Pay off the open loop, clearly say who should use it (and who shouldn't), give the final rating out of 10, and close with a warm YouTube CTA: "${brand.outroCta}". Include \`verdictBadge\` (e.g. "تقييم على الهادي: 9 / 10") and 3 \`bullets\`.
-2. **Spoken script length:** Target **780 to 960 Arabic words total** across the 5 chapters (~155 to 195 words per chapter, split into 9 to 12 punchy, conversational Egyptian Arabic sentences in \`scriptLines\` per chapter). That produces a genuinely rich **6 to 8 minute** YouTube video!
-3. **Retention pacing:**
-   - Every sentence should feel like a smart friend explaining over coffee — concrete examples (مذاكرة جامعة، شغل فريلانس، تلخيص تقارير، توفير وقت), rhetorical questions ("طب ده معناه إنك مش هتحتاج...؟"), and zero robotic filler.
-4. **On-screen text:** Keep every \`heading\` (4-8 words), \`summary\` (10-16 words), and every bullet/pro/con (5-11 words) crisp and scannable on 1920x1080.
-5. **100% factual accuracy:** Only state verified features and real free-tier limits.
-6. **YouTube SEO \`socialCopy\`:**
-   - \`title\`: High-CTR YouTube Arabic title under 75 chars (curiosity + clear payoff, no hashtags).
-   - \`thumbnailHook\`: 3 to 5 punchy, scroll-stopping Arabic words for the 16:9 thumbnail & opening kinetic hook.
-   - \`description\`: Rich Egyptian Arabic YouTube description (2 short paragraphs + engaging question for comments; chapters will be appended automatically).
-   - \`hashtags\`: ["${primaryTag}", "#تكنولوجيا", "#ذكاء_اصطناعي", ...2 specific tags].
+=== STRICT REQUIREMENTS ===
+- Return EXACTLY 5 chapters in this layout order:
+  1. "overview" (4 short bullets)
+  2. "showcase" (3 short bullets)
+  3. "steps" (4 short practical steps in bullets)
+  4. "proscons" (3 pros + 3 cons)
+  5. "verdict" (verdictBadge e.g. "تقييم على الهادي: 9 / 10" + 3 short bullets)
+- Keep every heading (4-8 words), summary (10-16 words), and bullet/pro/con (5-11 words) crisp and scannable on 1920x1080.
+- Do NOT write scriptLines here — only the outline, UI cards, and socialCopy.
 
-Respond ONLY with valid JSON (no markdown fences):
+Respond ONLY with valid JSON:
 {
-  "topicKey": "short unique English slug e.g. google-notebooklm",
-  "toolName": "Exact English Name e.g. NotebookLM",
+  "topicKey": "short-english-slug",
+  "toolName": "Exact English Name",
   "toolUrl": "https://official-website.com",
   "title": "عنوان الحلقة الرئيسي على الشاشة",
-  "thumbnailHook": "3-5 كلمات قوية للصورة المصغرة",
+  "thumbnailHook": "3-5 كلمات قوية ومشوقة للصورة المصغرة",
   "subtitle": "وصف مختصر في سطر واحد تحت العنوان",
   "chapters": [
-    {
-      "id": "ch1",
-      "layout": "overview",
-      "chapterTitle": "إيه هي الأداة؟",
-      "heading": "...",
-      "summary": "...",
-      "bullets": ["...", "...", "...", "..."],
-      "scriptLines": ["جملة 1...", "جملة 2...", "..."]
-    },
-    {
-      "id": "ch2",
-      "layout": "showcase",
-      "chapterTitle": "جولة جوه الأداة",
-      "heading": "...",
-      "summary": "...",
-      "bullets": ["...", "...", "..."],
-      "scriptLines": ["..."]
-    },
-    {
-      "id": "ch3",
-      "layout": "steps",
-      "chapterTitle": "خطوات البداية",
-      "heading": "...",
-      "summary": "...",
-      "bullets": ["...", "...", "...", "..."],
-      "scriptLines": ["..."]
-    },
-    {
-      "id": "ch4",
-      "layout": "proscons",
-      "chapterTitle": "المميزات والعيوب",
-      "heading": "...",
-      "summary": "...",
-      "pros": ["...", "...", "..."],
-      "cons": ["...", "...", "..."],
-      "scriptLines": ["..."]
-    },
-    {
-      "id": "ch5",
-      "layout": "verdict",
-      "chapterTitle": "الخلاصة والتقييم",
-      "heading": "...",
-      "summary": "...",
-      "verdictBadge": "تقييم على الهادي: 9 / 10",
-      "bullets": ["...", "...", "..."],
-      "scriptLines": ["...", "${brand.outroCta}"]
-    }
+    { "id": "ch1", "layout": "overview", "chapterTitle": "إيه هي الأداة؟", "heading": "...", "summary": "...", "bullets": ["...", "...", "...", "..."] },
+    { "id": "ch2", "layout": "showcase", "chapterTitle": "جولة جوه الأداة", "heading": "...", "summary": "...", "bullets": ["...", "...", "..."] },
+    { "id": "ch3", "layout": "steps", "chapterTitle": "خطوات البداية", "heading": "...", "summary": "...", "bullets": ["...", "...", "...", "..."] },
+    { "id": "ch4", "layout": "proscons", "chapterTitle": "المميزات والعيوب", "heading": "...", "summary": "...", "pros": ["...", "...", "..."], "cons": ["...", "...", "..."] },
+    { "id": "ch5", "layout": "verdict", "chapterTitle": "الخلاصة والتقييم", "heading": "...", "summary": "...", "verdictBadge": "تقييم على الهادي: 9 / 10", "bullets": ["...", "...", "..."] }
   ],
   "socialCopy": {
-    "title": "...",
-    "description": "...",
+    "title": "عنوان يوتيوب عربي مشوق أقل من 75 حرف",
+    "description": "وصف يوتيوب مصري شيق (فقرتين قصيرتين + سؤال للتفاعل في الكومنتات)",
     "hashtags": ["${primaryTag}", "#تكنولوجيا", "#ذكاء_اصطناعي"]
   }
 }
 `.trim();
 
-  let draft = null;
-  let lastErr = null;
-  for (let attempt = 1; attempt <= 2 && !draft; attempt++) {
-    try {
-      const data = await fetchGeminiContent({
-        apiKey,
-        model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-        label: `Tech Long-Form Deep-Dive (attempt ${attempt})`,
-        body: {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.55,
-            maxOutputTokens: 8192,
-            responseMimeType: "application/json",
-          },
-        },
-      });
-      const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "")
-        .replace(/^```json\s*/i, "")
-        .replace(/```$/i, "")
-        .trim();
-      draft = JSON.parse(raw);
-    } catch (err) {
-      lastErr = err;
-      console.warn(`⚠️  Long-form script attempt ${attempt} failed (${err.message}); retrying...`);
-    }
-  }
-  if (!draft) throw lastErr || new Error("Failed to generate valid long-form JSON script.");
+  console.log("🧠 Step 1/2: Generating 5-chapter outline & on-screen cards...");
+  const outline = await callGeminiJson(apiKey, outlinePrompt, "Long-Form Outline", 0.5);
+  const chapters = Array.isArray(outline.chapters) ? outline.chapters.slice(0, 5) : [];
+  if (chapters.length < 3) throw new Error(`Expected 5 chapters in outline, got ${chapters.length}.`);
 
-  // Second-model technical accuracy check
-  try {
-    const checkPrompt = `
-Verify this Egyptian Arabic 5-chapter tech deep-dive script for factual accuracy (real tool URL, real features, real free/paid details, no hallucinated claims).
-If everything is accurate, return {"ok": true}.
-If anything is inaccurate, return {"ok": false, "fixed": <the corrected full JSON object with the exact same schema>}.
-JSON:
-${JSON.stringify(draft)}
+  // Step 2: Generate each chapter's Egyptian Arabic spoken narration cleanly (~160-195 words each)
+  console.log(`✍️  Step 2/2: Writing high-retention Egyptian Arabic narration for ${chapters.length} chapters...`);
+  for (let i = 0; i < chapters.length; i++) {
+    const ch = chapters[i];
+    const nextCh = chapters[i + 1];
+    const roleHint =
+      i === 0
+        ? `Open IMMEDIATELY with a killer 0-15s pattern-interrupt hook (bold relatable pain point or surprising payoff — NO "أهلاً بيكم في حلقة جديدة") + an OPEN LOOP teasing a hidden trick or honest verdict coming later in the video so viewers stay till the end.`
+        : i === chapters.length - 1
+          ? `Pay off the open loop, state clearly who should use "${outline.toolName}" and who shouldn't, share the final rating, and end with this exact warm YouTube CTA: "${brand.outroCta}".`
+          : `Explain every point with concrete Egyptian/Arab real-life examples (مذاكرة، شغل فريلانس، توفير وقت) and end with a 1-sentence curiosity bridge teasing the next chapter ("${nextCh?.chapterTitle || ""}").`;
+
+    const chPrompt = `
+You are the Egyptian Arabic YouTube Scriptwriter for "${brand.name}".
+Episode: "${outline.title}" about "${outline.toolName}" (${outline.toolUrl || ""}).
+Write the spoken narration for Chapter ${i + 1} of ${chapters.length}:
+- Chapter Title: ${ch.chapterTitle}
+- Heading: ${ch.heading}
+- Summary: ${ch.summary}
+- Key Points to cover: ${JSON.stringify(ch.bullets || [...(ch.pros || []), ...(ch.cons || [])])}
+
+Rules:
+- Natural, engaging Cairo Egyptian Arabic (عامية مصرية رايقة وسلسة ومثقفة).
+- Target **155 to 190 Arabic words** split into **9 to 12 punchy spoken sentences** in "scriptLines".
+- 100% factually accurate — never invent features or fake pricing.
+- ${roleHint}
+
+Respond ONLY with valid JSON:
+{ "scriptLines": ["جملة 1...", "جملة 2..."] }
 `.trim();
-    const checkRes = await fetchGeminiContent({
-      apiKey,
-      model: process.env.FACT_CHECK_MODEL || "gemini-3.8-flash",
-      label: "Long-Form Fact-Check",
-      body: {
-        contents: [{ parts: [{ text: checkPrompt }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 8192, responseMimeType: "application/json" },
-      },
-    });
-    const checkRaw = (checkRes?.candidates?.[0]?.content?.parts?.[0]?.text || "")
-      .replace(/^```json\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
-    const verdict = JSON.parse(checkRaw);
-    if (verdict && verdict.ok === false && verdict.fixed) {
-      console.log("🔍 Fact-check refined a technical detail in the deep-dive script.");
-      return verdict.fixed;
+
+    try {
+      const chRes = await callGeminiJson(apiKey, chPrompt, `Chapter ${i + 1} Script`, 0.55);
+      ch.scriptLines = Array.isArray(chRes?.scriptLines) && chRes.scriptLines.length ? chRes.scriptLines : [ch.summary, ...(ch.bullets || [])];
+    } catch (err) {
+      console.warn(`⚠️  Chapter ${i + 1} narration fell back to card points (${err.message}).`);
+      ch.scriptLines = [ch.heading, ch.summary, ...(ch.bullets || []), ...(ch.pros || []), ...(ch.cons || [])].filter(Boolean);
     }
-    console.log("✅ Long-form technical fact-check passed.");
-  } catch (err) {
-    console.warn(`⚠️  Long-form fact-check skipped (${err.message}); keeping draft.`);
   }
 
-  return draft;
+  return outline;
 }
 
 async function main() {

@@ -105,7 +105,7 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 15000, ret
   throw lastErr;
 }
 
-export const DEFAULT_GEMINI_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash-lite"];
+export const DEFAULT_GEMINI_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.1-flash-lite-preview"];
 
 /**
  * Calls Gemini generateContent with automatic retries on transient 503/429/5xx/timeouts
@@ -116,7 +116,7 @@ export async function fetchGeminiContent({
   model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   fallbackModels = null,
   body,
-  timeoutMs = 30000,
+  timeoutMs = 60000,
   attemptsPerModel = 3,
   label = "Gemini",
   fetchImpl = fetch,
