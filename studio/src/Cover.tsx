@@ -26,9 +26,10 @@ const safeFrame: React.CSSProperties = {
  * stay visually consistent.
  */
 
-const BrandPill: React.FC<{ brandName: string; mark?: string; accent?: string; onAccent?: string; cardBg?: string }> = ({
+const BrandPill: React.FC<{ brandName: string; mark?: string; logo?: string; accent?: string; onAccent?: string; cardBg?: string }> = ({
   brandName,
   mark = "؟",
+  logo,
   accent = C.gold,
   onAccent = C.bg,
   cardBg = "rgba(19,26,42,0.95)",
@@ -40,7 +41,7 @@ const BrandPill: React.FC<{ brandName: string; mark?: string; accent?: string; o
       gap: 16,
       backgroundColor: cardBg,
       border: `3px solid ${accent}`,
-      padding: "12px 26px 12px 14px",
+      padding: "10px 26px 10px 12px",
       borderRadius: 999,
       boxShadow: "0 14px 36px rgba(0,0,0,0.5)",
       maxWidth: 620,
@@ -48,11 +49,13 @@ const BrandPill: React.FC<{ brandName: string; mark?: string; accent?: string; o
   >
     <div
       style={{
-        width: 56,
-        height: 56,
+        width: 60,
+        height: 60,
         flex: "0 0 auto",
         borderRadius: "50%",
-        backgroundColor: accent,
+        overflow: "hidden",
+        backgroundColor: logo ? "#050814" : accent,
+        border: logo ? `2px solid ${accent}` : "none",
         color: onAccent,
         display: "flex",
         alignItems: "center",
@@ -62,7 +65,7 @@ const BrandPill: React.FC<{ brandName: string; mark?: string; accent?: string; o
         fontWeight: 900,
       }}
     >
-      {mark}
+      {logo ? <Img src={staticFile(logo)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : mark}
     </div>
     <span style={{ fontFamily: DISPLAY_FONT, fontSize: brandName.length > 14 ? 30 : 38, fontWeight: 900, color: C.white, whiteSpace: "nowrap" }}>
       {brandName}
@@ -107,7 +110,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
       <div style={safeFrame}>
       {/* Top Bar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <BrandPill brandName={props.brandName} mark={props.brandMark || T.mark || "؟"} accent={T.accent} onAccent={T.onAccent} cardBg={T.card} />
+        <BrandPill brandName={props.brandName} mark={props.brandMark || T.mark || "؟"} logo={props.brandLogo} accent={T.accent} onAccent={T.onAccent} cardBg={T.card} />
         <div
           style={{
             backgroundColor: props.categoryBg || C.red,
@@ -257,7 +260,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
       <div style={safeFrame}>
       {/* Top Bar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <BrandPill brandName={props.brandName} mark={props.brandMark || "؟"} accent={T.accent} onAccent={T.onAccent} cardBg={T.card} />
+        <BrandPill brandName={props.brandName} mark={props.brandMark || "؟"} logo={props.brandLogo} accent={T.accent} onAccent={T.onAccent} cardBg={T.card} />
         <div
           style={{
             backgroundColor: T.accent,

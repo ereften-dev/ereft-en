@@ -533,12 +533,13 @@ export const Ticker: React.FC<{ text: string; label: string; date: string; accen
 /* ------------------------------------------------------------------ */
 /* Outro                                                               */
 /* ------------------------------------------------------------------ */
-export const Outro: React.FC<{ start: number; brandName: string; cta: string; tagline: string; mark?: string; theme?: SegTheme }> = ({
+export const Outro: React.FC<{ start: number; brandName: string; cta: string; tagline: string; mark?: string; logo?: string; theme?: SegTheme }> = ({
   start,
   brandName,
   cta,
   tagline,
   mark = "؟",
+  logo: brandLogoFile,
   theme = BRAND_THEME,
 }) => {
   const frame = useCurrentFrame();
@@ -584,7 +585,9 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
               position: "absolute",
               inset: 0,
               borderRadius: "50%",
-              backgroundColor: theme.accent,
+              overflow: "hidden",
+              backgroundColor: brandLogoFile ? "#050814" : theme.accent,
+              border: brandLogoFile ? `5px solid ${theme.accent}` : "none",
               color: theme.onAccent,
               display: "flex",
               alignItems: "center",
@@ -596,7 +599,7 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
               boxShadow: `0 0 80px rgba(${theme.glow},0.45)`,
             }}
           >
-            {mark}
+            {brandLogoFile ? <Img src={staticFile(brandLogoFile)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : mark}
           </div>
         </div>
         <div
@@ -1178,11 +1181,13 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         >
           <div
             style={{
-              width: 50,
-              height: 50,
+              width: 54,
+              height: 54,
               flex: "0 0 auto",
               borderRadius: "50%",
-              backgroundColor: brandTheme.accent,
+              overflow: "hidden",
+              backgroundColor: props.brandLogo ? "#050814" : brandTheme.accent,
+              border: props.brandLogo ? `2px solid ${brandTheme.accent}` : "none",
               color: brandTheme.onAccent,
               display: "flex",
               alignItems: "center",
@@ -1193,7 +1198,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
               transform: `rotate(${interpolate(hud, [0, 1], [-180, 0])}deg)`,
             }}
           >
-            {brandMark}
+            {props.brandLogo ? <Img src={staticFile(props.brandLogo)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : brandMark}
           </div>
           <span style={{ fontFamily: DISPLAY_FONT, fontSize: props.brandName.length > 14 ? 26 : 34, fontWeight: 900, whiteSpace: "nowrap" }}>
             {props.brandName}
@@ -1265,7 +1270,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         <div style={{ width: `${progressPct}%`, height: "100%", backgroundColor: accent, marginRight: 0 }} />
       </div>
 
-      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} mark={brandMark} theme={brandTheme} />
+      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} mark={brandMark} logo={props.brandLogo} theme={brandTheme} />
       {hook ? <Hook text={hook} accent={accent} /> : null}
       {frame < COVER_INTRO_FRAMES ? <NewsCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />

@@ -151,6 +151,7 @@ async function main() {
     brandName: brand.name,
     brandStyle: brand.stylePreset || "default",
     brandMark: brand.mark || "؟",
+    brandLogo: brand.logo || "",
     tagline: brand.tagline,
     outroCta: brand.outroCta,
     category: scripted.category,
