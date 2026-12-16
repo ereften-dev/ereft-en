@@ -1,0 +1,78 @@
+{
+  "maxAgeHours": 24,
+  "maxItemsPerSource": 8,
+  "sources": [
+    {
+      "id": "techwd-rss",
+      "name": "عالم التقنية",
+      "type": "rss",
+      "url": "https://www.tech-wd.com/wd/feed/",
+      "region": "tech-ar",
+      "enabled": true
+    },
+    {
+      "id": "arabhardware-rss",
+      "name": "عرب هاردوير",
+      "type": "rss",
+      "url": "https://arabhardware.net/feed",
+      "region": "tech-ar",
+      "enabled": true
+    },
+    {
+      "id": "unlimit-tech-rss",
+      "name": "التقنية بلا حدود",
+      "type": "rss",
+      "url": "https://www.unlimit-tech.com/feed/",
+      "region": "tech-ar",
+      "enabled": true
+    },
+    {
+      "id": "aitnews-rss",
+      "name": "البوابة العربية للأخبار التقنية",
+      "type": "rss",
+      "url": "https://aitnews.com/feed/",
+      "region": "tech-ar",
+      "enabled": true
+    },
+    {
+      "id": "theverge-rss",
+      "name": "The Verge",
+      "type": "rss",
+      "url": "https://www.theverge.com/rss/index.xml",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "techcrunch-rss",
+      "name": "TechCrunch",
+      "type": "rss",
+      "url": "https://techcrunch.com/feed/",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "androidauthority-rss",
+      "name": "Android Authority",
+      "type": "rss",
+      "url": "https://www.androidauthority.com/feed/",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "9to5mac-rss",
+      "name": "9to5Mac",
+      "type": "rss",
+      "url": "https://9to5mac.com/feed/",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "arstechnica-rss",
+      "name": "Ars Technica",
+      "type": "rss",
+      "url": "https://feeds.arstechnica.com/arstechnica/technology-lab",
+      "region": "tech-global",
+      "enabled": true
+    }
+  ]
+}

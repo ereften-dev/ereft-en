@@ -506,9 +506,11 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
               fontWeight: 900,
             }}
           >
-            ؟
+            {props.brandMark || "؟"}
           </div>
-          <span style={{ fontFamily: DISPLAY_FONT, fontSize: 34, fontWeight: 900 }}>{props.brandName}</span>
+          <span style={{ fontFamily: DISPLAY_FONT, fontSize: props.brandName.length > 14 ? 26 : 34, fontWeight: 900, whiteSpace: "nowrap" }}>
+            {props.brandName}
+          </span>
         </div>
         <div
           style={{
@@ -623,7 +625,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 10, backgroundColor: "rgba(255,255,255,0.12)" }}>
         <div style={{ width: `${progressPct}%`, height: "100%", backgroundColor: T.accent }} />
       </div>
-      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
+      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} mark={props.brandMark || "؟"} theme={T} />
       {frame < COVER_INTRO_FRAMES ? <SegmentCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />
     </AbsoluteFill>

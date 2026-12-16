@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, loadEnvFile, readJson } from "./lib/env.mjs";
+import { resolveBrand, getBrandArg } from "./lib/brand.mjs";
 
 loadEnvFile();
 
@@ -321,12 +322,14 @@ export function wantsStory(outputDir, storiesFor) {
 }
 
 async function main() {
-  const outputDirArg = process.argv[2];
+  const posArgs = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+  const outputDirArg = posArgs[0];
   if (!outputDirArg) {
-    console.error("Usage: node scripts/publish-postiz.mjs <outputs/jobId>");
+    console.error("Usage: node scripts/publish-postiz.mjs <outputs/jobId> [--brand=<slug>]");
     process.exit(1);
   }
 
+  const brandCtx = resolveBrand(getBrandArg());
   const baseUrl = process.env.POSTIZ_URL;
   const apiKey = process.env.POSTIZ_API_KEY;
   const mode = (process.env.POSTIZ_MODE || "draft").toLowerCase();
@@ -337,7 +340,7 @@ async function main() {
   }
 
   const outputDir = path.resolve(ROOT, outputDirArg);
-  const routing = readJson(path.join(ROOT, "config", "postiz-routing.json"));
+  const routing = readJson(brandCtx.routingFile);
   const copyBundle = readJson(path.join(outputDir, "social-copy.json"));
   const videoPath = path.join(outputDir, routing.videoFile || "reel-9x16.mp4");
 

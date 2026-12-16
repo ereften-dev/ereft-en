@@ -17,7 +17,7 @@ import type { CaptionCue, KeyNumber, NewsReelProps, StoryLocation } from "./type
 import menaMap from "./mena-map.json";
 import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
 import { NewsCover } from "./Cover";
-import { BRAND_THEME, type SegTheme } from "./themes";
+import { BRAND_THEME, brandThemeFor, type SegTheme } from "./themes";
 
 // Fonts ship inside the project (studio/public/fonts, from Google Fonts, OFL),
 // so a render never depends on downloading them. Remotion waits until they load.
@@ -533,18 +533,20 @@ export const Ticker: React.FC<{ text: string; label: string; date: string; accen
 /* ------------------------------------------------------------------ */
 /* Outro                                                               */
 /* ------------------------------------------------------------------ */
-export const Outro: React.FC<{ start: number; brandName: string; cta: string; tagline: string }> = ({
+export const Outro: React.FC<{ start: number; brandName: string; cta: string; tagline: string; mark?: string; theme?: SegTheme }> = ({
   start,
   brandName,
   cta,
   tagline,
+  mark = "؟",
+  theme = BRAND_THEME,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width } = useVideoConfig();
   const f = frame - start;
   if (f < -12) return null;
 
-  // Gold wipe, then dark panel
+  // Accent wipe, then dark panel
   const wipe = interpolate(f, [-12, 2], [width, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const dark = interpolate(f, [-4, 8], [width, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const logo = spring({ frame: f - 6, fps, config: { damping: 10, stiffness: 140 } });
@@ -554,11 +556,11 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <AbsoluteFill style={{ backgroundColor: C.gold, transform: `translateX(${-wipe}px)` }} />
+      <AbsoluteFill style={{ backgroundColor: theme.accent, transform: `translateX(${-wipe}px)` }} />
       <AbsoluteFill
         style={{
           transform: `translateX(${-dark}px)`,
-          background: "radial-gradient(circle at 50% 42%, rgba(255,183,3,0.22), transparent 58%), #0B0F19",
+          background: `radial-gradient(circle at 50% 42%, rgba(${theme.glow},0.22), transparent 58%), ${theme.base[0]}`,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -573,7 +575,7 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
               position: "absolute",
               inset: -26,
               borderRadius: "50%",
-              border: "4px dashed rgba(255,183,3,0.55)",
+              border: `4px dashed rgba(${theme.glow},0.55)`,
               transform: `rotate(${f * 2}deg) scale(${logo})`,
             }}
           />
@@ -582,25 +584,25 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
               position: "absolute",
               inset: 0,
               borderRadius: "50%",
-              backgroundColor: C.gold,
-              color: C.bg,
+              backgroundColor: theme.accent,
+              color: theme.onAccent,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontFamily: DISPLAY_FONT,
-              fontSize: 150,
+              fontSize: 140,
               fontWeight: 900,
               transform: `scale(${logo})`,
-              boxShadow: "0 0 80px rgba(255,183,3,0.45)",
+              boxShadow: `0 0 80px rgba(${theme.glow},0.45)`,
             }}
           >
-            ؟
+            {mark}
           </div>
         </div>
         <div
           style={{
             fontFamily: DISPLAY_FONT,
-            fontSize: 92,
+            fontSize: brandName.length > 14 ? 72 : 92,
             fontWeight: 900,
             color: C.white,
             opacity: name,
@@ -615,7 +617,7 @@ export const Outro: React.FC<{ start: number; brandName: string; cta: string; ta
             fontFamily: BODY_FONT,
             fontSize: 40,
             fontWeight: 700,
-            color: C.gold,
+            color: theme.accent,
             lineHeight: 1.5,
             maxWidth: 860,
             opacity: ctaIn,
@@ -1013,7 +1015,9 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
 
   const outroFrames = props.outroFrames || 72;
   const outroStart = Math.max(0, durationInFrames - outroFrames);
-  const accent = props.isBreaking ? C.red : C.gold;
+  const brandTheme = brandThemeFor(props.brandStyle);
+  const brandMark = props.brandMark || brandTheme.mark || "؟";
+  const accent = props.isBreaking ? C.red : brandTheme.accent;
   const images = props.imageFiles || [];
 
   // Timeline: the fact, very big (2 s) -> story -> viewers' question -> outro.
@@ -1134,7 +1138,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
       ) : props.mediaMode === "image" && images.length > 0 ? (
         <ImageSlides images={images} fits={props.imageFits} ratios={props.imageRatios} endFrame={outroStart} />
       ) : (
-        <KineticBackground />
+        <KineticBackground theme={brandTheme} />
       )}
 
       {/* Readability gradient + vignette */}
@@ -1164,9 +1168,9 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
             display: "flex",
             alignItems: "center",
             gap: 14,
-            backgroundColor: "rgba(19,26,42,0.92)",
-            border: "2px solid rgba(255,183,3,0.7)",
-            padding: "10px 26px 10px 12px",
+            backgroundColor: brandTheme.card,
+            border: `2px solid rgba(${brandTheme.glow},0.75)`,
+            padding: "10px 24px 10px 12px",
             borderRadius: 999,
             transform: `translateX(${interpolate(hud, [0, 1], [260, 0])}px)`,
             opacity: hud,
@@ -1176,21 +1180,24 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
             style={{
               width: 50,
               height: 50,
+              flex: "0 0 auto",
               borderRadius: "50%",
-              backgroundColor: C.gold,
-              color: C.bg,
+              backgroundColor: brandTheme.accent,
+              color: brandTheme.onAccent,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontFamily: DISPLAY_FONT,
-              fontSize: 34,
+              fontSize: 32,
               fontWeight: 900,
               transform: `rotate(${interpolate(hud, [0, 1], [-180, 0])}deg)`,
             }}
           >
-            ؟
+            {brandMark}
           </div>
-          <span style={{ fontFamily: DISPLAY_FONT, fontSize: 34, fontWeight: 900 }}>{props.brandName}</span>
+          <span style={{ fontFamily: DISPLAY_FONT, fontSize: props.brandName.length > 14 ? 26 : 34, fontWeight: 900, whiteSpace: "nowrap" }}>
+            {props.brandName}
+          </span>
         </div>
 
         {/* Category (left) */}
@@ -1258,7 +1265,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         <div style={{ width: `${progressPct}%`, height: "100%", backgroundColor: accent, marginRight: 0 }} />
       </div>
 
-      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} />
+      <Outro start={outroStart} brandName={props.brandName} cta={props.outroCta} tagline={props.tagline} mark={brandMark} theme={brandTheme} />
       {hook ? <Hook text={hook} accent={accent} /> : null}
       {frame < COVER_INTRO_FRAMES ? <NewsCover {...props} /> : null}
       <SafeZoneGuide show={props.showSafeZone} />

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import type { NewsReelProps, SegmentReelProps } from "./types";
 import { BODY_FONT, C, DISPLAY_FONT, KineticBackground } from "./NewsReel";
-import { themeFor } from "./themes";
+import { brandThemeFor, themeFor } from "./themes";
 import { SAFE, SafeZoneGuide } from "./safe";
 
 /**
@@ -26,49 +26,60 @@ const safeFrame: React.CSSProperties = {
  * stay visually consistent.
  */
 
-const BrandPill: React.FC<{ brandName: string }> = ({ brandName }) => (
+const BrandPill: React.FC<{ brandName: string; mark?: string; accent?: string; onAccent?: string; cardBg?: string }> = ({
+  brandName,
+  mark = "؟",
+  accent = C.gold,
+  onAccent = C.bg,
+  cardBg = "rgba(19,26,42,0.95)",
+}) => (
   <div
     style={{
       display: "flex",
       alignItems: "center",
       gap: 16,
-      backgroundColor: "rgba(19,26,42,0.95)",
-      border: `3px solid ${C.gold}`,
-      padding: "12px 30px 12px 14px",
+      backgroundColor: cardBg,
+      border: `3px solid ${accent}`,
+      padding: "12px 26px 12px 14px",
       borderRadius: 999,
       boxShadow: "0 14px 36px rgba(0,0,0,0.5)",
+      maxWidth: 620,
     }}
   >
     <div
       style={{
         width: 56,
         height: 56,
+        flex: "0 0 auto",
         borderRadius: "50%",
-        backgroundColor: C.gold,
-        color: C.bg,
+        backgroundColor: accent,
+        color: onAccent,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         fontFamily: DISPLAY_FONT,
-        fontSize: 38,
+        fontSize: 36,
         fontWeight: 900,
       }}
     >
-      ؟
+      {mark}
     </div>
-    <span style={{ fontFamily: DISPLAY_FONT, fontSize: 38, fontWeight: 900, color: C.white }}>{brandName}</span>
+    <span style={{ fontFamily: DISPLAY_FONT, fontSize: brandName.length > 14 ? 30 : 38, fontWeight: 900, color: C.white, whiteSpace: "nowrap" }}>
+      {brandName}
+    </span>
   </div>
 );
 
 export const NewsCover: React.FC<NewsReelProps> = (props) => {
-  const accent = props.isBreaking ? C.red : C.gold;
+  const T = brandThemeFor(props.brandStyle);
+  const accent = props.isBreaking ? C.red : T.accent;
   const coverText = (props.hook || props.headline || "").trim();
   const hasImage = props.mediaMode === "image" && props.imageFiles && props.imageFiles.length > 0;
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: C.bg,
+        backgroundColor: T.base[0],
         fontFamily: BODY_FONT,
         direction: "rtl",
         color: C.white,
@@ -81,7 +92,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
           style={{ width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.65) saturate(1.1)" }}
         />
       ) : (
-        <KineticBackground />
+        <KineticBackground theme={T} />
       )}
 
       <AbsoluteFill
@@ -106,7 +117,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
       <div style={safeFrame}>
       {/* Top Bar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <BrandPill brandName={props.brandName} />
+        <BrandPill brandName={props.brandName} mark={props.brandMark || T.mark || "؟"} accent={T.accent} onAccent={T.onAccent} cardBg={T.card} />
         <div
           style={{
             backgroundColor: props.categoryBg || C.red,
@@ -151,7 +162,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
               fontFamily: BODY_FONT,
               fontSize: 40,
               fontWeight: 700,
-              color: C.gold,
+              color: T.accent,
               lineHeight: 1.35,
               textShadow: "0 6px 20px rgba(0,0,0,0.85)",
             }}
@@ -172,7 +183,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
         }}
       >
         <span style={{ fontFamily: BODY_FONT, fontSize: 34, fontWeight: 700, color: C.muted }}>{props.tagline}</span>
-        <span style={{ fontFamily: DISPLAY_FONT, fontSize: 30, fontWeight: 800, color: C.gold }}>{props.dateLabel}</span>
+        <span style={{ fontFamily: DISPLAY_FONT, fontSize: 30, fontWeight: 800, color: T.accent }}>{props.dateLabel}</span>
       </div>
       </div>
       <SafeZoneGuide show={props.showSafeZone} />
@@ -214,7 +225,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
       <div style={safeFrame}>
       {/* Top Bar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <BrandPill brandName={props.brandName} />
+        <BrandPill brandName={props.brandName} mark={props.brandMark || "؟"} accent={T.accent} onAccent={T.onAccent} cardBg={T.card} />
         <div
           style={{
             backgroundColor: T.accent,

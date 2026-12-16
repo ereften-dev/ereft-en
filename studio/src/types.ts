@@ -20,6 +20,8 @@ export interface StoryLocation {
 
 export type NewsReelProps = {
   brandName: string;
+  brandStyle?: "default" | "cyber-tech";
+  brandMark?: string;
   tagline: string;
   outroCta: string;
   category: string;
@@ -100,6 +102,8 @@ export type SegmentReelProps = {
   /** No voice: text on screen + louder music (owner 2026-12-07, saves the free voice limit). */
   silent?: boolean;
   brandName: string;
+  brandStyle?: "default" | "cyber-tech";
+  brandMark?: string;
   tagline: string;
   outroCta: string;
   segmentLabel: string;
