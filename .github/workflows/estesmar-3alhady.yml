@@ -1,0 +1,184 @@
+name: استثمار على الهادي — Finance & Investing Factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to generate"
+        required: true
+        default: "compare"
+        type: choice
+        options:
+          - compare
+          - news
+          - whatis
+          - moneytip
+          - deepdive
+      custom_topic:
+        description: "Optional custom finance topic"
+        required: false
+        default: ""
+        type: string
+      voice:
+        description: "Voice override (auto alternates 5 brand voices)"
+        required: false
+        default: "auto"
+        type: string
+      publish_mode:
+        description: "Postiz publishing mode (none = render only until pages are connected)"
+        required: true
+        default: "none"
+        type: choice
+        options:
+          - none
+          - draft
+          - now
+
+concurrency:
+  group: estesmar-3alhady-factory
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  estesmar-3alhady:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Resolve run mode
+        id: cfg
+        run: |
+          MODE="${{ inputs.mode }}"
+          PUB="${{ inputs.publish_mode }}"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "publish_mode=$PUB" >> "$GITHUB_OUTPUT"
+          echo "🪙 Estesmar 3alhady run: mode=$MODE publish_mode=$PUB"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache studio dependencies & Remotion browser
+        id: cache-studio
+        uses: actions/cache@v4
+        with:
+          path: |
+            studio/node_modules
+            ~/.cache/remotion
+          key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
+
+      - name: Install studio dependencies
+        if: steps.cache-studio.outputs.cache-hit != 'true'
+        working-directory: studio
+        run: npm install --no-audit --no-fund
+
+      - name: Install ffmpeg & Remotion headless browser deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          pip3 install --break-system-packages -q edge-tts || true
+
+      - name: Run Finance News Video
+        if: steps.cfg.outputs.mode == 'news'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_ESTESMAR || secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          MANUAL_NEWS: ${{ inputs.custom_topic }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          ARGS=("--brand=estesmar-3alhady" "--concurrency=2")
+          if [ -n "$MANUAL_NEWS" ]; then ARGS+=("--manual-news=$MANUAL_NEWS"); fi
+          if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
+          node scripts/run-factory.mjs "${ARGS[@]}"
+
+      - name: Run Finance Explainer Video
+        if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'compare' || steps.cfg.outputs.mode == 'moneytip'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_ESTESMAR || secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          TOPIC: ${{ inputs.custom_topic }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          ARGS=("--brand=estesmar-3alhady" "--type=${{ steps.cfg.outputs.mode }}" "--concurrency=2")
+          if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
+          if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
+          node scripts/run-finance-explainer.mjs "${ARGS[@]}"
+
+      - name: Run Long-Form 16:9 Finance Deep-Dive Video
+        if: steps.cfg.outputs.mode == 'deepdive'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_ESTESMAR || secrets.GEMINI_API_KEY_LONGFORM || secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          TOPIC: ${{ inputs.custom_topic }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          ARGS=("--brand=estesmar-3alhady" "--concurrency=2")
+          if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
+          if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
+          node scripts/run-tech-longform.mjs "${ARGS[@]}"
+
+      - name: Auto-Publish to Postiz (Estesmar 3alhady Org Only)
+        if: steps.cfg.outputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_ESTESMAR_3ALHADY }}
+          POSTIZ_MODE: ${{ steps.cfg.outputs.publish_mode }}
+          YOUTUBE_PRIVACY: public
+          TIKTOK_PRIVACY_LEVEL: ${{ vars.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY' }}
+        run: |
+          if [ -f outputs/.latest-job-estesmar-3alhady ]; then
+            JOB_DIR=$(cat outputs/.latest-job-estesmar-3alhady)
+            node scripts/publish-postiz.mjs "$JOB_DIR" --brand=estesmar-3alhady
+          else
+            echo "ℹ️ No rendered estesmar-3alhady video job found — skipping Postiz."
+          fi
+
+      - name: Verify All Platforms & Safe Delayed Retry (Long-Form Auto-Cleanup)
+        if: steps.cfg.outputs.mode == 'deepdive' && steps.cfg.outputs.publish_mode == 'now'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_ESTESMAR_3ALHADY }}
+        run: |
+          if [ -f outputs/.latest-job-estesmar-3alhady ]; then
+            JOB_DIR=$(cat outputs/.latest-job-estesmar-3alhady)
+            node scripts/verify-and-retry-postiz.mjs "$JOB_DIR" --wait-sec=180 --retry-delay-min=45 --cleanup-on-success
+          fi
+
+      - name: Upload Video as Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: estesmar-3alhady-${{ steps.cfg.outputs.mode }}-${{ github.run_number }}
+          path: |
+            outputs/estesmar-3alhady-*/reel-9x16.mp4
+            outputs/estesmar-3alhady-*/cover.png
+            outputs/estesmar-3alhady-*/video-16x9.mp4
+            outputs/estesmar-3alhady-*/thumbnail-16x9.png
+            outputs/estesmar-3alhady-*/youtube-chapters.txt
+            outputs/estesmar-3alhady-*/social-copy.md
+            outputs/estesmar-3alhady-*/social-copy.json
+            outputs/estesmar-3alhady-*/postiz-verify.json
+          retention-days: 2
+          if-no-files-found: ignore
+
+      - name: Commit updated estesmar-3alhady state to prevent duplicates
+        run: |
+          git config user.name "Ereft En Factory Bot"
+          git config user.email "bot@ereft-en.local"
+          git add brands/estesmar-3alhady/state/seen-news.json brands/estesmar-3alhady/state/seen-topics.json brands/estesmar-3alhady/state/seen-longform.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(estesmar-3alhady): record published item [skip ci]"
+            git pull --rebase --autostash origin main
+            git push
+          fi

@@ -164,6 +164,20 @@ const CYBER_TECH: SegTheme = {
   card: "rgba(12,19,41,0.88)",
 };
 
+const EMERALD_WEALTH: SegTheme = {
+  accent: "#F5C451",
+  onAccent: "#04110D",
+  glow: "245,196,81",
+  spotA: "rgba(245,196,81,0.26)",
+  spotB: "rgba(16,185,129,0.30)",
+  base: ["#04110D", "#082018", "#030B08"],
+  pattern: "grid",
+  mark: "🪙",
+  titleAlign: "right",
+  radius: 20,
+  card: "rgba(9,28,22,0.90)",
+};
+
 /** Segment type (config/segments.json key) -> look. Unknown types keep the brand gold. */
 const BY_TYPE: Record<string, SegTheme> = {
   prices: MONEY,
@@ -239,12 +253,53 @@ const BY_TYPE: Record<string, SegTheme> = {
     radius: 22,
     card: "rgba(32,12,48,0.92)",
   },
+  "emerald-wealth": EMERALD_WEALTH,
+  "emerald-whatis": {
+    accent: "#34D399",
+    onAccent: "#03150E",
+    glow: "52,211,153",
+    spotA: "rgba(52,211,153,0.32)",
+    spotB: "rgba(245,196,81,0.20)",
+    base: ["#03130D", "#07261C", "#020C08"],
+    pattern: "dots",
+    mark: "؟",
+    titleAlign: "center",
+    radius: 28,
+    card: "rgba(7,34,24,0.92)",
+  },
+  "emerald-compare": {
+    accent: "#F5C451",
+    onAccent: "#120D03",
+    glow: "245,196,81",
+    spotA: "rgba(245,196,81,0.34)",
+    spotB: "rgba(16,185,129,0.24)",
+    base: ["#0B120C", "#162418", "#070C08"],
+    pattern: "diagonal",
+    mark: "⇄",
+    titleAlign: "center",
+    radius: 14,
+    card: "rgba(18,32,22,0.94)",
+  },
+  "emerald-tip": {
+    accent: "#10B981",
+    onAccent: "#03140E",
+    glow: "16,185,129",
+    spotA: "rgba(16,185,129,0.32)",
+    spotB: "rgba(56,189,248,0.18)",
+    base: ["#031310", "#082520", "#020C0A"],
+    pattern: "dots",
+    mark: "✓",
+    titleAlign: "right",
+    radius: 30,
+    card: "rgba(7,34,29,0.92)",
+  },
 };
 
 export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;
-export const brandThemeFor = (style?: string): SegTheme => (style === "cyber-tech" ? CYBER_TECH : GOLD);
+export const brandThemeFor = (style?: string): SegTheme =>
+  style === "cyber-tech" ? CYBER_TECH : style === "emerald-wealth" ? EMERALD_WEALTH : GOLD;
 
 export const SegThemeContext = React.createContext<SegTheme>(GOLD);
 export const useSegTheme = () => React.useContext(SegThemeContext);
 export const BRAND_THEME = GOLD;
-export { CYBER_TECH };
+export { CYBER_TECH, EMERALD_WEALTH };

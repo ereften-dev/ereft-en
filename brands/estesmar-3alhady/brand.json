@@ -1,0 +1,112 @@
+{
+  "name": "استثمار على الهادي",
+  "englishName": "Estesmar 3alhady",
+  "slug": "estesmar-3alhady",
+  "niche": "finance",
+  "stylePreset": "emerald-wealth",
+  "mark": "🪙",
+  "logo": "brands/estesmar-3alhady-logo.jpg",
+  "primaryHashtag": "#استثمار_على_الهادي",
+  "tagline": "فلوسك، الدهب، البنوك، والاستثمار ببساطة",
+  "outroCta": "عشان تحافظ على فلوسك وتكبرها بالراحة… تابع استثمار على الهادي",
+  "regionFocus": "الاقتصاد، الدهب، الدولار، الشهادات البنكية، المعاشات، البورصة، والادخار للمستخدم المصري والعربي",
+  "links": {
+    "youtube": "https://www.youtube.com/@estesmar3alhady",
+    "facebook": "https://www.facebook.com/estesmar.3alhady/",
+    "instagram": "https://www.instagram.com/estesmar3alhady",
+    "threads": "https://www.threads.com/@estesmar3alhady",
+    "tiktok": "https://www.tiktok.com/@estesmar3alhady"
+  },
+  "colors": {
+    "bgDark": "#04110D",
+    "bgCard": "#091C16",
+    "accentRed": "#10B981",
+    "accentGold": "#F5C451",
+    "textPrimary": "#F8FAFC",
+    "textMuted": "#94A3B8"
+  },
+  "categories": {
+    "دهب ودولار": {
+      "bg": "#F5C451",
+      "fg": "#04110D"
+    },
+    "بنوك وشهادات": {
+      "bg": "#10B981",
+      "fg": "#04110D"
+    },
+    "بورصة واستثمار": {
+      "bg": "#34D399",
+      "fg": "#04110D"
+    },
+    "معاشات ومرتبات": {
+      "bg": "#38BDF8",
+      "fg": "#04110D"
+    },
+    "أسواق وأسعار": {
+      "bg": "#F59E0B",
+      "fg": "#04110D"
+    },
+    "يعني إيه في الفلوس؟": {
+      "bg": "#10B981",
+      "fg": "#04110D"
+    },
+    "تحط فلوسك فين؟": {
+      "bg": "#F5C451",
+      "fg": "#04110D"
+    },
+    "نصيحة لجيبك": {
+      "bg": "#34D399",
+      "fg": "#04110D"
+    }
+  },
+  "voice": {
+    "engine": "gemini",
+    "model": "gemini-3.8-flash-lite-tts",
+    "voices": [
+      "Fenrir",
+      "Autonoe",
+      "Charon",
+      "Gacrux",
+      "Orus"
+    ],
+    "defaultVoice": "Fenrir",
+    "edgeFallbackVoice": "ar-EG-ShakirNeural",
+    "speed": 1.12,
+    "voiceModels": {
+      "Fenrir": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Autonoe": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Charon": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Gacrux": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Orus": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ]
+    }
+  },
+  "video": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "minDurationSec": 14,
+    "maxDurationSec": 55,
+    "outroSec": 2.4
+  }
+}
