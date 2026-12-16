@@ -108,3 +108,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-16 19:01 | Gemini | Updated `postiz-cleanup.mjs` (repo + server `~/ereft-en-cleanup/` with backup) to clean published media for both `Ereft En` and `Tech 3alhady` organizations | deploy/postiz-cleanup.mjs, server ~/ereft-en-cleanup, CHANGES.md
 2026-12-16 19:20 | Gemini | Fixed Remotion composition ID (`EreftEnSegmentReel` -> `EreftEnSegment`) in `scripts/run-tech-explainer.mjs` | scripts/run-tech-explainer.mjs, CHANGES.md
 2026-12-16 19:24 | Gemini | Gave each `tech-3alhady` segment (`cyber-whatis`, `cyber-compare`, `cyber-tip`) its own distinct palette, background pattern, watermark mark, card radius, and title alignment | studio/src/themes.tsx, CHANGES.md
+2026-12-16 19:50 | Gemini | Set `tech-3alhady` brand voices to `Fenrir`, `Charon`, and `Orus` alternating (owner selection from samples) | brands/tech-3alhady/brand.json, CHANGES.md
