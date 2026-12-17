@@ -1,5 +1,9 @@
 {
-  "seenIds": [],
-  "recentHeadlines": [],
-  "lastRunAt": null
+  "seenIds": [
+    "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
+  ],
+  "recentHeadlines": [
+    "جوجل تتيح للمستخدمين جعل مساعد جيميناي التجربة الافتراضية بالموبايل"
+  ],
+  "lastRunAt": "2026-12-17T09:21:32.559Z"
 }
