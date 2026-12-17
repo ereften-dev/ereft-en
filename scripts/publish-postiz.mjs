@@ -20,6 +20,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { ROOT, loadEnvFile, readJson } from "./lib/env.mjs";
 import { resolveBrand, getBrandArg } from "./lib/brand.mjs";
@@ -50,12 +51,44 @@ async function postizFetch(baseUrl, apiKey, endpoint, options = {}) {
 }
 
 async function uploadMediaToPostiz(baseUrl, apiKey, filePath, mimeType = "video/mp4") {
+  const uploadUrl = `${normalizeApiBase(baseUrl)}/upload`;
+  // Prefer curl for large video uploads so Node's 5-minute undici headersTimeout never aborts 16:9 videos.
+  try {
+    const curlBin = process.platform === "win32" ? "curl.exe" : "curl";
+    const out = execFileSync(
+      curlBin,
+      [
+        "-sS",
+        "--max-time",
+        "900",
+        "-w",
+        "\n%{http_code}",
+        "-H",
+        `Authorization: ${apiKey}`,
+        "-F",
+        `file=@${filePath};type=${mimeType}`,
+        uploadUrl,
+      ],
+      { encoding: "utf8", maxBuffer: 10 * 1024 * 1024, timeout: 920000 }
+    );
+    const idx = out.lastIndexOf("\n");
+    const body = idx >= 0 ? out.slice(0, idx).trim() : out.trim();
+    const status = idx >= 0 ? Number(out.slice(idx + 1).trim()) : 200;
+    if (status >= 200 && status < 300) {
+      return JSON.parse(body);
+    }
+    throw new Error(`Postiz upload failed (${status}): ${body}`);
+  } catch (curlErr) {
+    if (/Postiz upload failed/.test(String(curlErr?.message || ""))) throw curlErr;
+    console.warn(`⚠️  curl upload unavailable (${curlErr.message}); falling back to fetch...`);
+  }
+
   const form = new FormData();
   const buffer = fs.readFileSync(filePath);
   const blob = new Blob([buffer], { type: mimeType });
   form.append("file", blob, path.basename(filePath));
 
-  const res = await fetch(`${normalizeApiBase(baseUrl)}/upload`, {
+  const res = await fetch(uploadUrl, {
     method: "POST",
     headers: { Authorization: apiKey },
     body: form,
