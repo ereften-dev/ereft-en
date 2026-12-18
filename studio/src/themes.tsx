@@ -178,18 +178,19 @@ const EMERALD_WEALTH: SegTheme = {
   card: "rgba(9,28,22,0.90)",
 };
 
+// "ليك في الكورة؟": the pitch at night, grass green (owner 2026-12-18).
 const KORA_NIGHT: SegTheme = {
-  accent: "#FF5A1F",
-  onAccent: "#150F2B",
-  glow: "255,90,31",
-  spotA: "rgba(255,90,31,0.26)",
-  spotB: "rgba(91,63,214,0.30)",
-  base: ["#150F2B", "#231A45", "#0E0A1E"],
+  accent: "#3DCB5E",
+  onAccent: "#062812",
+  glow: "61,203,94",
+  spotA: "rgba(61,203,94,0.30)",
+  spotB: "rgba(255,255,255,0.08)",
+  base: ["#083519", "#0D4A24", "#052410"],
   pattern: "pitch",
   mark: "؟",
   titleAlign: "right",
   radius: 16,
-  card: "rgba(35,26,69,0.94)",
+  card: "rgba(8,46,22,0.95)",
 };
 
 /** Segment type (config/segments.json key) -> look. Unknown types keep the brand gold. */
@@ -308,17 +309,9 @@ const BY_TYPE: Record<string, SegTheme> = {
     card: "rgba(7,34,29,0.92)",
   },
   "kora-night": KORA_NIGHT,
-  "kora-whatis": { ...KORA_NIGHT, accent: "#FFC53D", glow: "255,197,61", spotA: "rgba(255,197,61,0.24)", titleAlign: "center" },
-  "kora-rules": { ...KORA_NIGHT, accent: "#FFF6E9", glow: "255,246,233", spotA: "rgba(255,90,31,0.34)", mark: "!", radius: 8 },
-  "kora-compare": {
-    ...KORA_NIGHT,
-    onAccent: "#150F2B",
-    spotA: "rgba(255,90,31,0.36)",
-    spotB: "rgba(31,182,140,0.24)",
-    pattern: "diagonal",
-    mark: "×",
-    titleAlign: "center",
-  },
+  "kora-whatis": { ...KORA_NIGHT, accent: "#FFD60A", glow: "255,214,10", spotA: "rgba(255,214,10,0.18)", titleAlign: "center" },
+  "kora-rules": { ...KORA_NIGHT, accent: "#FFFFFF", glow: "255,255,255", mark: "!", radius: 8 },
+  "kora-compare": { ...KORA_NIGHT, pattern: "diagonal", mark: "×", titleAlign: "center" },
 };
 
 export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;
@@ -328,7 +321,7 @@ export const brandThemeFor = (style?: string): SegTheme =>
 /** Shared template colours (captions, question card, shadows) for a brand; the other brands keep the defaults. */
 export const brandVars = (style?: string): React.CSSProperties =>
   style === "kora-night"
-    ? ({ "--brand-gold": "#FF5A1F", "--brand-gold-rgb": "255,90,31", "--brand-bg": "#150F2B", "--brand-bg-rgb": "21,15,43" } as React.CSSProperties)
+    ? ({ "--brand-gold": "#3DCB5E", "--brand-gold-rgb": "61,203,94", "--brand-bg": "#062812", "--brand-bg-rgb": "6,40,18", "--brand-card-rgb": "8,46,22" } as React.CSSProperties)
     : {};
 
 export const SegThemeContext = React.createContext<SegTheme>(GOLD);

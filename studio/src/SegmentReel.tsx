@@ -526,7 +526,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
             display: "flex",
             alignItems: "center",
             gap: 14,
-            backgroundColor: "rgba(19,26,42,0.92)",
+            backgroundColor: "rgba(var(--brand-card-rgb, 19,26,42),0.92)",
             border: `2px solid rgba(${T.glow},0.7)`,
             padding: "10px 26px 10px 12px",
             borderRadius: 999,
