@@ -46,9 +46,10 @@
   "tiktok": {
     "disabled": true
   },
+  "_limitsNote": "Owner 2026-12-18: 9 videos per rolling 24h on every platform, at least 60 minutes apart (this replaces the older numbers in the notes below). Facebook blocked the Ereft En page on 2026-12-07 for posting too fast (26 posts and stories in one day): stories stay off there and any error still stops it for 24h.",
   "lateMaxWaitMinutes": 60,
   "youtube": {
-    "maxPer24h": 7,
+    "maxPer24h": 9,
     "startHourCairo": 9,
     "minGapMinutes": 60,
     "segments": [
@@ -58,21 +59,21 @@
     ]
   },
   "instagram": {
-    "maxPer24h": 7,
+    "maxPer24h": 9,
     "startHourCairo": 9,
     "minGapMinutes": 60
   },
   "threads": {
-    "maxPer24h": 7,
+    "maxPer24h": 9,
     "startHourCairo": 9,
     "minGapMinutes": 60
   },
   "facebook": {
     "disabled": false,
     "startHourCairo": 9,
-    "maxPer24h": 5,
+    "maxPer24h": 9,
     "maxStoriesPer24h": 0,
-    "minGapMinutes": 240,
+    "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
     "disableStories": true,
     "allVideosAsStories": false

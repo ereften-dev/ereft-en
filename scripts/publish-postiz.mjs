@@ -320,6 +320,11 @@ export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "
 
   const targetPosts = hasSettings ? okPosts.filter((p) => !isStoryPost(p)) : okPosts;
 
+  // The daily limit comes before the gap: a post held back only by the gap is scheduled, not skipped.
+  const effectiveCap = hasSettings ? postCap : postCap + (cfg.disableStories ? 0 : storyCap);
+  const used = inWindow(targetPosts).length;
+  if (used >= effectiveCap) return `${used}/${effectiveCap} Facebook posts in the last 24 hours already`;
+
   if (minGapMin > 0) {
     let latestOkMs = -Infinity;
     for (const p of targetPosts) {
@@ -334,9 +339,7 @@ export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "
     }
   }
 
-  const effectiveCap = hasSettings ? postCap : postCap + (cfg.disableStories ? 0 : storyCap);
-  const used = inWindow(targetPosts).length;
-  return used >= effectiveCap ? `${used}/${effectiveCap} Facebook posts in the last 24 hours already` : "";
+  return "";
 }
 
 /**
@@ -528,7 +531,7 @@ async function main() {
     if (matching.length === 0) continue;
     let channelType = postType;
     let channelDate = publishDate;
-    const gapReason = route.postizIntegration === "youtube" ? youtubeSkip : channelSkip[route.postizIntegration];
+    const gapReason = { youtube: youtubeSkip, facebook: facebookSkip }[route.postizIntegration] ?? channelSkip[route.postizIntegration];
     const wait = postType === "now" ? gapWaitMinutes(gapReason, Number(routing.lateMaxWaitMinutes ?? 60)) : 0;
     if (wait) {
       channelType = "schedule";
@@ -538,7 +541,7 @@ async function main() {
       console.log(`   ⏭️  ${channelKey} skipped: ${youtubeSkip}`);
       continue;
     }
-    if (route.postizIntegration === "facebook" && facebookSkip) {
+    if (!wait && route.postizIntegration === "facebook" && facebookSkip) {
       console.log(`   ⏭️  ${channelKey} skipped: ${facebookSkip}`);
       continue;
     }
