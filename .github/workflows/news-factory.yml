@@ -160,5 +160,5 @@ jobs:
           git add state/seen-news.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: record published news story [skip ci]"
-            git pull --rebase --autostash -q origin main && git push
+            bash scripts/push-state.sh
           fi

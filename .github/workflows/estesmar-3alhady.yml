@@ -207,6 +207,5 @@ jobs:
           git add brands/estesmar-3alhady/state/seen-news.json brands/estesmar-3alhady/state/seen-topics.json brands/estesmar-3alhady/state/seen-longform.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(estesmar-3alhady): record published item [skip ci]"
-            git pull --rebase --autostash origin main
-            git push
+            bash scripts/push-state.sh
           fi
