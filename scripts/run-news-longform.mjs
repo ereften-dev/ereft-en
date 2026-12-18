@@ -83,6 +83,13 @@ async function downloadImages(urls, dir) {
   fs.mkdirSync(dir, { recursive: true });
   const files = [];
   for (const [i, url] of urls.entries()) {
+    if (!/^https?:/.test(url)) {
+      // A picture kept in the repo: some news sites refuse downloads from GitHub (Ahram, 403).
+      const name = `long-${i}${path.extname(url)}`;
+      fs.copyFileSync(path.join(ROOT, url), path.join(dir, name));
+      files.push(`media/${name}`);
+      continue;
+    }
     const res = await fetchWithTimeout(url, { headers: { "User-Agent": "Mozilla/5.0" } }, 30000);
     if (!res.ok) throw new Error(`Image ${i + 1} failed (${res.status}): ${url}`);
     const type = res.headers.get("content-type") || "";
