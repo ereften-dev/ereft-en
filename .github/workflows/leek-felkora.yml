@@ -1,7 +1,16 @@
 name: ليك في الكورة؟ — Football Factory
 
 on:
-  # Manual only until the owner connects the accounts and approves the first videos (2026-12-18).
+  schedule:
+    # 6 videos a day, published live (owner 2026-12-19: "ابدا ب 6"). Times in UTC (Cairo = UTC+2 in winter).
+    # 10:10, 12:15, 14:50, 19:50, 22:15 Cairo -> football news
+    # 17:20 Cairo -> one explainer, a different kind each day (whatis, rules, compare)
+    - cron: "10 8 * * *"
+    - cron: "15 10 * * *"
+    - cron: "50 12 * * *"
+    - cron: "20 15 * * *"
+    - cron: "50 17 * * *"
+    - cron: "15 20 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -50,8 +59,18 @@ jobs:
       - name: Resolve run mode
         id: cfg
         run: |
-          MODE="${{ inputs.mode }}"
-          PUB="${{ inputs.publish_mode }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+            PUB="${{ inputs.publish_mode }}"
+          else
+            PUB="now"
+            case "${{ github.event.schedule }}" in
+              "20 15 * * *")
+                KINDS=(whatis rules compare)
+                MODE="${KINDS[$(( $(date -u +%s) / 86400 % 3 ))]}" ;;
+              *) MODE="news" ;;
+            esac
+          fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "publish_mode=$PUB" >> "$GITHUB_OUTPUT"
           echo "⚽ Leek Felkora run: mode=$MODE publish_mode=$PUB"

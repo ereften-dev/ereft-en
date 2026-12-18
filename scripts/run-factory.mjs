@@ -198,7 +198,7 @@ async function main() {
   // Save social copy bundle (JSON + readable Markdown)
   const brandLinks = brand.links || {};
   const channelFooter = [
-    brandLinks.youtube ? `📺 الفيديوهات الطويلة على يوتيوب: ${brandLinks.youtube}` : "",
+    brandLinks.youtube ? `📺 ${brand.youtubeLinkLabel || "الفيديوهات الطويلة على يوتيوب"}: ${brandLinks.youtube}` : "",
     brandLinks.facebook ? `📘 تابعنا على فيسبوك: ${brandLinks.facebook}` : "",
   ]
     .filter(Boolean)
