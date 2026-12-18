@@ -144,7 +144,8 @@ function formatCaptionForProvider(integIdentifier, copyBundle, segment = "") {
   const tags = Array.isArray(copyBundle.hashtags) ? copyBundle.hashtags.join(" ") : "";
   const isShort = id === "x";
   const base = isShort ? copyBundle.shortCaption || copyBundle.caption : copyBundle.caption;
-  const full = [base, tags].filter(Boolean).join("\n\n");
+  const extra = id === "youtube" ? copyBundle.youtubeExtra : ""; // chapters of a long news video
+  const full = [base, extra, tags].filter(Boolean).join("\n\n");
 
   const limits = { x: 275, tiktok: 1950, instagram: 2150 };
   const limit = limits[id];
@@ -568,12 +569,11 @@ async function main() {
           : { id: mediaObj.id, path: mediaObj.path };
         return {
           integration: { id: integ.id },
-          value: [
-            {
-              content: formatCaptionForProvider(integ.identifier, copyBundle, segment),
-              image: [mediaItem],
-            },
-          ],
+          // A long news story goes to Threads as a thread: the video first, then the parts as replies.
+          value:
+            providerId === "threads" && copyBundle.threadsParts?.length
+              ? copyBundle.threadsParts.map((content, i) => ({ content: String(content).slice(0, 495), image: i === 0 ? [mediaItem] : [] }))
+              : [{ content: formatCaptionForProvider(integ.identifier, copyBundle, segment), image: [mediaItem] }],
           settings: buildProviderSettings(integ.identifier, copyBundle, thumbObj),
         };
       }),

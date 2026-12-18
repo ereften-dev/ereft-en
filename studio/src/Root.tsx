@@ -4,7 +4,8 @@ import { NewsReel } from "./NewsReel";
 import { SegmentReel } from "./SegmentReel";
 import { NewsCover, SegmentCover } from "./Cover";
 import { TechLongForm, TechLongFormCover } from "./LongFormVideo";
-import type { NewsReelProps, SegmentReelProps, LongFormVideoProps } from "./types";
+import { NewsLongForm, NewsLongFormCover } from "./NewsLongForm";
+import type { NewsReelProps, SegmentReelProps, LongFormVideoProps, NewsLongFormProps } from "./types";
 
 const defaultProps: NewsReelProps = {
   brandName: "عرفت إن؟",
@@ -61,6 +62,24 @@ const segmentDefaults: SegmentReelProps = {
 
 const clampFrames = (n: unknown) => Math.max(180, Math.min(5400, Number(n) || 300));
 const clampLongFrames = (n: unknown) => Math.max(300, Math.min(36000, Number(n) || 9000));
+
+const longNewsDefaults: NewsLongFormProps = {
+  brandName: "عرفت إن؟",
+  outroCta: "عشان تبقى أول واحد يعرف… تابع عرفت إن؟",
+  episodeBadge: "الحكاية كاملة",
+  hook: "إيه اللي حصل؟",
+  subtitle: "الخبر من أوله لآخره",
+  dateLabel: "اليوم",
+  images: [],
+  imageCredit: "",
+  chapters: [{ id: "ch1", chapterTitle: "إيه اللي حصل؟", heading: "الخبر من أوله", bullets: ["أول معلومة"], startSec: 0, endSec: 10 }],
+  captions: [],
+  voiceoverFile: null,
+  newsBedFile: null,
+  whooshFile: null,
+  durationInFrames: 450,
+  outroFrames: 150,
+};
 
 const longFormDefaults: LongFormVideoProps = {
   brandName: "تكنولوجيا على الهادي",
@@ -240,6 +259,17 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
         defaultProps={longFormDefaults}
       />
+      <Composition
+        id="EreftEnLongNews"
+        component={NewsLongForm}
+        durationInFrames={longNewsDefaults.durationInFrames}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={longNewsDefaults}
+        calculateMetadata={({ props }) => ({ durationInFrames: Math.max(60, Math.round(props.durationInFrames)) })}
+      />
+      <Still id="EreftEnLongNewsCover" component={NewsLongFormCover} width={1920} height={1080} defaultProps={longNewsDefaults} />
     </>
   );
 };
