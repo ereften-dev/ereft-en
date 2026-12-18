@@ -33,11 +33,12 @@ const PARTICLES = [
   { x: 70, y: 46, size: 5, speedX: -0.19, speedY: 0.13, phase: 0.9 },
 ];
 
-/** Living animated Cyber canvas with drifting bokeh orbs, perspective grid, and floating particles */
-const CyberCanvas: React.FC<{ accent: string; secondary?: string; glow: string }> = ({
+/** Living animated Cyber/Emerald canvas with drifting bokeh orbs, perspective grid, and floating particles */
+const CyberCanvas: React.FC<{ accent: string; secondary?: string; glow: string; isEmerald?: boolean }> = ({
   accent,
   secondary = "#8B5CF6",
   glow,
+  isEmerald = false,
 }) => {
   const frame = useCurrentFrame();
   const orb1X = 80 + Math.sin(frame / 90) * 8;
@@ -45,11 +46,14 @@ const CyberCanvas: React.FC<{ accent: string; secondary?: string; glow: string }
   const orb2X = 18 + Math.cos(frame / 100) * 9;
   const orb2Y = 82 + Math.sin(frame / 85) * 7;
   const sweepX = ((frame * 6) % 2600) - 400;
+  const bgGradient = isEmerald
+    ? `radial-gradient(circle at ${orb1X}% ${orb1Y}%, rgba(${glow},0.26), transparent 44%), radial-gradient(circle at ${orb2X}% ${orb2Y}%, rgba(16,185,129,0.24), transparent 46%), linear-gradient(155deg, #030D0A 0%, #082018 52%, #020907 100%)`
+    : `radial-gradient(circle at ${orb1X}% ${orb1Y}%, rgba(${glow},0.26), transparent 44%), radial-gradient(circle at ${orb2X}% ${orb2Y}%, rgba(139,92,246,0.24), transparent 46%), linear-gradient(155deg, #040712 0%, #091128 52%, #030610 100%)`;
 
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(circle at ${orb1X}% ${orb1Y}%, rgba(${glow},0.26), transparent 44%), radial-gradient(circle at ${orb2X}% ${orb2Y}%, rgba(139,92,246,0.24), transparent 46%), linear-gradient(155deg, #040712 0%, #091128 52%, #030610 100%)`,
+        background: bgGradient,
       }}
     >
       {/* Moving cyber grid */}
@@ -1029,7 +1033,11 @@ export const TechLongForm: React.FC<LongFormVideoProps> = (props) => {
     chapters.findIndex((c) => currentSec >= c.startSec && currentSec < c.endSec)
   );
   const activeChapter = chapters[activeIndex] || chapters[chapters.length - 1];
-  const theme = CHAPTER_ACCENTS[activeChapter?.layout || "overview"];
+  const isEmerald = props.brandStyle === "emerald-wealth";
+  const rawTheme = CHAPTER_ACCENTS[activeChapter?.layout || "overview"];
+  const theme = isEmerald
+    ? { ...rawTheme, accent: "#F5C451", secondary: "#10B981", glow: "245,196,81" }
+    : rawTheme;
   const chapterStartFrame = activeChapter ? Math.round(activeChapter.startSec * fps) : 0;
   const chapterEndFrame = activeChapter ? Math.round(activeChapter.endSec * fps) : outroStart;
   const chapterAge = Math.max(0, frame - chapterStartFrame);
@@ -1081,7 +1089,7 @@ export const TechLongForm: React.FC<LongFormVideoProps> = (props) => {
         </Sequence>
       ) : null}
 
-      <CyberCanvas accent={theme.accent} secondary={theme.secondary} glow={theme.glow} />
+      <CyberCanvas accent={theme.accent} secondary={theme.secondary} glow={theme.glow} isEmerald={isEmerald} />
 
       {inHookIntro ? (
         <HookIntro
@@ -1157,9 +1165,16 @@ export const TechLongForm: React.FC<LongFormVideoProps> = (props) => {
 };
 
 /** 16:9 (1920x1080) Scroll-Stopping YouTube Thumbnail */
-export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => (
+export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => {
+  const isEmerald = props.brandStyle === "emerald-wealth";
+  const primary = isEmerald ? "#F5C451" : "#00E5FF";
+  const secondary = isEmerald ? "#10B981" : "#A855F7";
+  const glow = isEmerald ? "245,196,81" : "0,229,255";
+  const badgeBg = isEmerald ? "rgba(16,185,129,0.28)" : "rgba(139,92,246,0.28)";
+  const cardBg = isEmerald ? "rgba(7,24,18,0.82)" : "rgba(10,16,36,0.78)";
+  return (
   <AbsoluteFill style={{ direction: "rtl", fontFamily: BODY_FONT, color: C.white, overflow: "hidden" }}>
-    <CyberCanvas accent="#00E5FF" secondary="#A855F7" glow="0,229,255" />
+    <CyberCanvas accent={primary} secondary={secondary} glow={glow} isEmerald={isEmerald} />
     <div
       style={{
         position: "absolute",
@@ -1175,7 +1190,7 @@ export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => (
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <span
             style={{
-              backgroundColor: "#00E5FF",
+              backgroundColor: primary,
               color: "#050814",
               padding: "10px 26px",
               borderRadius: 999,
@@ -1188,8 +1203,8 @@ export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => (
           </span>
           <span
             style={{
-              backgroundColor: "rgba(139,92,246,0.28)",
-              border: "2px solid #A855F7",
+              backgroundColor: badgeBg,
+              border: `2px solid ${secondary}`,
               color: "#FFFFFF",
               padding: "10px 26px",
               borderRadius: 999,
@@ -1216,7 +1231,7 @@ export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => (
           {props.thumbnailHook || props.title}
         </div>
 
-        <div style={{ fontFamily: BODY_FONT, fontSize: 36, fontWeight: 700, color: "#00E5FF", lineHeight: 1.35 }}>
+        <div style={{ fontFamily: BODY_FONT, fontSize: 36, fontWeight: 700, color: primary, lineHeight: 1.35 }}>
           {props.subtitle}
         </div>
       </div>
@@ -1230,11 +1245,11 @@ export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => (
           alignItems: "center",
           justifyContent: "center",
           gap: 24,
-          backgroundColor: "rgba(10,16,36,0.78)",
-          border: "3px solid rgba(0,229,255,0.45)",
+          backgroundColor: cardBg,
+          border: `3px solid rgba(${glow},0.48)`,
           borderRadius: 42,
           padding: "46px 36px",
-          boxShadow: "0 30px 90px rgba(0,0,0,0.65), 0 0 60px rgba(0,229,255,0.18)",
+          boxShadow: `0 30px 90px rgba(0,0,0,0.65), 0 0 60px rgba(${glow},0.2)`,
         }}
       >
         {props.brandLogo ? (
@@ -1244,8 +1259,8 @@ export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => (
               height: 340,
               borderRadius: "50%",
               overflow: "hidden",
-              border: "6px solid #00E5FF",
-              boxShadow: "0 0 60px rgba(0,229,255,0.45)",
+              border: `6px solid ${primary}`,
+              boxShadow: `0 0 60px rgba(${glow},0.45)`,
             }}
           >
             <Img src={staticFile(props.brandLogo)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -1255,4 +1270,5 @@ export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => (
       </div>
     </div>
   </AbsoluteFill>
-);
+  );
+};
