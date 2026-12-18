@@ -60,7 +60,7 @@ const segmentDefaults: SegmentReelProps = {
 };
 
 const clampFrames = (n: unknown) => Math.max(180, Math.min(5400, Number(n) || 300));
-const clampLongFrames = (n: unknown) => Math.max(300, Math.min(21600, Number(n) || 9000));
+const clampLongFrames = (n: unknown) => Math.max(300, Math.min(36000, Number(n) || 9000));
 
 const longFormDefaults: LongFormVideoProps = {
   brandName: "تكنولوجيا على الهادي",
