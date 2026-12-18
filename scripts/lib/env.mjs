@@ -107,9 +107,21 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 15000, ret
 
 export const DEFAULT_GEMINI_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.1-flash-lite-preview"];
 
+function isJsonAnswer(data) {
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  try {
+    JSON.parse(text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Calls Gemini generateContent with automatic retries on transient 503/429/5xx/timeouts
  * and automatic fallback to free backup text models when the primary model is overloaded.
+ * When JSON was asked for, an answer that is not valid JSON is asked again too (2026-12-18: it lost
+ * one news video a day). If every try is broken, the last one is returned for the caller to handle.
  */
 export async function fetchGeminiContent({
   apiKey,
@@ -129,6 +141,8 @@ export async function fetchGeminiContent({
   const extras = fallbackModels ?? (envFallbacks.length > 0 ? envFallbacks : DEFAULT_GEMINI_FALLBACK_MODELS);
   const models = [...new Set([model, ...extras].filter(Boolean))];
   let lastError = null;
+  let brokenAnswer = null;
+  const wantsJson = body?.generationConfig?.responseMimeType === "application/json";
 
   for (const m of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -143,8 +157,13 @@ export async function fetchGeminiContent({
           signal: controller.signal,
         });
         if (res.ok) {
+          const data = await res.json();
+          if (wantsJson && !isJsonAnswer(data)) {
+            brokenAnswer = data;
+            throw new Error("the answer is not valid JSON");
+          }
           if (m !== model) console.log(`ℹ️  ${label}: succeeded using fallback model ${m}`);
-          return await res.json();
+          return data;
         }
         const errText = await res.text();
         lastError = new Error(`${label} API error (${res.status}): ${errText}`);
@@ -166,5 +185,6 @@ export async function fetchGeminiContent({
       }
     }
   }
+  if (brokenAnswer) return brokenAnswer;
   throw lastError || new Error(`${label} API failed on all models`);
 }

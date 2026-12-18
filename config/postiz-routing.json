@@ -49,12 +49,13 @@
     "disabled": true
   },
   "_lateNote": "Owner 2026-12-13: a channel skipped only because of minGapMinutes gets the post scheduled in Postiz for when the gap ends, if that is within lateMaxWaitMinutes. YouTube gap 75 (was 90: GitHub starts the runs late, so they come 80-105 minutes apart).",
+  "_limitsNote": "Owner 2026-12-18: 9 videos per rolling 24h on every platform, at least 60 minutes apart (this replaces the older numbers in the notes below). Facebook blocked the Ereft En page on 2026-12-07 for posting too fast (26 posts and stories in one day): stories stay off there and any error still stops it for 24h.",
   "lateMaxWaitMinutes": 60,
   "_youtubeNote": "Owner 2026-12-11: at most 8 videos per rolling 24h, none before startHourCairo, at least minGapMinutes apart (breaking news does not wait). Views fell to almost 0 on 2026-12-10: viewers swiped away and the daily segments repeated. So only the segment types in 'segments' go to YouTube; gold/dollar, currencies, weather, matches, prayer times and on-this-day stay on Instagram and Threads. YouTube itself blocks this new channel after about 10 uploads in 24h (uploadLimitExceeded).",
   "youtube": {
-    "maxPer24h": 8,
+    "maxPer24h": 9,
     "startHourCairo": 9,
-    "minGapMinutes": 75,
+    "minGapMinutes": 60,
     "segments": [
       "warning",
       "goldalert",
@@ -67,7 +68,7 @@
   },
   "_instagramNote": "Owner 2026-12-11: at most 8 reels per rolling 24h, none before startHourCairo, at least minGapMinutes apart (was about 22 a day with a median of 2 views). alwaysSegments (prayer times, weather: the best ones there) are posted whatever the limits say, and count. Stories are not counted.",
   "instagram": {
-    "maxPer24h": 8,
+    "maxPer24h": 9,
     "startHourCairo": 9,
     "minGapMinutes": 60,
     "alwaysSegments": [
@@ -77,17 +78,17 @@
   },
   "_threadsNote": "Owner 2026-12-11: at most 6 posts per rolling 24h, at least 2 hours apart, Egyptian talk with a question and one hashtag (threadsText in publish-postiz.mjs). Was about 19 dry headlines a day with almost no views.",
   "threads": {
-    "maxPer24h": 6,
+    "maxPer24h": 9,
     "startHourCairo": 9,
-    "minGapMinutes": 120
+    "minGapMinutes": 60
   },
   "_facebookNote": "Owner 2026-12-11: back on after the 48h pause (Meta 368/1390008, 'posting too fast', 2026-12-07: 26 posts and stories in one day). Keep it slow: 6 posts/24h, 180m min gap, none before 9:00 Cairo, no stories, 24h (1440m) stop after any error. The last 3 reels before the block had 951, 563 and 578 views.",
   "facebook": {
     "disabled": false,
     "startHourCairo": 9,
-    "maxPer24h": 6,
+    "maxPer24h": 9,
     "maxStoriesPer24h": 0,
-    "minGapMinutes": 180,
+    "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
     "disableStories": true,
     "allVideosAsStories": false
