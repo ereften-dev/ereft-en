@@ -1,6 +1,6 @@
 // Draws the whole "ليك في الكورة؟" brand kit: node brands/leek-felkora/brand-kit/source/build-kit.mjs
 import fs from "node:fs"; import { execFileSync } from "node:child_process"; import os from "node:os"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { COL, ball, mark, nameLogo, ribbon } from "./mark.mjs"; import { shot } from "./shot.mjs";
+import { COL, ball, mark, nameLogo, pitch, ribbon } from "./mark.mjs"; import { shot } from "./shot.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url)), kit = path.dirname(here), root = path.resolve(kit, "../../..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "kora-kit-"));
 const font = (f) => pathToFileURL(path.join(root, "studio/public/fonts", f)).href;
@@ -15,7 +15,7 @@ const word = (size, { color = COL.white, trail = COL.green } = {}) =>
   `<div dir=rtl style="display:flex;align-items:center;gap:${size * 0.12}px;font-size:${size}px;line-height:1.35;color:${color};white-space:nowrap"><span>ليك في الكورة</span><span style="margin-top:${-size * 0.06}px">${M(size * 1.2, { trail })}</span></div>`;
 const square = (bg, inner) => `<svg width="1024" height="1024" viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="${bg}"/>${inner}</svg>`;
 const fit = (k = 0.74) => `transform="translate(500 500) scale(${k}) translate(-506 -467)"`;
-const avatar = (bg, o) => square(bg, `<g ${fit()}>${mark({ id: "av" + n++, ...o })}</g>`);
+const avatar = (bg, o) => square(bg, `${pitch()}<g ${fit()}>${mark({ id: "av" + n++, ...o })}</g>`);
 
 /** Wide cover: one long curling shot across the whole width, pitch lines behind it, the ball landing at the left. */
 const cover = (w, h, s, wm, sub, handle, box) => {
@@ -34,16 +34,16 @@ const icons = { // simple 100-box drawings for the Instagram highlights
 };
 
 const jobs = [
-  ["profile-avatar-1024x1024.png", 1024, 1024, page(COL.dark, square(COL.dark, nameLogo()), 1024, 1024)],
+  ["profile-avatar-1024x1024.png", 1024, 1024, page(COL.dark, square(COL.mowA, pitch() + nameLogo()), 1024, 1024)],
   // the symbol alone, for small places (video corner, watermark), where the name cannot be read
-  ["logo-symbol-1024x1024.png", 1024, 1024, page(COL.dark, avatar(COL.dark, { trail: COL.green }), 1024, 1024)],
+  ["logo-symbol-1024x1024.png", 1024, 1024, page(COL.mowA, avatar(COL.mowA, { trail: COL.lime }), 1024, 1024)],
   ["youtube-banner-2560x1440.png", 2560, 1440, cover(2560, 1440, { bx: 0.15, by: 0.72, r: 150, w0: 60, w1: 250 }, 138, 48, 34, { x: 507, y: 508, w: 1546, h: 423 })],
   ["facebook-cover-1640x924.png", 1640, 924, cover(1640, 924, { bx: 0.15, by: 0.74, r: 100, w0: 36, w1: 150 }, 124, 42, 30, { x: 180, y: 200, w: 1280, h: 524 })],
   ["logo-horizontal-light.png", 1800, 480, page("transparent", `<div style="height:480px;display:grid;place-items:center">${word(210)}</div>`, 1800, 480), true],
   ["logo-horizontal-dark.png", 1800, 480, page("transparent", `<div style="height:480px;display:grid;place-items:center">${word(210, { color: COL.night })}</div>`, 1800, 480), true],
   ["logo-mark-transparent.png", 1000, 1000, page("transparent", `<svg width="1000" height="1000" viewBox="0 0 1000 1000"><g ${fit(0.98)}>${mark({ trail: COL.green })}</g></svg>`, 1000, 1000), true],
   // 600 px wide: headless Chrome cannot open a very small window, and YouTube shrinks it itself
-  ["youtube-watermark-600x600.png", 600, 600, page("transparent", `<svg width="600" height="600" viewBox="0 0 1000 1000"><circle cx="500" cy="500" r="496" fill="${COL.dark}"/><g ${fit(0.74)}>${mark({ trail: COL.green })}</g></svg>`, 600, 600), true],
+  ["youtube-watermark-600x600.png", 600, 600, page("transparent", `<svg width="600" height="600" viewBox="0 0 1000 1000"><clipPath id="wm"><circle cx="500" cy="500" r="496"/></clipPath><g clip-path="url(#wm)">${pitch()}</g><g ${fit(0.74)}>${mark({ trail: COL.lime })}</g></svg>`, 600, 600), true],
   ...Object.entries(icons).map(([k, [t, svg]]) => [`instagram-highlight-${k}.png`, 1080, 1080, page(COL.green, `<svg width="620" height="620" viewBox="0 0 100 100" style="position:absolute;left:230px;top:240px">${svg}</svg>`, 1080, 1080)]),
 ];
 // 4 at a time
