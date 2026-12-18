@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import type { NewsReelProps, SegmentReelProps } from "./types";
 import { BODY_FONT, C, DISPLAY_FONT, KineticBackground } from "./NewsReel";
-import { brandThemeFor, themeFor } from "./themes";
+import { brandThemeFor, brandVars, themeFor } from "./themes";
 import { SAFE, SafeZoneGuide } from "./safe";
 
 /**
@@ -82,6 +82,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
   return (
     <AbsoluteFill
       style={{
+        ...brandVars(props.brandStyle),
         backgroundColor: T.base[0],
         fontFamily: BODY_FONT,
         direction: "rtl",
@@ -103,7 +104,7 @@ export const NewsCover: React.FC<NewsReelProps> = (props) => {
           background:
             props.brandStyle === "cyber-tech"
               ? "linear-gradient(180deg, rgba(5,8,20,0.82) 0%, rgba(5,8,20,0.28) 38%, rgba(5,8,20,0.92) 78%, rgba(5,8,20,0.98) 100%)"
-              : "linear-gradient(180deg, rgba(11,15,25,0.85) 0%, rgba(11,15,25,0.35) 36%, rgba(11,15,25,0.92) 78%, rgba(11,15,25,0.98) 100%)",
+              : "linear-gradient(180deg, rgba(var(--brand-bg-rgb, 11,15,25),0.85) 0%, rgba(var(--brand-bg-rgb, 11,15,25),0.35) 36%, rgba(var(--brand-bg-rgb, 11,15,25),0.92) 78%, rgba(var(--brand-bg-rgb, 11,15,25),0.98) 100%)",
         }}
       />
 
@@ -242,6 +243,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
   return (
     <AbsoluteFill
       style={{
+        ...brandVars(props.brandStyle),
         backgroundColor: T.base[0],
         fontFamily: BODY_FONT,
         direction: "rtl",
@@ -316,7 +318,7 @@ export const SegmentCover: React.FC<SegmentReelProps> = (props) => {
                 <div
                   key={i}
                   style={{
-                    backgroundColor: "rgba(19,26,42,0.92)",
+                    backgroundColor: T.card,
                     borderRight: `8px solid ${T.accent}`,
                     borderRadius: 20,
                     padding: "18px 26px",

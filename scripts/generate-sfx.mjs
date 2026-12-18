@@ -41,7 +41,7 @@ export function resolveAudioMood(categoryOrType = "", isBreaking = false) {
   if (isBreaking) return "urgent";
   const s = String(categoryOrType || "").toLowerCase();
   if (s.includes("عاجل") || s.includes("urgent") || s.includes("warning")) return "urgent";
-  if (s.includes("رياض") || s.includes("league") || s.includes("fixtures") || s.includes("sport") || s.includes("pros") || s.includes("table")) return "sports";
+  if (s.includes("رياض") || s.includes("league") || s.includes("fixtures") || s.includes("sport") || /كور|دوري|منتخب|محترفين|انتقالات/.test(s) || s.includes("pros") || s.includes("table")) return "sports";
   if (s.includes("اقتصاد") || s.includes("prices") || s.includes("goldalert") || s.includes("wallet") || s.includes("أسعار") || s.includes("econ")) return "economy";
   return "default";
 }

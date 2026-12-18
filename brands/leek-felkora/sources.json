@@ -1,0 +1,78 @@
+{
+  "maxAgeHours": 24,
+  "maxItemsPerSource": 10,
+  "sources": [
+    {
+      "id": "rss-masrawy-sport",
+      "name": "مصراوي - رياضة",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/feed/577/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-masrawy-worldsport",
+      "name": "مصراوي - كورة عالمية",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/feed/579/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "rss-shorouk-sport",
+      "name": "الشروق - رياضة",
+      "type": "rss",
+      "url": "https://www.shorouknews.com/sports/rss",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-youm7-sport",
+      "name": "اليوم السابع - رياضة",
+      "type": "rss",
+      "url": "https://www.youm7.com/rss/SectionRss?SectionID=298",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-youm7-worldsport",
+      "name": "اليوم السابع - كرة عالمية",
+      "type": "rss",
+      "url": "https://www.youm7.com/rss/SectionRss?SectionID=332",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "rss-skynews-sport",
+      "name": "سكاي نيوز عربية - رياضة",
+      "type": "rss",
+      "url": "https://www.skynewsarabia.com/rss/sport.xml",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "rss-rt-sport",
+      "name": "RT - رياضة",
+      "type": "rss",
+      "url": "https://arabic.rt.com/rss/sport/",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "rss-france24-sport",
+      "name": "فرانس 24 - رياضة",
+      "type": "rss",
+      "url": "https://www.france24.com/ar/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9/rss",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "rss-bbc-football",
+      "name": "BBC Football",
+      "type": "rss",
+      "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
+      "region": "global",
+      "enabled": true
+    }
+  ]
+}

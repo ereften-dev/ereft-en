@@ -1,0 +1,99 @@
+{
+  "name": "ليك في الكورة؟",
+  "englishName": "Leek Fel Kora",
+  "slug": "leek-felkora",
+  "niche": "football",
+  "stylePreset": "kora-night",
+  "mark": "؟",
+  "logo": "brands/leek-felkora-logo.jpg",
+  "primaryHashtag": "#ليك_في_الكورة",
+  "tagline": "أخبار الكورة المصرية والعالمية أول بأول",
+  "outroCta": "لو ليك في الكورة… يبقى مكانك معانا، تابعنا",
+  "regionFocus": "كرة القدم المصرية والعالمية (للمشاهد المصري والعربي)",
+  "links": {},
+  "colors": {
+    "bgDark": "#150F2B",
+    "bgCard": "#231A45",
+    "accentRed": "#FF5A1F",
+    "accentGold": "#FF5A1F",
+    "textPrimary": "#FFF6E9",
+    "textMuted": "#B7AFD0"
+  },
+  "categories": {
+    "الدوري المصري": {
+      "bg": "#FF5A1F",
+      "fg": "#150F2B"
+    },
+    "منتخب مصر": {
+      "bg": "#FFF6E9",
+      "fg": "#150F2B"
+    },
+    "محترفينا": {
+      "bg": "#FFC53D",
+      "fg": "#150F2B"
+    },
+    "كورة عالمية": {
+      "bg": "#5B3FD6",
+      "fg": "#FFFFFF"
+    },
+    "انتقالات": {
+      "bg": "#1FB68C",
+      "fg": "#150F2B"
+    },
+    "كورة أفريقية": {
+      "bg": "#F7A8C4",
+      "fg": "#150F2B"
+    }
+  },
+  "voice": {
+    "engine": "gemini",
+    "model": "gemini-3.8-flash-lite-tts",
+    "voices": [
+      "Fenrir",
+      "Autonoe",
+      "Charon",
+      "Gacrux",
+      "Orus"
+    ],
+    "defaultVoice": "Fenrir",
+    "edgeFallbackVoice": "ar-EG-ShakirNeural",
+    "speed": 1.12,
+    "note": "Same voices as tech-3alhady until the owner picks (2026-12-18).",
+    "voiceModels": {
+      "Fenrir": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Autonoe": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Charon": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Gacrux": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Orus": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ]
+    }
+  },
+  "video": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "minDurationSec": 14,
+    "maxDurationSec": 55,
+    "outroSec": 2.4
+  }
+}

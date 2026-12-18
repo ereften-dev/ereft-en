@@ -15,7 +15,7 @@ import {
 } from "./NewsReel";
 import { SegmentCover } from "./Cover";
 import { SAFE, SafeZoneGuide } from "./safe";
-import { SegThemeContext, themeFor, useSegTheme } from "./themes";
+import { brandVars, SegThemeContext, themeFor, useSegTheme } from "./themes";
 
 /*
  * Daily & weekly fixed segments: gold & dollar prices (with delta vs yesterday),
@@ -51,14 +51,14 @@ const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, a
         overflow: "hidden",
       }}
     >
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 6, minWidth: 0, overflow: "hidden" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 2, minWidth: 0, overflow: "hidden" }}>
         <div
           style={{
             fontFamily: DISPLAY_FONT,
             fontSize: (row.label || "").length > 16 ? 32 : 38,
             fontWeight: 800,
             color: C.white,
-            lineHeight: 1.2,
+            lineHeight: 1.4,
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -92,7 +92,7 @@ const StatRow: React.FC<{ row: SegmentRow; age: number; h: number }> = ({ row, a
           fontFamily: DISPLAY_FONT,
           fontSize: valSize,
           fontWeight: 900,
-          lineHeight: 1.15,
+          lineHeight: 1.45, // Arabic tails (ج ي ع) were cut at 1.15
           color: T.accent,
           transform: `scale(${interpolate(pop, [0, 1], [0.6, 1])})`,
           opacity: pop,
@@ -453,7 +453,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
   // Rows fit between the title and the ticker, inside the safe area (owner 2026-12-07).
   const titleTop = SAFE.top + 92;
   const titleFont = props.title.length > 40 ? 52 : 60;
-  const titleLines = Math.max(1, Math.ceil(props.title.length / (titleFont > 55 ? 26 : 30)));
+  const titleLines = Math.max(1, Math.ceil(props.title.length / (titleFont > 55 ? 22 : 28)));
   const titleBlock = titleLines * titleFont * 1.25 + 8 + 12 + 44 + 26;
   const rowsBottom = SAFE.bottom + 92 + 20; // ticker + gap (no captions in segments: the rows show the words)
   const rowsSpace = 1920 - titleTop - titleBlock - rowsBottom;
@@ -467,7 +467,7 @@ export const SegmentReel: React.FC<SegmentReelProps> = (props) => {
 
   return (
     <SegThemeContext.Provider value={T}>
-    <AbsoluteFill style={{ backgroundColor: T.base[0], fontFamily: BODY_FONT, direction: "rtl", color: C.white, overflow: "hidden" }}>
+    <AbsoluteFill style={{ ...brandVars(props.brandStyle), backgroundColor: T.base[0], fontFamily: BODY_FONT, direction: "rtl", color: C.white, overflow: "hidden" }}>
       {/* === AUDIO (with ducking + row pop & outro SFX) === */}
       {props.voiceoverFile ? <Audio src={staticFile(props.voiceoverFile)} volume={1.0} /> : null}
       {props.newsBedFile ? (

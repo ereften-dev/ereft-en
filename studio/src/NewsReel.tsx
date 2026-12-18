@@ -17,7 +17,7 @@ import type { CaptionCue, KeyNumber, NewsReelProps, StoryLocation } from "./type
 import menaMap from "./mena-map.json";
 import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
 import { NewsCover } from "./Cover";
-import { BRAND_THEME, brandThemeFor, type SegTheme } from "./themes";
+import { BRAND_THEME, brandThemeFor, brandVars, type SegTheme } from "./themes";
 
 // Fonts ship inside the project (studio/public/fonts, from Google Fonts, OFL),
 // so a render never depends on downloading them. Remotion waits until they load.
@@ -46,11 +46,12 @@ for (const subset of ["arabic", "latin"] as const) {
 export const DISPLAY_FONT = `'${DISPLAY}', Tahoma, Arial, sans-serif`;
 export const BODY_FONT = `'${BODY}', Tahoma, Arial, sans-serif`;
 
+// A brand can repaint the shared gold and navy by setting these variables (brandVars in themes.tsx).
 export const C = {
-  bg: "#0B0F19",
+  bg: "var(--brand-bg, #0B0F19)",
   card: "#131A2A",
   red: "#E63946",
-  gold: "#FFB703",
+  gold: "var(--brand-gold, #FFB703)",
   white: "#FFFFFF",
   muted: "#CBD5E1",
 };
@@ -115,7 +116,7 @@ const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ra
                   height: h,
                   borderRadius: 22,
                   overflow: "hidden",
-                  border: "3px solid rgba(255,183,3,0.7)",
+                  border: "3px solid rgba(var(--brand-gold-rgb, 255,183,3),0.7)",
                   boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
                   backgroundColor: "#000",
                 }}
@@ -275,7 +276,7 @@ const HeadlineCard: React.FC<{
         style={{
           position: "relative",
           overflow: "hidden",
-          backgroundColor: "rgba(11,15,25,0.86)",
+          backgroundColor: "rgba(var(--brand-bg-rgb, 11,15,25),0.86)",
           padding: "26px 34px 24px 30px",
           transformOrigin: "right center",
           transform: `scaleX(${panel})`,
@@ -428,7 +429,7 @@ export const Captions: React.FC<{ captions: CaptionCue[]; hideFrom: number }> = 
               key={i}
               style={{
                 display: "inline-block",
-                color: i < spoken ? C.bg : "rgba(11,15,25,0.38)",
+                color: i < spoken ? C.bg : "rgba(var(--brand-bg-rgb, 11,15,25),0.38)",
                 transform: `scale(${isCurrent ? 1.08 : 1})`,
                 borderBottom: isCurrent ? `5px solid ${C.red}` : "5px solid transparent",
               }}
@@ -498,7 +499,7 @@ export const Ticker: React.FC<{ text: string; label: string; date: string; accen
           position: "relative",
           flex: 1,
           overflow: "hidden",
-          backgroundColor: "rgba(11,15,25,0.92)",
+          backgroundColor: "rgba(var(--brand-bg-rgb, 11,15,25),0.92)",
           borderTop: `3px solid ${C.gold}`,
         }}
       >
@@ -674,7 +675,7 @@ const Hook: React.FC<{ text: string; accent: string }> = ({ text, accent }) => {
   const longest = Math.max(...words.map((w) => w.length));
   const size = Math.min(words.length > 6 ? 92 : words.length > 4 ? 104 : 128, Math.floor(1200 / Math.max(6, longest)));
   return (
-    <AbsoluteFill style={{ backgroundColor: `rgba(11,15,25,${0.62 * out})`, alignItems: "center", justifyContent: "center" }}>
+    <AbsoluteFill style={{ backgroundColor: `rgba(var(--brand-bg-rgb, 11,15,25),${0.62 * out})`, alignItems: "center", justifyContent: "center" }}>
       <div style={{ width: 810, textAlign: "center", opacity: out, transform: `scale(${zoom})` }}>
         <div
           style={{
@@ -757,11 +758,11 @@ const NumberCard: React.FC<{ data: KeyNumber; from: number; to: number; accent: 
           position: "relative",
           minWidth: 560,
           padding: "26px 54px 30px",
-          backgroundColor: "rgba(11,15,25,0.9)",
+          backgroundColor: "rgba(var(--brand-bg-rgb, 11,15,25),0.9)",
           border: `4px solid ${C.gold}`,
           borderRadius: 28,
           textAlign: "center",
-          boxShadow: `0 24px 60px rgba(0,0,0,0.6), 0 0 ${50 * flash}px rgba(255,183,3,${0.9 * flash})`,
+          boxShadow: `0 24px 60px rgba(0,0,0,0.6), 0 0 ${50 * flash}px rgba(var(--brand-gold-rgb, 255,183,3),${0.9 * flash})`,
         }}
       >
         <div
@@ -1041,6 +1042,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
   return (
     <AbsoluteFill
       style={{
+        ...brandVars(props.brandStyle),
         backgroundColor: C.bg,
         fontFamily: BODY_FONT,
         direction: "rtl",
@@ -1111,7 +1113,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
               height: 560,
               borderRadius: 24,
               overflow: "hidden",
-              border: `3px solid ${props.isBreaking ? C.red : "rgba(255,183,3,0.6)"}`,
+              border: `3px solid ${props.isBreaking ? C.red : "rgba(var(--brand-gold-rgb, 255,183,3),0.6)"}`,
               boxShadow: "0 24px 60px rgba(0,0,0,0.65)",
               backgroundColor: "#000",
               transform: `scale(${interpolate(hud, [0, 1], [0.94, 1])})`,
@@ -1148,7 +1150,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(180deg, rgba(11,15,25,0.85) 0%, rgba(11,15,25,0.12) 24%, rgba(11,15,25,0.2) 50%, rgba(11,15,25,0.94) 76%, rgba(11,15,25,1) 100%)",
+            "linear-gradient(180deg, rgba(var(--brand-bg-rgb, 11,15,25),0.85) 0%, rgba(var(--brand-bg-rgb, 11,15,25),0.12) 24%, rgba(var(--brand-bg-rgb, 11,15,25),0.2) 50%, rgba(var(--brand-bg-rgb, 11,15,25),0.94) 76%, rgba(var(--brand-bg-rgb, 11,15,25),1) 100%)",
         }}
       />
       <AbsoluteFill style={{ boxShadow: "inset 0 0 220px rgba(0,0,0,0.55)" }} />
