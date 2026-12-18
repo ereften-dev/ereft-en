@@ -10,7 +10,12 @@
   "tagline": "أخبار الكورة المصرية والعالمية أول بأول",
   "outroCta": "لو ليك في الكورة… يبقى مكانك معانا، تابعنا",
   "regionFocus": "كرة القدم المصرية والعالمية (للمشاهد المصري والعربي)",
-  "links": {},
+  "links": {
+    "youtube": "https://www.youtube.com/@leekfelkora",
+    "facebook": "https://www.facebook.com/leekfelkora",
+    "instagram": "https://www.instagram.com/leekfelkora",
+    "threads": "https://www.threads.com/@leekfelkora"
+  },
   "colors": {
     "bgDark": "#062812",
     "bgCard": "#0A3D1C",

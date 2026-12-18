@@ -1,6 +1,6 @@
 // The "ليك في الكورة؟" mark: a question mark drawn as the path of a curling shot; its dot is the ball.
 // Owner 2026-12-18: the colours of the pitch and the grass.
-export const COL = { green: "#2BB24C", grass: "#1E9E3E", dark: "#0A3D1C", night: "#062812", line: "#14552B", white: "#FFFFFF", sun: "#FFD60A" };
+export const COL = { mowA: "#0F5527", mowB: "#187536", lime: "#5FE37F", green: "#2BB24C", grass: "#1E9E3E", dark: "#0A3D1C", night: "#062812", line: "#14552B", white: "#FFFFFF", sun: "#FFD60A" };
 
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 const P = (1 + Math.sqrt(5)) / 2;
@@ -61,11 +61,13 @@ export const Q = [
   [[500, 92], [350, 92], [252, 186], [252, 306]],
   [[252, 306], [252, 452], [474, 448], [500, 604]],
 ];
+/** Mown pitch behind the logo: stripes in two greens (owner 2026-12-19). 1000x1000 box. */
+export const pitch = () => `<rect width="1000" height="1000" fill="${COL.mowA}"/>` + [1, 3, 5].map((i) => `<rect x="${(i * 1000) / 7}" width="${1000 / 7}" height="1000" fill="${COL.mowB}"/>`).join("");
 /** Mark in a 1000x1000 box. */
 export function mark({ trail = COL.night, ballFill = COL.white, panel = COL.night, id = "m" } = {}) {
   return `<path d="${ribbon(Q, 40, 186)}" fill="${trail}"/>${ball(512, 782, 152, { fill: ballFill, panel, id, a: [0.62, 0.12, 0.1] })}`;
 }
 /** The chosen logo (owner 2026-12-18, idea 3): the name, with the ball as the dot of its question mark. 1000x1000 box, needs the Alexandria font as "A". */
 export function nameLogo(id = "nl") {
-  return `<g font-family="A" font-weight="900" fill="${COL.white}" text-anchor="middle" direction="rtl"><text x="500" y="430" font-size="190">ليك في</text><text x="575" y="720" font-size="190">الكورة</text></g><g transform="translate(92 566) scale(.215)"><path d="${ribbon(Q, 60, 215)}" fill="${COL.green}"/>${ball(512, 815, 175, { id, a: [0.62, 0.12, 0.1], panel: COL.dark })}</g>`;
+  return `<g font-family="A" font-weight="900" fill="${COL.white}" text-anchor="middle" direction="rtl"><text x="500" y="430" font-size="190">ليك في</text><text x="575" y="720" font-size="190">الكورة</text></g><g transform="translate(92 566) scale(.215)"><path d="${ribbon(Q, 60, 215)}" fill="${COL.lime}"/>${ball(512, 815, 175, { id, a: [0.62, 0.12, 0.1], panel: COL.dark })}</g>`;
 }

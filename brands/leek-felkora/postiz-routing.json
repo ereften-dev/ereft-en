@@ -2,7 +2,11 @@
   "brandName": "ليك في الكورة؟",
   "videoFile": "reel-9x16.mp4",
   "expectedOrganizationName": "Leek Felkora",
-  "allowedIntegrationIds": [],
+  "allowedIntegrationIds": [
+    "cmxtjopxc00dkpd7dqpv3wmhf",
+    "cmxtjr2ah00dmpd7dj615jf6s",
+    "cmxtjt3h600dopd7dtba7mra3"
+  ],
   "blockedAccountNamePatterns": [
     "grand",
     "pavilion",
