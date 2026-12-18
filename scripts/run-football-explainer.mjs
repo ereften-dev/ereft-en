@@ -268,7 +268,7 @@ async function main() {
   const sc = content.socialCopy || {};
   const brandLinks = brand.links || {};
   const channelFooter = [
-    brandLinks.youtube ? `📺 الفيديوهات الطويلة على يوتيوب: ${brandLinks.youtube}` : "",
+    brandLinks.youtube ? `📺 ${brand.youtubeLinkLabel || "الفيديوهات الطويلة على يوتيوب"}: ${brandLinks.youtube}` : "",
     brandLinks.facebook ? `📘 تابعنا على فيسبوك: ${brandLinks.facebook}` : "",
   ]
     .filter(Boolean)
