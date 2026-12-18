@@ -415,6 +415,7 @@ async function main() {
 
   const remotionProps = {
     brandName: brand.name,
+    brandStyle: brand.stylePreset || "cyber-tech",
     brandLogo: brand.logo || "",
     tagline: brand.tagline,
     outroCta: brand.outroCta,

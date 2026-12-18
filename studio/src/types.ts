@@ -146,6 +146,7 @@ export interface LongFormChapter {
 
 export type LongFormVideoProps = {
   brandName: string;
+  brandStyle?: string;
   brandLogo?: string;
   tagline: string;
   outroCta: string;
