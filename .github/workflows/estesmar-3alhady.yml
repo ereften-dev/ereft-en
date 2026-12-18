@@ -1,6 +1,19 @@
 name: استثمار على الهادي — Finance & Investing Factory
 
 on:
+  schedule:
+    # Times in UTC (Cairo = UTC+2 in winter), staggered cleanly from tech-3alhady:
+    # 11:00, 15:00 Cairo -> Finance & Economy News
+    # 13:00 Cairo -> "يعني إيه في الفلوس؟" (whatis)
+    # 17:30 Cairo -> "تحط فلوسك فين؟" (compare)
+    # 19:00 Cairo -> "نصيحة لجيبك" (moneytip)
+    # 21:00 Cairo -> "شرح عميق على الهادي" 16:9 Long-Form (deepdive)
+    - cron: "0 9 * * *"
+    - cron: "0 11 * * *"
+    - cron: "0 13 * * *"
+    - cron: "30 15 * * *"
+    - cron: "0 17 * * *"
+    - cron: "0 19 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -25,14 +38,14 @@ on:
         default: "auto"
         type: string
       publish_mode:
-        description: "Postiz publishing mode (none = render only until pages are connected)"
+        description: "Postiz publishing mode (now = publish live, draft = safe draft, none = render only)"
         required: true
-        default: "none"
+        default: "now"
         type: choice
         options:
-          - none
-          - draft
           - now
+          - draft
+          - none
 
 concurrency:
   group: estesmar-3alhady-factory
@@ -50,8 +63,19 @@ jobs:
       - name: Resolve run mode
         id: cfg
         run: |
-          MODE="${{ inputs.mode }}"
-          PUB="${{ inputs.publish_mode }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+            PUB="${{ inputs.publish_mode }}"
+          else
+            PUB="now"
+            case "${{ github.event.schedule }}" in
+              "0 11 * * *")  MODE="whatis" ;;
+              "30 15 * * *") MODE="compare" ;;
+              "0 17 * * *")  MODE="moneytip" ;;
+              "0 19 * * *")  MODE="deepdive" ;;
+              *)             MODE="news" ;;
+            esac
+          fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "publish_mode=$PUB" >> "$GITHUB_OUTPUT"
           echo "🪙 Estesmar 3alhady run: mode=$MODE publish_mode=$PUB"

@@ -2,7 +2,12 @@
   "brandName": "استثمار على الهادي",
   "videoFile": "reel-9x16.mp4",
   "expectedOrganizationName": "Estesmar 3alhady",
-  "allowedIntegrationIds": [],
+  "allowedIntegrationIds": [
+    "cmxsfbfae00b4pd7dkdf8wsrc",
+    "cmxsfe5zj00b6pd7d23m0ea2c",
+    "cmxsfhvt800b8pd7dh0wu3xh0",
+    "cmxsfkiei00bapd7dgotfmxtx"
+  ],
   "blockedAccountNamePatterns": [
     "grand",
     "pavilion",
