@@ -1,0 +1,129 @@
+name: عرفت إن؟ — فيديو طويل لخبر كبير
+
+# Manual only (owner 2026-12-19): a long 16:9 video that tells one big story in chapters.
+#   New video: give story_file (stories/*.json) or facts + images. publish_mode "none" only makes the video.
+#   Publish a video you already watched: give publish_run_id (the number in the run link), nothing is rendered again.
+on:
+  workflow_dispatch:
+    inputs:
+      facts:
+        description: "معلومات الخبر المؤكدة (الفيديو هيتكتب منها بس)"
+        required: false
+        default: ""
+      images:
+        description: "لينكات صور الخبر (مسافة بين كل لينك والتاني)"
+        required: false
+        default: ""
+      story_file:
+        description: "أو ملف قصة جاهز، زي stories/talkha-bridge.json"
+        required: false
+        default: ""
+      publish_run_id:
+        description: "أو رقم run قديم عشان ينشر الفيديو بتاعه زي ما هو"
+        required: false
+        default: ""
+      publish_mode:
+        description: "النشر (none = يعمل الفيديو بس)"
+        type: choice
+        default: "none"
+        options:
+          - none
+          - draft
+          - now
+      ignore_limits:
+        description: "خبر استثنائي: يعدّي حدود النشر بتاعتنا للفيديو ده بس؟"
+        type: boolean
+        default: false
+
+concurrency:
+  group: news-longform
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  longform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download the video of the earlier run
+        if: inputs.publish_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.publish_run_id }}
+          github-token: ${{ github.token }}
+          pattern: ereft-en-longnews-*
+          path: outputs/republish
+          merge-multiple: true
+
+      - name: Cache studio dependencies & Remotion browser
+        if: inputs.publish_run_id == ''
+        id: studio-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            studio/node_modules
+            ~/.cache/remotion
+          key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
+
+      - name: Install studio dependencies
+        if: inputs.publish_run_id == '' && steps.studio-cache.outputs.cache-hit != 'true'
+        working-directory: studio
+        run: npm install --no-audit --no-fund
+
+      - name: Install ffmpeg & Remotion headless browser deps
+        if: inputs.publish_run_id == ''
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+          pip3 install --break-system-packages -q edge-tts || true
+
+      - name: Make the long video
+        if: inputs.publish_run_id == ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          STORY_FILE: ${{ inputs.story_file }}
+          FACTS: ${{ inputs.facts }}
+          IMAGES: ${{ inputs.images }}
+        run: |
+          if [ -n "$STORY_FILE" ]; then
+            node scripts/run-news-longform.mjs --story="$STORY_FILE" --concurrency=4
+          else
+            node scripts/run-news-longform.mjs --facts="$FACTS" --images="$IMAGES" --concurrency=4
+          fi
+
+      - name: Keep the video
+        if: inputs.publish_run_id == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ereft-en-longnews-${{ github.run_number }}
+          path: |
+            outputs/ereft-en-longnews-*/video-16x9.mp4
+            outputs/ereft-en-longnews-*/thumbnail-16x9.png
+            outputs/ereft-en-longnews-*/social-copy.*
+          retention-days: 14
+
+      - name: Publish with Postiz
+        if: inputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          POSTIZ_MODE: ${{ inputs.publish_mode }}
+          POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
+          POSTIZ_IGNORE_CAPS: ${{ inputs.ignore_limits }}
+        run: |
+          mapfile -t FILES < <(find outputs -name social-copy.json)
+          if [ "${#FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one video, found ${#FILES[@]}."
+            exit 1
+          fi
+          node scripts/publish-postiz.mjs "$(dirname "${FILES[0]}")"

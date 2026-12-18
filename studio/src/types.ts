@@ -168,3 +168,32 @@ export type LongFormVideoProps = {
   durationInFrames: number;
   outroFrames: number;
 };
+
+export interface NewsLongChapter {
+  id: string;
+  chapterTitle: string;
+  heading: string;
+  bullets: string[];
+  /** Which of the story's pictures this chapter shows. */
+  imageIdx?: number[];
+  startSec: number;
+  endSec: number;
+}
+
+export type NewsLongFormProps = {
+  brandName: string;
+  outroCta: string;
+  episodeBadge: string;
+  hook: string;
+  subtitle: string;
+  dateLabel: string;
+  images: string[];
+  imageCredit: string;
+  chapters: NewsLongChapter[];
+  captions: CaptionCue[];
+  voiceoverFile: string | null;
+  newsBedFile: string | null;
+  whooshFile: string | null;
+  durationInFrames: number;
+  outroFrames: number;
+};
