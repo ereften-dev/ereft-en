@@ -148,6 +148,7 @@ Respond ONLY with valid JSON:
   try {
     const checkPrompt = `
 Verify this Egyptian Arabic football explainer for accuracy (terms used correctly, rules match the current IFAB Laws of the Game, no invented statistics, results or records).
+A missing condition that makes a rule wrong counts as an error. Example: "a hand in a natural position is never an offence" is wrong, because a deliberate handball is always an offence. Words like never, always, "مفيش حاجة" need the main exception in the script and on the card, in the same short length.
 If accurate, return {"ok": true}.
 If anything needs correction, return {"ok": false, "fixed": <the corrected full JSON object with the exact same schema>}.
 JSON:

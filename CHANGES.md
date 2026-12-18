@@ -145,3 +145,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-19 00:24 | Claude | leek-felkora: TikTok @leekfelkora got its username, logo and bio; link added | brands/leek-felkora/brand.json, TASKS.md
 2026-12-19 00:38 | Claude | First leek-felkora draft run checked (run 50402721271, 4 drafts, nothing published) | TASKS.md
 2026-12-19 00:39 | Claude | leek-felkora live: 6 videos a day, own YouTube caption line | .github/workflows/leek-felkora.yml, brands/leek-felkora/{postiz-routing,brand}.json, scripts/run-factory.mjs, scripts/run-football-explainer.mjs, TASKS.md
+2026-12-19 00:51 | Claude | leek-felkora: 3 explainer tests, stricter rule check | scripts/run-football-explainer.mjs, TASKS.md
