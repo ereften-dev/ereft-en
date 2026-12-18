@@ -1,5 +1,9 @@
 {
-  "seenIds": [],
-  "recentHeadlines": [],
-  "lastRunAt": null
+  "seenIds": [
+    "rss:rss-skynews-sport:6-1912286"
+  ],
+  "recentHeadlines": [
+    "الهلال يوقف انتصارات بيراميدز بهدف لمثله بدوري أبطال إفريقيا"
+  ],
+  "lastRunAt": "2026-12-18T22:36:26.254Z"
 }
