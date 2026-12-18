@@ -1,7 +1,8 @@
 name: عرفت إن؟ — فيديو طويل لخبر كبير
 
 # Manual only (owner 2026-12-19): a long 16:9 video that tells one big story in chapters.
-#   New video: give story_file (stories/*.json) or facts + images. publish_mode "none" only makes the video.
+#   New video: give story_file (stories/*.json) or facts + images. It is published at once;
+#   publish_mode "none" only makes the video.
 #   Publish a video you already watched: give publish_run_id (the number in the run link), nothing is rendered again.
 on:
   workflow_dispatch:
@@ -25,15 +26,11 @@ on:
       publish_mode:
         description: "النشر (none = يعمل الفيديو بس)"
         type: choice
-        default: "none"
+        default: "now"
         options:
-          - none
-          - draft
           - now
-      ignore_limits:
-        description: "خبر استثنائي: يعدّي حدود النشر بتاعتنا للفيديو ده بس؟"
-        type: boolean
-        default: false
+          - draft
+          - none
 
 concurrency:
   group: news-longform
@@ -119,7 +116,8 @@ jobs:
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
           POSTIZ_MODE: ${{ inputs.publish_mode }}
           POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
-          POSTIZ_IGNORE_CAPS: ${{ inputs.ignore_limits }}
+          # Started by hand: posted at once and not counted in the daily limits (owner 2026-12-19).
+          POSTIZ_MANUAL_RUN: "true"
         run: |
           mapfile -t FILES < <(find outputs -name social-copy.json)
           if [ "${#FILES[@]}" -ne 1 ]; then

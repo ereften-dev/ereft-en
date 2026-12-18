@@ -148,3 +148,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-19 00:51 | Claude | leek-felkora: 3 explainer tests, stricter rule check | scripts/run-football-explainer.mjs, TASKS.md
 2026-12-19 01:39 | Claude | Ereft En: long 16:9 news video (manual), chapters in the YouTube description, Threads as a thread; Talkha story written from the official statement | .github/workflows/news-longform.yml, scripts/run-news-longform.mjs, scripts/publish-postiz.mjs, studio/src/{NewsLongForm,Root}.tsx, studio/src/types.ts, stories/talkha-bridge.json, TASKS.md
 2026-12-19 01:53 | Claude | Talkha long video published live on 4 platforms (owner OK, limits ignored once) | TASKS.md
+2026-12-19 01:55 | Claude | Manual GitHub runs publish at once and are not counted in the daily limits, all brands (POSTIZ_MANUAL_RUN replaces POSTIZ_IGNORE_CAPS) | scripts/publish-postiz.mjs, .github/workflows/*.yml, AGENTS.md, TASKS.md
