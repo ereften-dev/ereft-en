@@ -211,7 +211,7 @@ async function generateLongFormContent(brand, seenTopics, forcedTopic = "") {
   // Step 1: Fast, compact Episode Outline + On-Screen Cards JSON (prevents giant-JSON parse/timeout errors)
   const outlinePrompt = `
 You are the Lead ${isFinance ? "Personal Finance & Investing" : "Tech"} Educator & High-Retention YouTube Producer for "${brand.name}" (${brand.englishName}).
-Design the outline & on-screen cards for a **6 to 8 minute (16:9 YouTube) Deep-Dive Explainer Video** in natural Cairo Egyptian Arabic.
+Design the outline & on-screen cards for a **${isFinance ? "8 to 10+ minute" : "6 to 8 minute"} (16:9 YouTube) Deep-Dive Explainer Video** in natural Cairo Egyptian Arabic.
 
 === ALREADY COVERED DEEP-DIVE TOPICS (DO NOT REPEAT) ===
 ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(None yet)"}
@@ -286,8 +286,8 @@ Write the spoken narration for Chapter ${i + 1} of ${chapters.length}:
 
 Rules:
 - Natural, engaging Cairo Egyptian Arabic (عامية مصرية رايقة وسلسة ومثقفة).
-- Target **155 to 190 Arabic words** split into **9 to 12 punchy spoken sentences** in "scriptLines".
-- 100% factually accurate — never invent features or fake pricing.
+- Target **${isFinance ? "210 to 270 Arabic words" : "155 to 190 Arabic words"}** split into **${isFinance ? "12 to 16" : "9 to 12"} punchy spoken sentences** in "scriptLines" (go deeper with real numbers, practical Egyptian examples, and clear comparisons whenever the topic needs it).
+- 100% factually accurate — never invent features, fake bank rates, or guaranteed profits.
 - ${roleHint}
 
 Respond ONLY with valid JSON:
