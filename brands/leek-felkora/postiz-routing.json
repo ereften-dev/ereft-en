@@ -1,0 +1,79 @@
+{
+  "brandName": "ليك في الكورة؟",
+  "videoFile": "reel-9x16.mp4",
+  "expectedOrganizationName": "Leek Felkora",
+  "allowedIntegrationIds": [],
+  "blockedAccountNamePatterns": [
+    "grand",
+    "pavilion",
+    "pavilions",
+    "جراند",
+    "بافيليون",
+    "gp ",
+    "عرفت إن",
+    "ereft",
+    "تكنولوجيا على الهادي",
+    "tech3alhady",
+    "استثمار على الهادي",
+    "estesmar"
+  ],
+  "allowedAccountNamePatterns": [],
+  "channels": {
+    "tiktok": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "tiktok"
+    },
+    "instagram_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "instagram"
+    },
+    "facebook_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "facebook"
+    },
+    "youtube_shorts": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "youtube"
+    },
+    "threads": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "threads"
+    }
+  },
+  "tiktok": {
+    "disabled": true
+  },
+  "_limitsNote": "Owner 2026-12-18: 9 videos per rolling 24h on every platform, at least 60 minutes apart (this replaces the older numbers in the notes below). Facebook blocked the Ereft En page on 2026-12-07 for posting too fast (26 posts and stories in one day): stories stay off there and any error still stops it for 24h.",
+  "lateMaxWaitMinutes": 60,
+  "youtube": {
+    "maxPer24h": 9,
+    "startHourCairo": 9,
+    "minGapMinutes": 60,
+    "segments": [
+      "whatis",
+      "rules",
+      "compare"
+    ]
+  },
+  "instagram": {
+    "maxPer24h": 9,
+    "startHourCairo": 9,
+    "minGapMinutes": 60
+  },
+  "threads": {
+    "maxPer24h": 9,
+    "startHourCairo": 9,
+    "minGapMinutes": 60
+  },
+  "facebook": {
+    "disabled": false,
+    "startHourCairo": 9,
+    "maxPer24h": 9,
+    "maxStoriesPer24h": 0,
+    "minGapMinutes": 60,
+    "errorCooldownMinutes": 1440,
+    "disableStories": true,
+    "allVideosAsStories": false
+  },
+  "stories": {}
+}

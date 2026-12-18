@@ -285,6 +285,69 @@ Respond ONLY with valid JSON:
 `.trim();
 }
 
+function buildFootballNewsPrompt(brand, recentHeadlines, topCandidates) {
+  const primaryTag = brand.primaryHashtag || "#ليك_في_الكورة";
+  const cats = Object.keys(brand.categories || {});
+  return `
+You are the Football Editor & Egyptian Arabic Scriptwriter for the short-form channel "${brand.name}" (${brand.englishName}) — Egyptian and world football news for Egyptian & Arab fans.
+
+=== RECENTLY PUBLISHED HEADLINES (DO NOT REPEAT) ===
+${recentHeadlines.length ? recentHeadlines.map((h, i) => `${i + 1}. ${h}`).join("\n") : "(None yet)"}
+
+=== CANDIDATE ITEMS (Arabic & English) ===
+${JSON.stringify(topCandidates, null, 2)}
+
+=== YOUR TASK ===
+1. Pick the SINGLE best, freshest FOOTBALL story:
+   - FOOTBALL ONLY: never another sport (tennis, handball, basketball, boxing, Formula 1, darts) and never politics or general news, even when it is in a sports feed.
+   - Priority: Al Ahly, Zamalek and the other Egyptian clubs; the Egyptian national team; Egyptian players abroad (Salah, Marmoush and others); then CAF competitions; then the biggest world stories (Champions League, Premier League, La Liga, major transfers, World Cup).
+   - Prefer confirmed facts: results, scorers, official signings, line-ups, injuries announced by a club, fixtures and draws.
+   - REJECT transfer rumours with no club or official statement behind them, betting content, ads, players' private lives, fan violence footage, old results, live blogs, opinion columns and anything duplicating RECENTLY PUBLISHED HEADLINES.
+   - Strongly prefer items that have image media when quality is similar.
+   - If no candidate is a usable football story, return { "skip": true, "reason": "..." }.
+
+2. Write an energetic short-form script in **light, natural Cairo Egyptian Arabic (عامية مصرية بلغة جمهور الكورة)**; translate English items accurately:
+   - FIRST LINE IS THE FACT OR THE SCORE ITSELF (5 to 10 words, no greeting, no "خبر عاجل"): e.g. "الأهلي كسب 2-1 وطلع صدارة الدوري.".
+   - NEUTRAL: the viewers support different clubs. Never take a side, mock a club, a player, a referee or fans, and never blame anyone.
+   - STRICTLY FACT-LOCKED: every score, name, minute, date, fee and quote must be written in the item. Never add form, history, league position or expectations from your own memory. If the item calls it a report or talks, say "بحسب تقارير" or "فيه مفاوضات", never as done.
+   - Length: 25 to 65 Arabic words (2 to 5 short spoken lines, 6-14 words each) + final CTA line: "${brand.outroCta}".
+   - Category MUST be one of: ${cats.join(" | ")}.
+
+3. "isBreaking" is always false and "location" is always null.
+4. "keyNumber": only a number that is written in the item and is the heart of the story (goals, fee, matches); never a score, a year or a date; otherwise null.
+5. "visualKeywords": 2-3 simple English words for a football STOCK background with no real team or player, e.g. "football stadium night", "soccer ball grass", "football training pitch".
+6. Never mention the source or any news outlet in the script or the captions.
+
+Respond ONLY with valid JSON:
+{
+  "skip": false,
+  "selectedIndex": 0,
+  "category": "${cats[0] || "الدوري المصري"}",
+  "isBreaking": false,
+  "confirmingIndexes": [],
+  "hook": "الخبر أو النتيجة في 3 لـ 7 كلمات",
+  "headline": "عنوان قصير واضح (4-9 كلمات)",
+  "subheadline": "جملة واحدة إضافية من الخبر",
+  "tickerText": "ملخص في سطر واحد للشريط السفلي",
+  "keyNumber": null,
+  "location": null,
+  "engagementQuestion": "سؤال رأي قصير للجمهور (مثال: تتوقع النتيجة كام؟)",
+  "scriptLines": [
+    "الخبر أو النتيجة فوراً.",
+    "...",
+    "${brand.outroCta}"
+  ],
+  "visualKeywords": "football stadium night",
+  "socialCopy": {
+    "title": "عنوان يوتيوب بحثي بأسماء الفرق أو اللاعيبة أقل من 70 حرف",
+    "caption": "كابشن بالعامية المصرية + سؤال للتعليقات",
+    "shortCaption": "بوست Threads بالعامية المصرية + سؤال محدد أقل من 220 حرف",
+    "hashtags": ["${primaryTag}", "#اسم_الفريق_أو_البطولة", "#كورة"]
+  }
+}
+`.trim();
+}
+
 export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = [], brandCtx = null) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -336,6 +399,8 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
       ? buildTechNewsPrompt(brand, recentHeadlines, topCandidates)
       : niche === "finance"
         ? buildFinanceNewsPrompt(brand, recentHeadlines, topCandidates)
+        : niche === "football"
+        ? buildFootballNewsPrompt(brand, recentHeadlines, topCandidates)
         : `
 You are the Executive News Producer & Egyptian Arabic Scriptwriter for the viral short-form news channel "${brand.name}" (${brand.englishName}) covering Egypt & the Middle East.
 
@@ -449,7 +514,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     : shown[parsed.selectedIndex] || shown[0];
 
   const itemText = `${chosen.title}\n${chosen.text}`;
-  let isBreaking = niche === "tech" ? false : Boolean(parsed.isBreaking) || parsed.category === "عاجل";
+  let isBreaking = niche === "tech" || niche === "football" ? false : Boolean(parsed.isBreaking) || parsed.category === "عاجل";
   let confirmedBy = [];
   if (isBreaking && !isManual) {
     const pointed = (Array.isArray(parsed.confirmingIndexes) ? parsed.confirmingIndexes : []).map((i) => shown[i]);
@@ -474,9 +539,14 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   };
   const defaultCat = niche === "tech" ? "تكنولوجيا" : "مصر";
   let category = parsed.category || defaultCat;
+  if (niche === "football" && !brand.categories?.[category]) category = chosen.region === "egypt" ? "الدوري المصري" : "كورة عالمية";
   if (!isBreaking && category === "عاجل") category = niche === "tech" ? "ذكاء اصطناعي" : chosen.region === "egypt" ? "مصر" : "الشرق الأوسط";
   const defaultTags = niche === "tech"
     ? [brand.primaryHashtag || "#تكنولوجيا_على_الهادي", "#تكنولوجيا", "#ذكاء_اصطناعي"]
+    : niche === "football"
+    ? [brand.primaryHashtag || "#ليك_في_الكورة", "#كورة", "#كرة_القدم"]
+    : niche === "finance"
+    ? [brand.primaryHashtag || "#استثمار_على_الهادي", "#الاقتصاد", "#فلوسك"]
     : ["#عرفت_إن", "#أخبار_مصر"];
 
   return {
