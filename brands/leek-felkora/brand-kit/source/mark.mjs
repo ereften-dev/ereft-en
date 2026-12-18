@@ -1,5 +1,6 @@
 // The "ليك في الكورة؟" mark: a question mark drawn as the path of a curling shot; its dot is the ball.
-export const COL = { orange: "#FF5A1F", deep: "#E23F06", ink: "#150F2B", ink2: "#231A45", cream: "#FFF6E9", white: "#FFFFFF" };
+// Owner 2026-12-18: the colours of the pitch and the grass.
+export const COL = { green: "#2BB24C", grass: "#1E9E3E", dark: "#0A3D1C", night: "#062812", line: "#14552B", white: "#FFFFFF", sun: "#FFD60A" };
 
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
 const P = (1 + Math.sqrt(5)) / 2;
@@ -15,7 +16,7 @@ const rot = ([x, y, z], ax, ay, az) => {
 const f = (n) => n.toFixed(2);
 
 /** A real football (truncated icosahedron) seen from the front. */
-export function ball(cx, cy, r, { fill = COL.white, panel = COL.ink, id = "b", a = [0.42, 0.3, 0.15] } = {}) {
+export function ball(cx, cy, r, { fill = COL.white, panel = COL.night, id = "b", a = [0.42, 0.3, 0.15] } = {}) {
   const V = ICO.map((v) => rot(v, ...a));
   const to = (p) => [cx + p[0] * r, cy - p[1] * r];
   const arc = (p, q, n = 8) => Array.from({ length: n }, (_, i) => norm(mix(p, q, i / n)));
@@ -61,6 +62,10 @@ export const Q = [
   [[252, 306], [252, 452], [474, 448], [500, 604]],
 ];
 /** Mark in a 1000x1000 box. */
-export function mark({ trail = COL.ink, ballFill = COL.white, panel = COL.ink, id = "m" } = {}) {
+export function mark({ trail = COL.night, ballFill = COL.white, panel = COL.night, id = "m" } = {}) {
   return `<path d="${ribbon(Q, 40, 186)}" fill="${trail}"/>${ball(512, 782, 152, { fill: ballFill, panel, id, a: [0.62, 0.12, 0.1] })}`;
+}
+/** The chosen logo (owner 2026-12-18, idea 3): the name, with the ball as the dot of its question mark. 1000x1000 box, needs the Alexandria font as "A". */
+export function nameLogo(id = "nl") {
+  return `<g font-family="A" font-weight="900" fill="${COL.white}" text-anchor="middle" direction="rtl"><text x="500" y="430" font-size="190">ليك في</text><text x="575" y="720" font-size="190">الكورة</text></g><g transform="translate(92 566) scale(.215)"><path d="${ribbon(Q, 60, 215)}" fill="${COL.green}"/>${ball(512, 815, 175, { id, a: [0.62, 0.12, 0.1], panel: COL.dark })}</g>`;
 }

@@ -12,37 +12,37 @@
   "regionFocus": "كرة القدم المصرية والعالمية (للمشاهد المصري والعربي)",
   "links": {},
   "colors": {
-    "bgDark": "#150F2B",
-    "bgCard": "#231A45",
-    "accentRed": "#FF5A1F",
-    "accentGold": "#FF5A1F",
-    "textPrimary": "#FFF6E9",
-    "textMuted": "#B7AFD0"
+    "bgDark": "#062812",
+    "bgCard": "#0A3D1C",
+    "accentRed": "#3DCB5E",
+    "accentGold": "#3DCB5E",
+    "textPrimary": "#FFFFFF",
+    "textMuted": "#B5D6BF"
   },
   "categories": {
     "الدوري المصري": {
-      "bg": "#FF5A1F",
-      "fg": "#150F2B"
+      "bg": "#3DCB5E",
+      "fg": "#062812"
     },
     "منتخب مصر": {
-      "bg": "#FFF6E9",
-      "fg": "#150F2B"
+      "bg": "#FFFFFF",
+      "fg": "#062812"
     },
     "محترفينا": {
-      "bg": "#FFC53D",
-      "fg": "#150F2B"
+      "bg": "#FFD60A",
+      "fg": "#062812"
     },
     "كورة عالمية": {
-      "bg": "#5B3FD6",
-      "fg": "#FFFFFF"
+      "bg": "#A8F0B8",
+      "fg": "#062812"
     },
     "انتقالات": {
-      "bg": "#1FB68C",
-      "fg": "#150F2B"
+      "bg": "#FF9F45",
+      "fg": "#062812"
     },
     "كورة أفريقية": {
-      "bg": "#F7A8C4",
-      "fg": "#150F2B"
+      "bg": "#D9F24B",
+      "fg": "#062812"
     }
   },
   "voice": {
