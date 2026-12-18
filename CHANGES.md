@@ -147,3 +147,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-19 00:39 | Claude | leek-felkora live: 6 videos a day, own YouTube caption line | .github/workflows/leek-felkora.yml, brands/leek-felkora/{postiz-routing,brand}.json, scripts/run-factory.mjs, scripts/run-football-explainer.mjs, TASKS.md
 2026-12-19 00:51 | Claude | leek-felkora: 3 explainer tests, stricter rule check | scripts/run-football-explainer.mjs, TASKS.md
 2026-12-19 01:39 | Claude | Ereft En: long 16:9 news video (manual), chapters in the YouTube description, Threads as a thread; Talkha story written from the official statement | .github/workflows/news-longform.yml, scripts/run-news-longform.mjs, scripts/publish-postiz.mjs, studio/src/{NewsLongForm,Root}.tsx, studio/src/types.ts, stories/talkha-bridge.json, TASKS.md
+2026-12-19 01:53 | Claude | Talkha long video published live on 4 platforms (owner OK, limits ignored once) | TASKS.md
