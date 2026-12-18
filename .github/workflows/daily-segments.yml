@@ -155,6 +155,8 @@ jobs:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
           POSTIZ_MODE: ${{ github.event.inputs.postiz_mode || vars.POSTIZ_MODE || 'now' }}
+          # Started by hand (or re-run by hand): posted at once and not counted in the daily limits (owner 2026-12-19).
+          POSTIZ_MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt > 1 }}
           POSTIZ_ALLOWED_INTEGRATION_IDS: ${{ vars.POSTIZ_ALLOWED_INTEGRATION_IDS || '' }}
         run: |
           LATEST_DIR=$(ls -td outputs/segment-*/ 2>/dev/null | head -1)

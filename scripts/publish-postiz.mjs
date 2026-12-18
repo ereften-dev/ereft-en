@@ -9,7 +9,7 @@
  *   POSTIZ_MODE                     "draft" (default), "schedule" (+5m) or "now"
  *   POSTIZ_ALLOWED_INTEGRATION_IDS  REQUIRED: comma-separated Postiz integration IDs of the عرفت إن؟ channels
  *   POSTIZ_ONLY_CHANNEL             optional: post to this one channel only (e.g. youtube), no stories (republish.yml)
- *   POSTIZ_IGNORE_CAPS              optional: "true" = skip our own YouTube cap / start hour, for one video the owner asked for
+ *   POSTIZ_MANUAL_RUN               optional: "true" = run started by hand: ignores our limits and start hours, and is not counted in them
  *
  * Safety (owner 2026-12-06: "نتاكد ان الفيديوهات هتتنشر على قنوات عرفت ان بس"):
  *   1. Nothing is posted unless the allow-list of channel IDs is set (fails closed).
@@ -174,11 +174,13 @@ export function youtubeSkipReason(posts, cfg = {}, now = new Date(), { isBreakin
   const startHour = Number(cfg.startHourCairo ?? 0);
   if (cairoNow(now).hour < startHour) return `before ${startHour}:00 Cairo`;
   const since = now.getTime() - 24 * 3600 * 1000;
-  const times = (posts || [])
+  const recent = (posts || [])
     .filter((p) => (p.integration?.providerIdentifier || "").toLowerCase() === "youtube" && p.state !== "ERROR" && !p.deletedAt)
-    .map((p) => new Date(p.publishDate).getTime())
-    .filter((t) => t >= since && t <= now.getTime() + 3600 * 1000);
-  if (times.length >= cap) return `${times.length}/${cap} YouTube videos in the last 24 hours already`;
+    .map((p) => ({ t: new Date(p.publishDate).getTime(), manual: isManualPost(p) }))
+    .filter(({ t }) => t >= since && t <= now.getTime() + 3600 * 1000);
+  const times = recent.map(({ t }) => t);
+  const used = recent.filter(({ manual }) => !manual).length;
+  if (used >= cap) return `${used}/${cap} YouTube videos in the last 24 hours already`;
   const minGap = Number(cfg.minGapMinutes ?? 0);
   if (minGap > 0 && times.length && !isBreaking) {
     const ago = Math.max(0, Math.round((now.getTime() - Math.max(...times)) / 60000));
@@ -209,12 +211,14 @@ export function channelSkipReason(posts, provider, cfg = {}, now = new Date(), {
   if (segment && (cfg.alwaysSegments || []).includes(segment)) return "";
   const startHour = Number(cfg.startHourCairo ?? 0);
   if (cairoNow(now).hour < startHour) return `before ${startHour}:00 Cairo`;
-  const times = (posts || [])
+  const recent = (posts || [])
     .filter((p) => (p.integration?.providerIdentifier || "").toLowerCase() === provider && p.state !== "ERROR" && p.state !== "DRAFT" && !p.deletedAt && !isStoryPost(p))
-    .map((p) => new Date(p.publishDate).getTime())
-    .filter((t) => t >= now.getTime() - 24 * 3600 * 1000 && t <= now.getTime() + 3600 * 1000);
+    .map((p) => ({ t: new Date(p.publishDate).getTime(), manual: isManualPost(p) }))
+    .filter(({ t }) => t >= now.getTime() - 24 * 3600 * 1000 && t <= now.getTime() + 3600 * 1000);
+  const times = recent.map(({ t }) => t);
+  const used = recent.filter(({ manual }) => !manual).length;
   const cap = Number(cfg.maxPer24h ?? Infinity);
-  if (times.length >= cap) return `${times.length}/${cap} ${provider} posts in the last 24 hours already`;
+  if (used >= cap) return `${used}/${cap} ${provider} posts in the last 24 hours already`;
   const minGap = Number(cfg.minGapMinutes ?? 0);
   if (minGap > 0 && times.length && !isBreaking) {
     const ago = Math.max(0, Math.round((now.getTime() - Math.max(...times)) / 60000));
@@ -254,14 +258,26 @@ export function threadsText(copyBundle, segment = "") {
   return [text, tag].filter(Boolean).join("\n\n");
 }
 
-function isStoryPost(p) {
-  if (!p) return false;
-  if (/\/stories\//.test(String(p.releaseURL || ""))) return true;
-  let s = p.settings;
+function postSettings(p) {
+  let s = p?.settings;
   if (typeof s === "string") {
     try { s = JSON.parse(s); } catch { s = null; }
   }
-  return String(s?.post_type || "").toLowerCase() === "story";
+  return s || {};
+}
+
+/**
+ * Posts of a run started by hand in GitHub (owner 2026-12-19): never counted in the daily limits. They still
+ * count for minGapMinutes, so an automatic video right after one is scheduled a little later, not lost.
+ */
+export function isManualPost(p) {
+  return postSettings(p).manualRun === true;
+}
+
+function isStoryPost(p) {
+  if (!p) return false;
+  if (/\/stories\//.test(String(p.releaseURL || ""))) return true;
+  return String(postSettings(p).post_type || "").toLowerCase() === "story";
 }
 
 /**
@@ -304,6 +320,7 @@ export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "
   const since = nowMs - 24 * 3600 * 1000;
   const inWindow = (arr) =>
     arr.filter((p) => {
+      if (isManualPost(p)) return false;
       const t = new Date(p.publishDate).getTime();
       return Number.isFinite(t) && t >= since && t <= nowMs + 3600 * 1000;
     });
@@ -496,15 +513,16 @@ async function main() {
     }
   }
 
-  youtubeSkip = youtubeSegmentSkip(outputDir, routing.youtube) || youtubeSkip;
-
   const onlyChannel = (process.env.POSTIZ_ONLY_CHANNEL || "").trim().toLowerCase();
-  if (process.env.POSTIZ_IGNORE_CAPS === "true") {
+  // A run started by hand in GitHub is posted at once, whatever our limits say (owner 2026-12-19).
+  const manualRun = process.env.POSTIZ_MANUAL_RUN === "true";
+  if (manualRun) {
     if (youtubeSkip && (!onlyChannel || onlyChannel === "youtube")) {
       console.log(`   ↳ Our YouTube limit ignored for this video (${youtubeSkip}).`);
       youtubeSkip = "";
     }
-    if (facebookSkip && (!onlyChannel || onlyChannel === "facebook")) {
+    // After a Facebook error the stop stays: posting then makes Meta's block of the page longer.
+    if (facebookSkip && !/had an error|could not check/.test(facebookSkip) && (!onlyChannel || onlyChannel === "facebook")) {
       console.log(`   ↳ Our Facebook limit ignored for this video (${facebookSkip}).`);
       facebookSkip = "";
     }
@@ -515,6 +533,8 @@ async function main() {
       }
     }
   }
+  // Which segments belong on YouTube is not a limit, so it holds for manual runs too.
+  youtubeSkip = youtubeSegmentSkip(outputDir, routing.youtube) || youtubeSkip;
 
   let createdCount = 0;
   let attempted = onlyChannel ? 1 : 0; // a video asked for by hand must be posted
@@ -574,7 +594,7 @@ async function main() {
             providerId === "threads" && copyBundle.threadsParts?.length
               ? copyBundle.threadsParts.map((content, i) => ({ content: String(content).slice(0, 495), image: i === 0 ? [mediaItem] : [] }))
               : [{ content: formatCaptionForProvider(integ.identifier, copyBundle, segment), image: [mediaItem] }],
-          settings: buildProviderSettings(integ.identifier, copyBundle, thumbObj),
+          settings: { ...buildProviderSettings(integ.identifier, copyBundle, thumbObj), ...(manualRun ? { manualRun: true } : {}) },
         };
       }),
     };
@@ -627,7 +647,7 @@ async function main() {
       posts: matching.map((integ) => ({
         integration: { id: integ.id },
         value: [{ content: copyBundle.title || "عرفت إن؟", image: [{ id: mediaObj.id, path: mediaObj.path }] }],
-        settings: { __type: integ.identifier, post_type: "story" },
+        settings: { __type: integ.identifier, post_type: "story", ...(manualRun ? { manualRun: true } : {}) },
       })),
     };
     try {

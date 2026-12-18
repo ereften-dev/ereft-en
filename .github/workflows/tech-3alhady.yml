@@ -165,6 +165,8 @@ jobs:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TECH_3ALHADY }}
           POSTIZ_MODE: ${{ steps.cfg.outputs.publish_mode }}
+          # Started by hand (or re-run by hand): posted at once and not counted in the daily limits (owner 2026-12-19).
+          POSTIZ_MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt > 1 }}
           YOUTUBE_PRIVACY: public
           TIKTOK_PRIVACY_LEVEL: ${{ vars.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY' }}
         run: |
