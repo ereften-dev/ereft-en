@@ -6,7 +6,7 @@ import { resolveBrand } from "./lib/brand.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
 import { selectAndScriptNews } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
-import { prepareNewsMedia } from "./prepare-media.mjs";
+import { prepareNewsMedia, prepareStoryImages } from "./prepare-media.mjs";
 import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
 
 loadEnvFile();
@@ -15,6 +15,7 @@ function parseArgs(argv) {
   const args = {
     brand: process.env.BRAND || "ereft-en",
     manualNews: "",
+    story: "", // stories/*.json: a short story written and checked by hand, with its own pictures
     voice: "auto",
     concurrency: "2",
     dryRun: false,
@@ -23,6 +24,7 @@ function parseArgs(argv) {
   for (const arg of argv.slice(2)) {
     if (arg.startsWith("--brand=")) args.brand = arg.slice("--brand=".length);
     else if (arg.startsWith("--manual-news=")) args.manualNews = arg.slice("--manual-news=".length);
+    else if (arg.startsWith("--story=")) args.story = arg.slice("--story=".length);
     else if (arg.startsWith("--voice=")) args.voice = arg.slice("--voice=".length);
     else if (arg.startsWith("--concurrency=")) args.concurrency = arg.slice("--concurrency=".length);
     else if (arg === "--dry-run") args.dryRun = true;
@@ -53,7 +55,9 @@ async function main() {
   const state = readJson(statePath, { seenIds: [], recentHeadlines: [], lastRunAt: null });
 
   let candidates = [];
-  if (!args.manualNews) {
+  const story = args.story ? readJson(path.resolve(ROOT, args.story)) : null;
+  if (args.story && (!story?.scriptLines?.length || !story.images?.length)) throw new Error("The story file needs scriptLines and images.");
+  if (!args.manualNews && !story) {
     const fetched = await fetchAllFreshNews({
       sourcesFile: brandCtx.sourcesFile,
       seenNewsFile: brandCtx.seenNewsFile,
@@ -83,7 +87,7 @@ async function main() {
   }
 
   // 1. Select best story & generate Egyptian Arabic script
-  let scripted = await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [], brandCtx);
+  let scripted = story || await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [], brandCtx);
   // Breaking news reported by one channel only is not used (owner 2026-12-06):
   // ask Gemini once more without that story.
   if (scripted?.unconfirmedBreakingId) {
@@ -138,7 +142,7 @@ async function main() {
   const mood = resolveAudioMood(scripted.category, scripted.isBreaking);
   generateStudioAudio(audioPublicDir, totalSec + 3, mood);
 
-  const mediaPrep = await prepareNewsMedia(
+  const mediaPrep = story ? prepareStoryImages(story.images, mediaPublicDir) : await prepareNewsMedia(
     scripted.sourceItem,
     scripted.visualKeywords,
     totalSec,

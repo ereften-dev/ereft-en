@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { fetchWithTimeout } from "./lib/env.mjs";
+import { ROOT, fetchWithTimeout } from "./lib/env.mjs";
 
 function hasCommand(cmd) {
   try {
@@ -268,6 +268,18 @@ function withFits(mediaPublicDir, result) {
     return s ? Number((s.w / s.h).toFixed(3)) : 16 / 9;
   });
   return { ...result, imageRatios: ratios, imageFits: ratios.map((r) => (r > 0.8 ? "frame" : "cover")) };
+}
+
+/** The pictures of a story written by hand (stories/*.json), kept in the repo: all of them, in their order. */
+export function prepareStoryImages(images, mediaPublicDir) {
+  fs.rmSync(mediaPublicDir, { recursive: true, force: true });
+  fs.mkdirSync(mediaPublicDir, { recursive: true });
+  const files = images.map((file, i) => {
+    const name = `bg-image-${i}${path.extname(file)}`;
+    fs.copyFileSync(path.join(ROOT, file), path.join(mediaPublicDir, name));
+    return `media/${name}`;
+  });
+  return withFits(mediaPublicDir, { mediaMode: "image", videoFile: null, imageFiles: files });
 }
 
 /**
