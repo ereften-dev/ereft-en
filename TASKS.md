@@ -146,6 +146,7 @@ Owner 2026-12-05: "خلينا نمشي خطوه خطوه" — one step at a time
 - [x] Claude 2026-12-19: owner: "عاوز اى رن اعملها فى جيت هب تتنشر على طول ... ومتتحسبش من ضمن الحد اليومي" — every run started (or re-run) by hand publishes now in its own brand, ignores our limits, and is marked manualRun in the Postiz settings so the daily count skips it. Kept: 24h Facebook stop after an error, and the list of segments allowed on YouTube. Counting tested locally; first real manual run not checked yet.
 - [x] Claude 2026-12-19: owner: "انشر دلوقتي" — first live leek-felkora video (Esperance 4-3 Petro, run 50417791413) is on Facebook, Instagram, YouTube and Threads, marked manualRun. It had mistakes: an American football player and the Bernabeu as pictures, "فاز بسبعة أهداف", "البطولة الأبدية". Fixed for the next ones: only soccer-tagged pictures, the real score on screen, a second model corrects the text. Deleting the first video is for the owner.
 - [x] Claude 2026-12-19: owner: "انشر المصلّحة" — the corrected Esperance video (made in run 50419084582) published by run 50419874278 on 4 platforms with the new `publish_run_id` input. The owner deletes the first wrong version.
+Talkha update video published; Egyptian/Arab pictures and clean (no watermark) video first; more hashtags per brand; sources only for government bodies; short hand-written story videos
 
 ## Later / ideas (not started, the owner decides)
 - Install `studio/` packages and do a local dry run.
