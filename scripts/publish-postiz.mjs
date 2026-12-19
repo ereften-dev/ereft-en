@@ -138,10 +138,21 @@ function buildProviderSettings(integIdentifier, copyBundle, thumbObj = null) {
   return { __type: integIdentifier };
 }
 
-function formatCaptionForProvider(integIdentifier, copyBundle, segment = "") {
+// Owner 2026-12-19: more hashtags. The story's own tags come first, then the brand's list (extraHashtags in its routing file).
+const HASHTAG_MAX = { instagram: 15, youtube: 12, facebook: 8, tiktok: 8, x: 4 };
+export function hashtagsFor(id, copyBundle, extra = []) {
+  const max = HASHTAG_MAX[String(id || "").toLowerCase()] || 5;
+  const seen = new Set();
+  return [...(Array.isArray(copyBundle.hashtags) ? copyBundle.hashtags : []), ...extra]
+    .map((t) => String(t).trim())
+    .filter((t) => /^#\S+$/.test(t) && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase()))
+    .slice(0, max);
+}
+
+function formatCaptionForProvider(integIdentifier, copyBundle, segment = "", extraHashtags = []) {
   const id = (integIdentifier || "").toLowerCase();
   if (id === "threads") return threadsText(copyBundle, segment);
-  const tags = Array.isArray(copyBundle.hashtags) ? copyBundle.hashtags.join(" ") : "";
+  const tags = hashtagsFor(id, copyBundle, extraHashtags).join(" ");
   const isShort = id === "x";
   const base = isShort ? copyBundle.shortCaption || copyBundle.caption : copyBundle.caption;
   const extra = id === "youtube" ? copyBundle.youtubeExtra : ""; // chapters of a long news video
@@ -593,7 +604,7 @@ async function main() {
           value:
             providerId === "threads" && copyBundle.threadsParts?.length
               ? copyBundle.threadsParts.map((content, i) => ({ content: String(content).slice(0, 495), image: i === 0 ? [mediaItem] : [] }))
-              : [{ content: formatCaptionForProvider(integ.identifier, copyBundle, segment), image: [mediaItem] }],
+              : [{ content: formatCaptionForProvider(integ.identifier, copyBundle, segment, routing.extraHashtags || []), image: [mediaItem] }],
           settings: { ...buildProviderSettings(integ.identifier, copyBundle, thumbObj), ...(manualRun ? { manualRun: true } : {}) },
         };
       }),

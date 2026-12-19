@@ -111,5 +111,7 @@
       "fixtures"
     ],
     "breakingNews": true
-  }
+  },
+  "extraHashtags": ["#أخبار_مصر","#مصر","#أخبار","#أخبار_اليوم","#عاجل","#الشرق_الأوسط","#ترند","#ترند_مصر","#مصر_النهاردة","#القاهرة","#اخبار_عاجلة","#معلومة"],
+  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE."
 }

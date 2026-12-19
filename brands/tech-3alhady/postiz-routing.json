@@ -77,5 +77,7 @@
     "disableStories": true,
     "allVideosAsStories": false
   },
-  "stories": {}
+  "stories": {},
+  "extraHashtags": ["#تكنولوجيا","#ذكاء_اصطناعي","#تقنية","#موبايلات","#أخبار_التقنية","#تكنولوجيا_مصر","#AI","#جوجل","#أبل","#سامسونج","#تطبيقات","#معلومة"],
+  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE."
 }
