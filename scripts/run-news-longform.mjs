@@ -49,7 +49,7 @@ async function storyFromFacts(facts, images, source) {
     `
 You write one long news video for the Egyptian news page "عرفت إن؟", in light Cairo Egyptian Arabic.
 Use ONLY the facts below. Never add a number, name, date, cause, accusation or quote that is not there. If the facts are short, the video is short: do not fill.
-Say who said each important claim. The last chapter says honestly what is not known yet, and asks the viewers one question.
+Say who said each important claim, but write a source's name ONLY if it is a government body (a ministry, an authority, a governorate); never the name of a newspaper, site, channel or agency (owner 2026-12-19). The last chapter says honestly what is not known yet, and asks the viewers one question.
 Do not exaggerate (for example "هبوط" must not become "انهيار").
 
 FACTS:

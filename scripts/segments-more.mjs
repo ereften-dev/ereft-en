@@ -397,7 +397,7 @@ export async function buildNumbersSegment() {
     sourceNote: `World Bank ${next.id}: ${latest.year}=${latest.value}, ${older.year}=${older.value}`,
     social: {
       title: `مصر في أرقام: ${next.title}`,
-      caption: `📊 مصر في أرقام:\n${next.title}\n${latest.year}: ${valueText}\n${older.year}: ${olderText}\n(المصدر: البنك الدولي)\nكنت متوقع الرقم ده؟ 👇`,
+      caption: `📊 مصر في أرقام:\n${next.title}\n${latest.year}: ${valueText}\n${older.year}: ${olderText}\nكنت متوقع الرقم ده؟ 👇`,
       shortCaption: `${next.title}: ${valueText} سنة ${latest.year}، وكان ${olderText} سنة ${older.year}.`,
       hashtags: ["#عرفت_إن", "#مصر_في_أرقام", "#معلومة", "#أرقام"],
     },
