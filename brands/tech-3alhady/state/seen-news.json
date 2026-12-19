@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:theverge-rss:https://www.theverge.com/?p=1059712",
     "rss:arabhardware-rss:https://arabhardware.net/post-55476",
     "rss:theverge-rss:https://www.theverge.com/?p=1059029",
     "rss:androidauthority-rss:https://www.androidauthority.com/openai-skydive-android-port-3748007/",
@@ -7,11 +8,12 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "تشات جي بي تي يطلق ميزة التحكم الصوتي على ويندوز",
     "جوجل تطلق نموذج Gemini Helium باستهلاك رموز أقل بـ40%",
     "أنثروبيك تدعو العلماء لاختبار آلاف اكتشافات كلود البيولوجية",
     "تشات جي بي تي يحصل على نسخة تجريبية لأجهزة أندرويد",
     "ميتا تطلق نماذج Muse الجديدة لإنشاء فيديوهات بالذكاء الاصطناعي",
     "جوجل تتيح للمستخدمين جعل مساعد جيميناي التجربة الافتراضية بالموبايل"
   ],
-  "lastRunAt": "2026-12-19T07:38:10.135Z"
+  "lastRunAt": "2026-12-19T09:08:06.503Z"
 }
