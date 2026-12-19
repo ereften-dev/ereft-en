@@ -42,6 +42,11 @@ on:
           - now
           - draft
           - none
+      publish_run_id:
+        description: "Or: number of an earlier run, to publish its finished video as it is"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: leek-felkora-factory
@@ -49,9 +54,43 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
+  # Publishes a video made and checked in an earlier run (its files are kept 2 days); nothing is rendered again.
+  publish-finished:
+    if: inputs.publish_run_id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.publish_run_id }}
+          github-token: ${{ github.token }}
+          pattern: leek-felkora-*
+          path: outputs/republish
+          merge-multiple: true
+      - name: Publish with Postiz
+        if: inputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_LEEK_FELKORA }}
+          POSTIZ_MODE: ${{ inputs.publish_mode }}
+          POSTIZ_MANUAL_RUN: "true"
+        run: |
+          mapfile -t FILES < <(find outputs/republish -name social-copy.json)
+          if [ "${#FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one video, found ${#FILES[@]}."
+            exit 1
+          fi
+          node scripts/publish-postiz.mjs "$(dirname "${FILES[0]}")" --brand=leek-felkora
+
   leek-felkora:
+    if: inputs.publish_run_id == '' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
