@@ -80,5 +80,7 @@
     "disableStories": true,
     "allVideosAsStories": false
   },
-  "stories": {}
+  "stories": {},
+  "extraHashtags": ["#كورة","#كرة_القدم","#الدوري_المصري","#الأهلي","#الزمالك","#منتخب_مصر","#محمد_صلاح","#دوري_أبطال_أفريقيا","#المحترفين_المصريين","#أخبار_الكورة","#ماتشات_النهاردة","#مصر"],
+  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE."
 }

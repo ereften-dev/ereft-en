@@ -78,5 +78,7 @@
     "disableStories": true,
     "allVideosAsStories": false
   },
-  "stories": {}
+  "stories": {},
+  "extraHashtags": ["#استثمار","#الاقتصاد","#فلوسك","#الدهب","#سعر_الدهب","#سعر_الدولار","#البورصة_المصرية","#أسعار","#الاقتصاد_المصري","#توفير","#ادخار","#مصر"],
+  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE."
 }
