@@ -150,3 +150,4 @@ Newest at the bottom. One line per change: `YYYY-MM-DD HH:MM | agent | what chan
 2026-12-19 01:53 | Claude | Talkha long video published live on 4 platforms (owner OK, limits ignored once) | TASKS.md
 2026-12-19 01:55 | Claude | Manual GitHub runs publish at once and are not counted in the daily limits, all brands (POSTIZ_MANUAL_RUN replaces POSTIZ_IGNORE_CAPS) | scripts/publish-postiz.mjs, .github/workflows/*.yml, AGENTS.md, TASKS.md
 2026-12-19 02:34 | Claude | leek-felkora: first live video checked; picture filter, true scores, second-model text check | scripts/prepare-media.mjs, scripts/select-and-script.mjs, TASKS.md
+2026-12-19 02:42 | Claude | leek-felkora: publish_run_id input publishes a finished video; corrected Esperance video live | .github/workflows/leek-felkora.yml, TASKS.md
