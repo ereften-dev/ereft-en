@@ -290,6 +290,44 @@ Respond ONLY with valid JSON:
 `.trim();
 }
 
+/**
+ * A stronger model reads the football script before the voice (2026-12-19: the first live video said "البطولة
+ * الأبدية" and gave a match's seven goals to the winner). It may change only the texts. If it fails, the draft stays.
+ */
+async function editFootballText(apiKey, parsed, itemText) {
+  const { hook, headline, subheadline, tickerText, engagementQuestion, scriptLines, socialCopy } = parsed;
+  const draft = { hook, headline, subheadline, tickerText, engagementQuestion, scriptLines, socialCopy };
+  try {
+    const data = await fetchGeminiContent({
+      apiKey,
+      model: process.env.FACT_CHECK_MODEL || "gemini-3.8-flash",
+      label: "Football text check",
+      timeoutMs: 60000,
+      body: {
+        contents: [{ parts: [{ text: `
+You are the copy editor of an Egyptian football channel. Compare the DRAFT with the NEWS ITEM and correct it:
+- Every score, name, number and claim must be in the news item. Remove what is not there.
+- Fix words that are wrong, meaningless or insulting in Egyptian Arabic (real mistakes found before: "البطولة الأبدية", "بهدلة الفوز").
+- For a 4-3 match never write "بسبعة أهداف" or "برباعية" for the winner: write 4-3.
+- Keep the style, the length, the number of scriptLines and the last scriptLine. Change only what is wrong. hook: 3 to 7 words.
+Return ONLY the full corrected JSON with the same keys.
+NEWS ITEM:
+${itemText}
+DRAFT:
+${JSON.stringify(draft)}`.trim() }] }],
+        generationConfig: { temperature: 0.1, responseMimeType: "application/json" },
+      },
+    });
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const fixed = fixAllLetters(JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1)));
+    if (!Array.isArray(fixed.scriptLines) || !fixed.scriptLines.length || !fixed.headline) throw new Error("incomplete answer");
+    for (const k of Object.keys(draft)) if (fixed[k]) parsed[k] = fixed[k];
+    console.log(JSON.stringify(fixed) === JSON.stringify(draft) ? "✅ Football text check: nothing to correct." : "🔍 Football text check corrected the script.");
+  } catch (err) {
+    console.warn(`⚠️  Football text check skipped (${err.message}); keeping the draft.`);
+  }
+}
+
 function buildFootballNewsPrompt(brand, recentHeadlines, topCandidates) {
   const primaryTag = brand.primaryHashtag || "#ليك_في_الكورة";
   const cats = Object.keys(brand.categories || {});
@@ -521,6 +559,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     : shown[parsed.selectedIndex] || shown[0];
 
   const itemText = `${chosen.title}\n${chosen.text}`;
+  if (niche === "football") await editFootballText(apiKey, parsed, itemText);
   let isBreaking = niche === "tech" || niche === "football" ? false : Boolean(parsed.isBreaking) || parsed.category === "عاجل";
   let confirmedBy = [];
   if (isBreaking && !isManual) {

@@ -168,7 +168,7 @@ const BANNED_TAGS =
 // soccer and show no other game, no player or team, and no known stadium.
 const SOCCER = /\b(soccer|futsal)\b/i;
 const NOT_OUR_FOOTBALL =
-  /\b(american|nfl|quarterback|touchdown|super bowl|helmets?|rugby|gridiron|baseball|basketball|players?|footballers?|teams?|athletes?|goalkeepers?|jerseys?|bernab[eé]u|madrid|barcelona|camp nou|wembley|anfield|old trafford|allianz|san siro|maracan[aã]|signal iduna|arena)\b/i;
+  /\b(american|nfl|quarterback|touchdown|super bowl|helmets?|rugby|gridiron|baseball|basketball|players?|footballers?|teams?|athletes?|goalkeepers?|jerseys?|bernab[eé]u|madrid|barcelona|camp nou|wembley|anfield|old trafford|allianz|san siro|maracan[aã]|signal iduna|arena|sea|ocean|islands?|mountains?|norway|lofoten|henningsv\w*|aerial|drone)\b/i;
 
 export function isNeutral(hit, query) {
   const tags = String(hit.tags || "");
@@ -228,14 +228,15 @@ async function fetchPixabayVideo(keywords, mediaPublicDir, clipDuration) {
 
 async function fetchPixabayPhotos(keywords, mediaPublicDir) {
   if (!process.env.PIXABAY_API_KEY) return null;
+  const files = [];
+  const credits = [];
   for (const q of queryLadder(keywords)) {
     const hits = (await pixabaySearch("photo", q)).filter((h) => h.largeImageURL && isNeutral(h, q));
     // Tall pictures first, they fill a 9:16 frame best.
     hits.sort((a, b) => b.imageHeight / b.imageWidth - a.imageHeight / a.imageWidth);
-    const files = [];
-    const credits = [];
     for (const hit of hits.slice(0, 5)) {
       if (files.length >= 3) break;
+      if (credits.some((c) => c.startsWith(`${hit.id} `))) continue;
       const filename = `bg-image-${files.length}.jpg`;
       const dest = path.join(mediaPublicDir, filename);
       try {
@@ -250,12 +251,11 @@ async function fetchPixabayPhotos(keywords, mediaPublicDir) {
         fs.rmSync(dest, { force: true });
       }
     }
-    if (files.length) {
-      console.log(`✅ ${files.length} Pixabay stock photo(s) for "${q}"`);
-      return { files, credit: `Pixabay: صور ${credits.join("، ")}` };
-    }
+    if (files.length) console.log(`✅ ${files.length} Pixabay stock photo(s), last search "${q}"`);
+    // Football searches all ask for the same kind of scene, so they go on until there are three pictures.
+    if (files.length >= 3 || (files.length && !SOCCER.test(q))) break;
   }
-  return null;
+  return files.length ? { files, credit: `Pixabay: صور ${credits.join("، ")}` } : null;
 }
 
 /**
