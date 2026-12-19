@@ -3,6 +3,7 @@ name: عرفت إن؟ — فيديو طويل لخبر كبير
 # Manual only (owner 2026-12-19): a long 16:9 video that tells one big story in chapters.
 #   New video: give story_file (stories/*.json) or facts + images. It is published at once;
 #   publish_mode "none" only makes the video.
+#   A story file with "format": "short" makes a short 9:16 video instead (scripts/run-factory.mjs).
 #   Publish a video you already watched: give publish_run_id (the number in the run link), nothing is rendered again.
 on:
   workflow_dispatch:
@@ -92,7 +93,9 @@ jobs:
           FACTS: ${{ inputs.facts }}
           IMAGES: ${{ inputs.images }}
         run: |
-          if [ -n "$STORY_FILE" ]; then
+          if [ -n "$STORY_FILE" ] && grep -q '"format": "short"' "$STORY_FILE"; then
+            node scripts/run-factory.mjs --story="$STORY_FILE" --concurrency=4
+          elif [ -n "$STORY_FILE" ]; then
             node scripts/run-news-longform.mjs --story="$STORY_FILE" --concurrency=4
           else
             node scripts/run-news-longform.mjs --facts="$FACTS" --images="$IMAGES" --concurrency=4
@@ -107,6 +110,9 @@ jobs:
             outputs/ereft-en-longnews-*/video-16x9.mp4
             outputs/ereft-en-longnews-*/thumbnail-16x9.png
             outputs/ereft-en-longnews-*/social-copy.*
+            outputs/news-*/reel-9x16.mp4
+            outputs/news-*/cover.png
+            outputs/news-*/social-copy.*
           retention-days: 14
 
       - name: Publish with Postiz
