@@ -163,16 +163,27 @@ const BANNED_TAGS =
 // Owner 2026-12-06 (news-6): a Riyadh story got a Dubai tower. A real city's tower or
 // skyline is taken for the place in the news, so famous cities and towers are banned too.
 
-function isNeutral(hit, query) {
+// 2026-12-19: an Esperance match got an American football player and Real Madrid's stadium. On Pixabay
+// "football" is often the American game, so football stories search "soccer", and a picture must be tagged
+// soccer and show no other game, no player or team, and no known stadium.
+const SOCCER = /\b(soccer|futsal)\b/i;
+const NOT_OUR_FOOTBALL =
+  /\b(american|nfl|quarterback|touchdown|super bowl|helmets?|rugby|gridiron|baseball|basketball|players?|footballers?|teams?|athletes?|goalkeepers?|jerseys?|bernab[eé]u|madrid|barcelona|camp nou|wembley|anfield|old trafford|allianz|san siro|maracan[aã]|signal iduna|arena)\b/i;
+
+export function isNeutral(hit, query) {
   const tags = String(hit.tags || "");
+  if (SOCCER.test(query) && (!SOCCER.test(tags) || NOT_OUR_FOOTBALL.test(tags))) return false;
   const m = tags.match(BANNED_TAGS);
   // Allowed only if the search itself asked for it (e.g. "crowd" for a crowd story).
   return !m || String(query).toLowerCase().split(/\s+/).includes(m[1].toLowerCase());
 }
 
 /** Search words from most to least specific: "a b c" -> "a b c", "a b", "a". */
-function queryLadder(keywords) {
-  const words = String(keywords || "").replace(/[^a-z0-9\s-]/gi, " ").split(/\s+/).filter(Boolean).slice(0, 4);
+export function queryLadder(keywords) {
+  const text = String(keywords || "").replace(/[^a-z0-9\s-]/gi, " ").replace(/\bfootball\b/gi, "soccer");
+  const words = text.split(/\s+/).filter(Boolean).slice(0, 4);
+  // Every step of a football search keeps the word "soccer".
+  if (SOCCER.test(text)) return [...new Set([words.join(" "), "soccer stadium", "soccer ball grass", "soccer ball", "soccer field"])];
   const out = [];
   for (let n = words.length; n >= 1; n--) out.push(words.slice(0, n).join(" "));
   return out;

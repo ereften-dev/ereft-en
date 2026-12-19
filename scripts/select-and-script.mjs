@@ -102,6 +102,11 @@ export function checkHook(hook, itemText) {
   return nums(t).every((n) => known.has(n)) ? t : "";
 }
 
+/** "فاز بسبعة أهداف" for a 4-3 match says the wrong result: the total goals of a match are not a win's score. */
+export function misleadingGoals(text) {
+  return /(فاز|يفوز|فوز|كسب|يكسب|هزم|يهزم|تغلب|يتغلب)[^.،]*\sب(ـ?\s*\d+|ثلاثة|تلاتة|أربعة|خمسة|ستة|سبعة|ثمانية|تمانية|تسعة)\s+أهداف(?!\s*(مقابل|لـ|دون|من غير|بدون|نظيفة|بلا))/.test(String(text || ""));
+}
+
 /** The map is shown only if the place name is written in the news item and the point makes sense. */
 export function checkLocation(location, itemText) {
   if (!location || !location.name) return null;
@@ -308,6 +313,8 @@ ${JSON.stringify(topCandidates, null, 2)}
 
 2. Write an energetic short-form script in **light, natural Cairo Egyptian Arabic (عامية مصرية بلغة جمهور الكورة)**; translate English items accurately:
    - FIRST LINE IS THE FACT OR THE SCORE ITSELF (5 to 10 words, no greeting, no "خبر عاجل"): e.g. "الأهلي كسب 2-1 وطلع صدارة الدوري.".
+   - MATCH RESULTS: write the score itself (e.g. "4-3") in the first line, in "hook" and in "headline". Never give the total goals of a match as a team's goals: for 4-3 never write "فاز بسبعة أهداف".
+   - Use plain, common words, and the real names of competitions as they are in the item. Read every on-screen text again: each sentence must make sense to an Egyptian fan.
    - NEUTRAL: the viewers support different clubs. Never take a side, mock a club, a player, a referee or fans, and never blame anyone.
    - STRICTLY FACT-LOCKED: every score, name, minute, date, fee and quote must be written in the item. Never add form, history, league position or expectations from your own memory. If the item calls it a report or talks, say "بحسب تقارير" or "فيه مفاوضات", never as done.
    - Length: 25 to 65 Arabic words (2 to 5 short spoken lines, 6-14 words each) + final CTA line: "${brand.outroCta}".
@@ -530,6 +537,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   if (parsed.keyNumber && !keyNumber) console.log(`ℹ️  Number card dropped (not found in the item): ${JSON.stringify(parsed.keyNumber)}`);
   const location = niche === "tech" ? null : checkLocation(parsed.location, itemText);
   if (niche !== "tech" && parsed.location && !location) console.log(`ℹ️  Map dropped (place not in the item or outside the map): ${JSON.stringify(parsed.location)}`);
+  if (niche === "football" && misleadingGoals(parsed.hook)) parsed.hook = "";
+  if (niche === "football" && misleadingGoals(parsed.headline)) parsed.headline = "";
   const hook = checkHook(parsed.hook, itemText);
   if (parsed.hook && !hook) console.log(`ℹ️  Opening text dropped (too long, or a number that is not in the item): ${parsed.hook}`);
   const asQuestion = (q, maxWords) => {
