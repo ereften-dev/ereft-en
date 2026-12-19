@@ -168,7 +168,7 @@ const BANNED_TAGS =
 // soccer and show no other game, no player or team, and no known stadium.
 const SOCCER = /\b(soccer|futsal)\b/i;
 const NOT_OUR_FOOTBALL =
-  /\b(american|nfl|quarterback|touchdown|super bowl|helmets?|rugby|gridiron|baseball|basketball|players?|footballers?|teams?|athletes?|goalkeepers?|jerseys?|bernab[eé]u|madrid|barcelona|camp nou|wembley|anfield|old trafford|allianz|san siro|maracan[aã]|signal iduna|arena|sea|ocean|islands?|mountains?|norway|lofoten|henningsv\w*|aerial|drone)\b/i;
+  /\b(tennis|swimming|athletics|running|track|volleyball|handball|hockey|golf|cricket|collage|table|american|nfl|quarterback|touchdown|super bowl|helmets?|rugby|gridiron|baseball|basketball|players?|footballers?|teams?|athletes?|goalkeepers?|jerseys?|bernab[eé]u|madrid|barcelona|camp nou|wembley|anfield|old trafford|allianz|san siro|maracan[aã]|signal iduna|arena|sea|ocean|islands?|mountains?|norway|lofoten|henningsv\w*|aerial|drone)\b/i;
 
 export function isNeutral(hit, query) {
   const tags = String(hit.tags || "");
