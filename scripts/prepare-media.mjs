@@ -61,7 +61,7 @@ const MIN_IMAGE_SHORT_SIDE = 600;
 // Owner 2026-12-13: the news' own picture beats a stock one. Egyptian sites give 640x427 to 768x432
 // pictures, which the rule above threw away, so half the videos got stock photos. A wide picture is
 // shown whole in a frame about 960 px wide (withFits), so 620 px of width is enough for it.
-const MIN_FRAMED_WIDTH = 620;
+const MIN_FRAMED_WIDTH = 540;
 
 export function isSharpEnough(filePath) {
   const size = imageSize(filePath);
@@ -74,6 +74,8 @@ export function isSharpEnough(filePath) {
 export function biggerVariant(url) {
   const u = String(url || "");
   if (/^https?:\/\/media\.gemini\.media\/img\/large\//i.test(u)) return u.replace(/\/img\/large\//i, "/img/original/");
+  // Youm7: /large/ is 380 px, /xlarge/ 550 px (2026-12-19).
+  if (/^https?:\/\/img\.youm7\.com\/large\//i.test(u)) return u.replace(/\/large\//i, "/xlarge/");
   return "";
 }
 
@@ -137,9 +139,8 @@ async function pixabaySearch(kind, query) {
   const params = new URLSearchParams({ key: apiKey, q: query.slice(0, 100), safesearch: "true", per_page: "20" });
   if (kind === "photo") {
     params.set("image_type", "photo");
-    // Tall pictures only: a wide one cropped to the tall screen showed only sky (run 5).
-    params.set("orientation", "vertical");
-    params.set("min_height", "1600");
+    // Wide pictures are shown whole in a frame, so any orientation is fine (Egyptian pictures are few).
+    params.set("min_width", "1000");
   }
   try {
     const res = await fetchWithTimeout(`${base}?${params}`, {}, 15000);
@@ -170,15 +171,34 @@ const SOCCER = /\b(soccer|futsal)\b/i;
 const NOT_OUR_FOOTBALL =
   /\b(tennis|swimming|athletics|running|track|volleyball|handball|hockey|golf|cricket|collage|table|american|nfl|quarterback|touchdown|super bowl|helmets?|rugby|gridiron|baseball|basketball|players?|footballers?|teams?|athletes?|goalkeepers?|jerseys?|bernab[eé]u|madrid|barcelona|camp nou|wembley|anfield|old trafford|allianz|san siro|maracan[aã]|signal iduna|arena|sea|ocean|islands?|mountains?|norway|lofoten|henningsv\w*|aerial|drone)\b/i;
 
+// Owner 2026-12-19: every picture and clip should look Egyptian or Arab (streets, places, people).
+export const EGYPT_TAG = /\b(egypt|egyptian|egyptians|cairo|alexandria|mansoura|aswan|arab|arabs|arabic|arabian|middle east|middle eastern|nile|saudi|jordan|morocco|moroccan|tunisia|souk|bazaar)\b/i;
+const PEOPLE_TAG = /\b(person|people|man|men|woman|women|boy|girls?|child\w*|kids?|portrait|face|crowd)\b/i;
+
 export function isNeutral(hit, query) {
   const tags = String(hit.tags || "");
   if (SOCCER.test(query) && (!SOCCER.test(tags) || NOT_OUR_FOOTBALL.test(tags))) return false;
+  const asked = String(query).toLowerCase().split(/\s+/);
+  // People are fine when the picture is tagged Egyptian or Arab (stock photos of local life), never otherwise.
   const m = tags.match(BANNED_TAGS);
+  if (m && EGYPT_TAG.test(tags) && PEOPLE_TAG.test(m[1])) {
+    const rest = tags.replace(new RegExp(`\\b${m[1]}\\b`, "gi"), "").match(BANNED_TAGS);
+    return !rest || asked.includes(rest[1].toLowerCase());
+  }
   // Allowed only if the search itself asked for it (e.g. "crowd" for a crowd story).
   return !m || String(query).toLowerCase().split(/\s+/).includes(m[1].toLowerCase());
 }
 
 /** Search words from most to least specific: "a b c" -> "a b c", "a b", "a". */
+/** Searches that ask for an Egyptian or Arab look first (marked egypt: true), then the plain ones. */
+export function regionLadder(keywords) {
+  const words = String(keywords || "").replace(/[^a-z0-9\s-]/gi, " ").replace(/\bfootball\b/gi, "soccer").split(/\s+/).filter(Boolean).slice(0, 3);
+  const base = words.join(" ");
+  const first = words.slice(0, 2).join(" ");
+  const asks = SOCCER.test(base) ? [`egypt ${base}`, "egypt soccer", "egyptian soccer", "arab soccer"] : [`egypt ${base}`, `egyptian ${first}`, `arab ${first}`, `egypt ${words[0] || ""}`];
+  return [...new Set(asks.map((q) => q.trim()))].filter((q) => q.split(" ").length > 1).map((q) => ({ q, egypt: true })).concat(queryLadder(keywords).map((q) => ({ q, egypt: false })));
+}
+
 export function queryLadder(keywords) {
   const text = String(keywords || "").replace(/[^a-z0-9\s-]/gi, " ").replace(/\bfootball\b/gi, "soccer");
   const words = text.split(/\s+/).filter(Boolean).slice(0, 4);
@@ -191,8 +211,8 @@ export function queryLadder(keywords) {
 
 async function fetchPixabayVideo(keywords, mediaPublicDir, clipDuration) {
   if (!process.env.PIXABAY_API_KEY || !hasCommand("ffmpeg")) return null;
-  for (const q of queryLadder(keywords)) {
-    const hits = (await pixabaySearch("video", q)).filter((h) => isNeutral(h, q));
+  for (const { q, egypt } of regionLadder(keywords)) {
+    const hits = (await pixabaySearch("video", q)).filter((h) => isNeutral(h, q) && (!egypt || EGYPT_TAG.test(String(h.tags || ""))));
     // Long enough clips first; skip tiny or huge files.
     const usable = hits
       .map((h) => {
@@ -215,7 +235,7 @@ async function fetchPixabayVideo(keywords, mediaPublicDir, clipDuration) {
           { stdio: "ignore" }
         );
         fs.rmSync(rawPath, { force: true });
-        console.log(`✅ Pixabay stock video "${q}" (id ${hit.id}, by ${hit.user}) -> media/bg-video.mp4`);
+        console.log(`✅ Pixabay stock video (no watermark) "${q}" (id ${hit.id}, by ${hit.user}) -> media/bg-video.mp4`);
         return { file: "media/bg-video.mp4", credit: `Pixabay: فيديو ${hit.id} (${hit.user})` };
       } catch (err) {
         fs.rmSync(rawPath, { force: true });
@@ -230,8 +250,8 @@ async function fetchPixabayPhotos(keywords, mediaPublicDir) {
   if (!process.env.PIXABAY_API_KEY) return null;
   const files = [];
   const credits = [];
-  for (const q of queryLadder(keywords)) {
-    const hits = (await pixabaySearch("photo", q)).filter((h) => h.largeImageURL && isNeutral(h, q));
+  for (const { q, egypt } of regionLadder(keywords)) {
+    const hits = (await pixabaySearch("photo", q)).filter((h) => h.largeImageURL && isNeutral(h, q) && (!egypt || EGYPT_TAG.test(String(h.tags || ""))));
     // Tall pictures first, they fill a 9:16 frame best.
     hits.sort((a, b) => b.imageHeight / b.imageWidth - a.imageHeight / a.imageWidth);
     for (const hit of hits.slice(0, 5)) {
@@ -253,7 +273,7 @@ async function fetchPixabayPhotos(keywords, mediaPublicDir) {
     }
     if (files.length) console.log(`✅ ${files.length} Pixabay stock photo(s), last search "${q}"`);
     // Football searches all ask for the same kind of scene, so they go on until there are three pictures.
-    if (files.length >= 3 || (files.length && !SOCCER.test(q))) break;
+    if (files.length >= 3 || (files.length && !SOCCER.test(q) && !egypt)) break;
   }
   return files.length ? { files, credit: `Pixabay: صور ${credits.join("، ")}` } : null;
 }
@@ -297,7 +317,9 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
   const clipDuration = Math.min(Math.max(Math.ceil(targetDurationSec + 3), 12), 55);
 
   // 1. Try VIDEO first (direct mp4 or YouTube)
-  const videoItem = mediaList.find((m) => m.type === "video" || m.type === "youtube-video");
+  // Owner 2026-12-19: no watermark. A clip from a Telegram channel or YouTube carries that channel's logo,
+  // so it is used only if ALLOW_SOURCE_VIDEO=1. A clean stock clip (Pixabay) is used instead (step 2c).
+  const videoItem = process.env.ALLOW_SOURCE_VIDEO === "1" ? mediaList.find((m) => m.type === "video" || m.type === "youtube-video") : null;
   if (videoItem && hasCommand("ffmpeg")) {
     try {
       const rawPath = path.join(mediaPublicDir, "raw-video.mp4");
