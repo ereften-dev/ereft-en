@@ -452,7 +452,8 @@ async function main() {
     Array.isArray(sc.hashtags) && sc.hashtags.length
       ? sc.hashtags
       : [brand.primaryHashtag || "#تكنولوجيا_على_الهادي", "#تكنولوجيا", "#ذكاء_اصطناعي"];
-  const brandLinks = brand.links || {};
+  // No links to our own pages in any caption, on any brand or platform (owner 2026-12-20).
+  const brandLinks = {};
   const socialLinksLines = [
     brandLinks.youtube ? `📺 تابعنا على يوتيوب: ${brandLinks.youtube}` : "",
     brandLinks.facebook ? `📘 تابعنا على فيسبوك: ${brandLinks.facebook}` : "",

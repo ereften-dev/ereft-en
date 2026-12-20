@@ -280,7 +280,8 @@ async function main() {
   });
 
   const sc = content.socialCopy || {};
-  const brandLinks = brand.links || {};
+  // No links to our own pages in any caption, on any brand or platform (owner 2026-12-20).
+  const brandLinks = {};
   const channelFooter = [
     brandLinks.youtube ? `📺 ${brand.youtubeLinkLabel || "الفيديوهات الطويلة على يوتيوب"}: ${brandLinks.youtube}` : "",
     brandLinks.facebook ? `📘 تابعنا على فيسبوك: ${brandLinks.facebook}` : "",
