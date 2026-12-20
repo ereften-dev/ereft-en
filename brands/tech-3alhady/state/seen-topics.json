@@ -1,5 +1,6 @@
 {
   "seenTopics": [
+    "check-app-permissions",
     "esim-vs-physical-sim",
     "usb-c-vs-lightning",
     "ram-vs-storage",
@@ -18,5 +19,5 @@
     "ssd-vs-hdd",
     "google-notebooklm"
   ],
-  "lastRunAt": "2026-12-20T15:29:52.198Z"
+  "lastRunAt": "2026-12-20T18:07:54.061Z"
 }
