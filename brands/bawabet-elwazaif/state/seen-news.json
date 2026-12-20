@@ -1,9 +1,11 @@
 {
   "seenIds": [
+    "rss:bing-labour:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b281284794247b28e6148f110e692fa&url=https%3a%2f%2fwww.dostor.org%2f5818690&c=13669167410168994394&mkt=ar-eg",
     "rss:bing-banks:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b280df6d13b42fa8b2014f74d47d1cc&url=https%3a%2f%2fakhbarelyom.com%2fnews%2fnewdetails%2f4925492%2f1%2f%25D8%25A7%25D9%25"
   ],
   "recentHeadlines": [
+    "2330 فرصة عمل جديدة في المنشآت الصناعية بأكتوبر",
     "البنك المركزي يعلن عن 3 وظائف شاغرة بقطاع تكنولوجيا المعلومات"
   ],
-  "lastRunAt": "2026-12-20T17:19:40.877Z"
+  "lastRunAt": "2026-12-20T17:39:11.680Z"
 }
