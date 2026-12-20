@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:techwd-rss:https://www.tech-wd.com/wd/?p=283898",
     "rss:9to5mac-rss:https://9to5mac.com/?p=1090686",
     "rss:arabhardware-rss:https://arabhardware.net/post-55480",
     "rss:arabhardware-rss:https://arabhardware.net/post-55481",
@@ -11,6 +12,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "شاومي تبدأ اختبارات نظام التشغيل الجديد لعشرة أجهزة",
     "فريق سيري في أبل يبني الجيل القادم من الوكلاء الذكيين",
     "مايكروسوفت تقدم موعد التشفير المقاوم للحوسبة الكمية لعام 2027",
     "OpenAI تطلق نموذج GPT-Live-1.2 بدعم الفيديو ثنائي الاتجاه",
@@ -21,5 +23,5 @@
     "ميتا تطلق نماذج Muse الجديدة لإنشاء فيديوهات بالذكاء الاصطناعي",
     "جوجل تتيح للمستخدمين جعل مساعد جيميناي التجربة الافتراضية بالموبايل"
   ],
-  "lastRunAt": "2026-12-19T22:38:13.051Z"
+  "lastRunAt": "2026-12-20T07:40:05.724Z"
 }
