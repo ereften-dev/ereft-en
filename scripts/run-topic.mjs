@@ -98,7 +98,7 @@ async function collectImages(candidates, dir, max = 6) {
   const out = [];
   for (const raw of candidates) {
     if (out.length >= max) break;
-    for (const url of [biggerVariant(raw), raw]) {
+    for (const url of [...new Set([biggerVariant(raw), raw].filter(Boolean))]) {
       try {
         const res = await fetchWithTimeout(url, { headers: { "User-Agent": UA } }, 20000, 1);
         if (!res.ok) continue;
