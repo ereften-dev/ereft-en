@@ -429,7 +429,8 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
   }
 
   // 2c. No sharp picture from the news: Pixabay stock video, then Pixabay photos.
-  if (downloadedImages.length === 0) {
+  // NO_STOCK_MEDIA=1 (jobs brand): random stock photos (sharks, cave divers) never fit a job ad, so use the clean typography template.
+  if (downloadedImages.length === 0 && process.env.NO_STOCK_MEDIA !== "1") {
     const stockVideo = await fetchPixabayVideo(visualKeywords, mediaPublicDir, clipDuration);
     if (stockVideo) {
       return { mediaMode: "stock-video", videoFile: stockVideo.file, imageFiles: [], credit: stockVideo.credit };
@@ -441,7 +442,7 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
   }
 
   // 2d. If still no image, try Pexels stock photo fallback (if API key configured)
-  if (downloadedImages.length === 0) {
+  if (downloadedImages.length === 0 && process.env.NO_STOCK_MEDIA !== "1") {
     const pexelsDest = path.join(mediaPublicDir, "bg-image-0.jpg");
     const saved = await fetchPexelsPhoto(visualKeywords, pexelsDest);
     if (saved) {
