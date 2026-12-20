@@ -179,16 +179,19 @@ const bareContact = (c) => c.toLowerCase().replace(/^https?:\/\//, "").replace(/
  * A website, email or phone number that is not written in the item was made up by the model (run 50668951634 added
  * the ministry's old address): the part of the line that holds it is removed. The last date to apply is checked too.
  */
-export function dropInventedContacts(text, itemText) {
+export function dropInventedContacts(text, itemText, phonesOnly = false) {
   const hay = toLatinDigits(itemText).toLowerCase();
   const hayDigits = hay.replace(/(\d)[ ,٬-]+(?=\d)/g, "$1");
+  // Phone numbers are never posted, even when the item has them (owner 2026-12-20, after a post with two mobiles).
+  const isPhone = (c) => /^[+\d -]+$/.test(c) && c.replace(/\D/g, "").length >= 8;
   const invented = (c) =>
-    /^[+\d -]+$/.test(c) ? !hayDigits.includes(c.replace(/\D/g, "")) : !hay.includes(bareContact(c));
+    isPhone(c) ||
+    (!phonesOnly && (/^[+\d -]+$/.test(c) ? !hayDigits.includes(c.replace(/\D/g, "")) : !hay.includes(bareContact(c))));
   return String(text || "")
     .split(/\r?\n/)
     .map((line) => {
       const latin = toLatinDigits(line);
-      if (/آخر ميعاد للتقديم/.test(line)) {
+      if (!phonesOnly && /آخر ميعاد للتقديم/.test(line)) {
         const year = new Date().getFullYear();
         const bad = (latin.match(/\d+/g) || []).some((n) => +n !== year && +n !== year + 1 && !new RegExp(`(^|\\D)0?${+n}(\\D|$)`).test(hay));
         return bad ? "📅 آخر ميعاد للتقديم: راجع الإعلان الأصلي" : line;
@@ -197,11 +200,13 @@ export function dropInventedContacts(text, itemText) {
       const label = latin.match(/^[^:：\d]{1,40}[:：](?!\/\/)\s*/)?.[0] || "";
       const kept = latin
         .slice(label.length)
-        .split(/(?=،\s)|(?=\s(?:أو|او)\s)/)
+        .split(/(?=،\s)|(?=\s(?:أو|او)\s)|(?=\sو\s?[+\d])/)
         .filter((part) => !(part.match(CONTACT_RE) || []).some(invented))
         .join("")
         .replace(/^[\s،]*(?:(?:أو|او)\s)?\s*/, "")
-        .replace(/[\s،]+$/, "");
+        .replace(/[\s،]+$/, "")
+        .replace(/(?:^|\s*(?:أو|او|،)?\s*)(?:عن طريق |من خلال )?(?:التواصل|الاتصال|اتصل|كلم)\s*(?:على|ب|مع)?\s*(?:ال)?(?:رقم|رقمين|ارقام|أرقام|تليفون|موبايل|هاتف|واتساب)?(?:ين)?\s*[:.]?$/, "")
+        .trim();
       return kept ? label + kept : null;
     })
     .filter((line) => line !== null)
@@ -636,7 +641,7 @@ ${JSON.stringify(topCandidates, null, 2)}
    💰 المرتب والمميزات: ... (only if written)
    📍 المكان: ... (a real city or governorate written in the item; never just "مصر")
    📅 آخر ميعاد للتقديم: ... (if the item has none write: الإعلان ما حددش آخر ميعاد، راجع الإعلان الأصلي)
-   📝 طريقة التقديم: ... (the website, address, phone or email ONLY exactly as written in the item; never make one up; never a vague phrase like "عبر الإعلان الرسمي" or "عبر القنوات الرسمية": if there is no real link or address, delete this line)
+   📝 طريقة التقديم: ... (the website, address or email ONLY exactly as written in the item; NEVER a phone or mobile number; never make one up; never a vague phrase like "عبر الإعلان الرسمي" or "عبر القنوات الرسمية": if there is no real link or address, delete this line)
    📄 المستندات المطلوبة: ... (only if written)
    Last lines: "التقديم مجاني. اتأكد من الإعلان الأصلي قبل ما تقدم." and "بوابة الوظائف صفحة مستقلة غير تابعة لأي جهة حكومية."
 9. "socialCopy.hashtags" (8 to 10): the first is ${primaryTag}; then hashtags that DESCRIBE THIS opening, built from the item: the employer (like #وظائف_مصر_للطيران), the speciality or job (like #وظائف_معلمين), the place (like #وظائف_القاهرة), the sector (#وظائف_حكومية or #وظائف_القطاع_الخاص), who can apply (like #وظائف_خريجين); then #وظائف #فرص_عمل. Words joined with _ and no spaces; every name must be written in the item.
@@ -912,12 +917,16 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     engagementQuestion: asQuestion(parsed.engagementQuestion, 12),
     keyNumber,
     location,
-    jobCard: niche === "jobs" ? checkJobCard(parsed.jobCard, itemText) : null,
+    jobCard: niche === "jobs" ? checkJobCard(parsed.jobCard && { ...parsed.jobCard, apply: dropInventedContacts(parsed.jobCard.apply, itemText, true) }, itemText) : null,
     headline: parsed.headline || chosen.title,
     subheadline: parsed.subheadline || "",
     tickerText: parsed.tickerText || parsed.headline || chosen.title,
     visualKeywords: parsed.visualKeywords || (niche === "tech" ? "futuristic microchip neon technology" : "middle east breaking news city"),
-    scriptLines: (Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : []).map((l, i) => (i === 0 ? stripOpener(l) : l)),
+    // No phone numbers in the voice-over (owner 2026-12-20).
+    scriptLines: (Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : [])
+      .map((l, i) => (i === 0 ? stripOpener(l) : l))
+      .map((l) => dropInventedContacts(l, "", true))
+      .filter(Boolean),
     socialCopy: (() => {
       const sc = cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title, defaultTags);
       if (niche === "jobs") {

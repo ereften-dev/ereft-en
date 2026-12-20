@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
-import { isRepeatJob, selectAndScriptNews } from "./select-and-script.mjs";
+import { dropInventedContacts, isRepeatJob, selectAndScriptNews } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { prepareNewsMedia, prepareStoryImages } from "./prepare-media.mjs";
 import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
@@ -219,7 +219,9 @@ async function main() {
   ]
     .filter(Boolean)
     .join("\n");
-  const baseCaption = scripted.socialCopy?.caption || "";
+  // No phone numbers in any caption, on any brand (owner 2026-12-20).
+  const baseCaption = dropInventedContacts(scripted.socialCopy?.caption || "", "", true);
+  if (scripted.socialCopy?.shortCaption) scripted.socialCopy.shortCaption = dropInventedContacts(scripted.socialCopy.shortCaption, "", true);
   const fullCaption = channelFooter ? `${baseCaption}\n\n${channelFooter}`.trim() : baseCaption;
 
   const socialBundle = {
