@@ -177,6 +177,9 @@ const PEOPLE_TAG = /\b(person|people|man|men|woman|women|boy|girls?|child\w*|kid
 
 export function isNeutral(hit, query) {
   const tags = String(hit.tags || "");
+  // Never an animal or bird unless the search asked for it (an "egyptian" search once returned an Egyptian goose).
+  const am = tags.match(/\b(geese|goose|ducks?|ducklings?|birds?|animals?|wildlife|insects?|spiders?|snakes?|fish|chicks?|chickens?|cats?|dogs?|puppy|kitten)\b/i);
+  if (am && !String(query).toLowerCase().split(/\s+/).includes(am[1].toLowerCase())) return false;
   if (SOCCER.test(query) && (!SOCCER.test(tags) || NOT_OUR_FOOTBALL.test(tags))) return false;
   const asked = String(query).toLowerCase().split(/\s+/);
   // People are fine when the picture is tagged Egyptian or Arab (stock photos of local life), never otherwise.

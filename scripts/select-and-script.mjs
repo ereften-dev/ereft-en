@@ -507,6 +507,8 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
       ? buildTechNewsPrompt(brand, recentHeadlines, topCandidates)
       : niche === "finance"
         ? buildFinanceNewsPrompt(brand, recentHeadlines, topCandidates)
+        : niche === "jobs"
+        ? buildJobsNewsPrompt(brand, recentHeadlines, topCandidates)
         : niche === "football"
         ? buildFootballNewsPrompt(brand, recentHeadlines, topCandidates)
         : `
@@ -655,6 +657,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   if (!isBreaking && category === "عاجل") category = niche === "tech" ? "ذكاء اصطناعي" : chosen.region === "egypt" ? "مصر" : "الشرق الأوسط";
   const defaultTags = niche === "tech"
     ? [brand.primaryHashtag || "#تكنولوجيا_على_الهادي", "#تكنولوجيا", "#ذكاء_اصطناعي"]
+    : niche === "jobs"
+    ? [brand.primaryHashtag || "#بوابة_الوظائف", "#وظائف", "#فرص_عمل"]
     : niche === "football"
     ? [brand.primaryHashtag || "#ليك_في_الكورة", "#كورة", "#كرة_القدم"]
     : niche === "finance"
