@@ -4,7 +4,8 @@
   "expectedOrganizationName": "Bawabet El Wazaif",
   "allowedIntegrationIds": [
     "cmxw6f2gw00mdpd7dwa6yvvub",
-    "cmxw6irfm00mipd7dmrji7upl"
+    "cmxw6irfm00mipd7dmrji7upl",
+    "cmxw6pjee00mlpd7dcp7fc1nz"
   ],
   "blockedAccountNamePatterns": [
     "grand",
