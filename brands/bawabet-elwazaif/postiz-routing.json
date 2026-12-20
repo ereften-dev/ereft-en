@@ -50,28 +50,28 @@
   "tiktok": {
     "disabled": true
   },
-  "_limitsNote": "Owner 2026-12-19: 6 videos a day on every platform (6 times in leek-felkora.yml), at least 60 minutes apart. The cap is 7 and not 6 because it counts a rolling 24h: when GitHub starts a run a few minutes early or late, a cap of 6 would drop a video. Facebook blocked the Ereft En page on 2026-12-07 for posting too fast (26 posts and stories in one day): stories stay off there and any error still stops it for 24h.",
+  "_limitsNote": "About 5 videos a day on every platform (cap 6 because it counts a rolling 24h), at least 60 minutes apart. Facebook stories stay off.",
   "lateMaxWaitMinutes": 60,
   "youtube": {
-    "maxPer24h": 8,
+    "maxPer24h": 6,
     "startHourCairo": 9,
     "minGapMinutes": 60,
     "segments": []
   },
   "instagram": {
-    "maxPer24h": 8,
+    "maxPer24h": 6,
     "startHourCairo": 9,
     "minGapMinutes": 60
   },
   "threads": {
-    "maxPer24h": 8,
+    "maxPer24h": 6,
     "startHourCairo": 9,
     "minGapMinutes": 60
   },
   "facebook": {
     "disabled": false,
     "startHourCairo": 9,
-    "maxPer24h": 8,
+    "maxPer24h": 6,
     "maxStoriesPer24h": 0,
     "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
@@ -80,18 +80,18 @@
   },
   "stories": {},
   "extraHashtags": [
-    "#كورة",
-    "#كرة_القدم",
-    "#الدوري_المصري",
-    "#الأهلي",
-    "#الزمالك",
-    "#منتخب_مصر",
-    "#محمد_صلاح",
-    "#دوري_أبطال_أفريقيا",
-    "#المحترفين_المصريين",
-    "#أخبار_الكورة",
-    "#ماتشات_النهاردة",
-    "#مصر"
+    "#وظائف",
+    "#فرص_عمل",
+    "#وظائف_مصر",
+    "#وظائف_خالية",
+    "#فرص_عمل_مصر",
+    "#التقديم_مجاني",
+    "#شغل",
+    "#توظيف",
+    "#وظائف_حكومية",
+    "#وظائف_اليوم",
+    "#مصر",
+    "#خريجين"
   ],
-  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE."
+  "_hashtagNote": "Jobs hashtags (owner 2026-12-19: more hashtags on every platform; Threads keeps ONE). Do not copy football tags here."
 }
