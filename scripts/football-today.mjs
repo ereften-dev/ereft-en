@@ -48,7 +48,8 @@ export async function footballEventsOfDay(month, day, thisYear) {
   const seen = new Set();
   const unique = found.filter((e) => (seen.has(e.year) ? false : seen.add(e.year)));
   const rank = (e) => (EGYPT.test(e.text) ? 0 : ARAB.test(e.text) ? 1 : 2);
-  return unique.sort((a, b) => rank(a) - rank(b) || b.year - a.year).slice(0, 10).map((e, index) => ({ index, ...e, yearsAgo: thisYear - e.year }));
+  const born = (e) => (e.kind === "births" ? 1 : 0); // events first, birthdays only fill the gaps
+  return unique.sort((a, b) => born(a) - born(b) || rank(a) - rank(b) || b.year - a.year).slice(0, 10).map((e, index) => ({ index, ...e, yearsAgo: thisYear - e.year }));
 }
 
 /** Gemini rewrites up to 3 of the events in Egyptian Arabic. Returns the same shape as the other football types. */
