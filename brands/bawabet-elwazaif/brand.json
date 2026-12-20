@@ -11,7 +11,13 @@
   "outroCta": "قبل ما تقدم، اتأكد من الإعلان الأصلي. التقديم مجاني. تابع بوابة الوظائف",
   "regionFocus": "فرص العمل المعلنة رسميًا في مصر (للمشاهد المصري)",
   "youtubeLinkLabel": "قناتنا على يوتيوب",
-  "links": {},
+  "links": {
+    "youtube": "https://www.youtube.com/@bawabtelwazaif",
+    "facebook": "https://www.facebook.com/bawabtelwazaif",
+    "instagram": "https://www.instagram.com/bawabtelwazaif",
+    "threads": "https://www.threads.com/@bawabtelwazaif",
+    "tiktok": "https://www.tiktok.com/@bawabtelwazaif"
+  },
   "colors": {
     "bgDark": "#071C40",
     "bgCard": "#0A2A5E",

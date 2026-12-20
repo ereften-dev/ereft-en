@@ -24,6 +24,7 @@ const BRANDS = [
   ["Tech 3alhady", "تكنولوجيا على الهادي"],
   ["Estesmar 3alhady", "استثمار على الهادي"],
   ["Leek Felkora", "ليك في الكورة؟"],
+  ["Bawabet El Wazaif", "بوابة الوظائف"],
 ];
 const PLATFORMS = [
   ["facebook", "فيسبوك"],
