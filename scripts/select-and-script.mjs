@@ -172,6 +172,42 @@ export function isRepeatJob(headline, recentHeadlines = []) {
   });
 }
 
+const CONTACT_RE = /(?:https?:\/\/|www\.)[^\s،؛)]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|eg|gov|edu|info|me|ly|co|io)\b[^\s،؛)]*|\+?\d[\d -]{3,}\d/gi;
+const bareContact = (c) => c.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[./]+$/, "");
+
+/**
+ * A website, email or phone number that is not written in the item was made up by the model (run 50668951634 added
+ * the ministry's old address): the part of the line that holds it is removed. The last date to apply is checked too.
+ */
+export function dropInventedContacts(text, itemText) {
+  const hay = toLatinDigits(itemText).toLowerCase();
+  const hayDigits = hay.replace(/(\d)[ ,٬-]+(?=\d)/g, "$1");
+  const invented = (c) =>
+    /^[+\d -]+$/.test(c) ? !hayDigits.includes(c.replace(/\D/g, "")) : !hay.includes(bareContact(c));
+  return String(text || "")
+    .split(/\r?\n/)
+    .map((line) => {
+      const latin = toLatinDigits(line);
+      if (/آخر ميعاد للتقديم/.test(line)) {
+        const year = new Date().getFullYear();
+        const bad = (latin.match(/\d+/g) || []).some((n) => +n !== year && +n !== year + 1 && !new RegExp(`(^|\\D)0?${+n}(\\D|$)`).test(hay));
+        return bad ? "📅 آخر ميعاد للتقديم: راجع الإعلان الأصلي" : line;
+      }
+      if (!(latin.match(CONTACT_RE) || []).some(invented)) return line;
+      const label = latin.match(/^[^:：\d]{1,40}[:：](?!\/\/)\s*/)?.[0] || "";
+      const kept = latin
+        .slice(label.length)
+        .split(/(?=،\s)|(?=\s(?:أو|او)\s)/)
+        .filter((part) => !(part.match(CONTACT_RE) || []).some(invented))
+        .join("")
+        .replace(/^[\s،]*(?:(?:أو|او)\s)?\s*/, "")
+        .replace(/[\s،]+$/, "");
+      return kept ? label + kept : null;
+    })
+    .filter((line) => line !== null)
+    .join("\n");
+}
+
 /** Removes empty detail lines ("غير محدد") and a leaked instruction label from the generated description. */
 export function tidyJobCaption(caption) {
   const empty = /[:：]\s*(غير محدد|غير مذكور|غير متاح|غير متوفر|لا يوجد|لا توجد)\s*\.?\s*$/;
@@ -887,7 +923,8 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
       if (niche === "jobs") {
         const tags = checkJobHashtags(sc.hashtags, itemText, brand.primaryHashtag || "#بوابة_الوظائف");
         sc.hashtags = tags.length >= 2 ? tags : defaultTags;
-        sc.caption = tidyJobCaption(sc.caption);
+        sc.caption = tidyJobCaption(dropInventedContacts(sc.caption, itemText));
+        sc.shortCaption = dropInventedContacts(sc.shortCaption, itemText) || sc.caption.split("\n")[0];
       }
       return sc;
     })(),

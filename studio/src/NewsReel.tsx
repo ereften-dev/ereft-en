@@ -416,7 +416,7 @@ const JobNoticeCard: React.FC<{
     <div
       style={{
         position: "absolute",
-        bottom: SAFE.bottom + 235,
+        bottom: SAFE.bottom + 282, // clear of a two-line subtitle
         left: SAFE.side,
         right: SAFE.side,
         opacity: out * interpolate(enter, [0, 1], [0, 1]),

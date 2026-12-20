@@ -1,14 +1,14 @@
 name: بوابة الوظائف — Jobs Factory
 
 on:
-  # Schedule is OFF until the pages and the Postiz key exist. To turn on, uncomment the lines below.
-  # schedule:
-  # # 5 videos a day (jobs). Times in UTC (Cairo = UTC+2 in winter): 10:30, 13:00, 16:00, 19:00, 21:30 Cairo
-  # - cron: "30 8 * * *"
-  # - cron: "0 11 * * *"
-  # - cron: "0 14 * * *"
-  # - cron: "0 17 * * *"
-  # - cron: "30 19 * * *"
+  schedule:
+    # 5 videos a day, published live (owner 2026-12-20: "افتح الجدولة"). Times in UTC (Cairo = UTC+2 in winter):
+    # 10:30, 13:00, 16:00, 19:00, 21:30 Cairo
+    - cron: "30 8 * * *"
+    - cron: "0 11 * * *"
+    - cron: "0 14 * * *"
+    - cron: "0 17 * * *"
+    - cron: "30 19 * * *"
   workflow_dispatch:
     inputs:
       mode:
