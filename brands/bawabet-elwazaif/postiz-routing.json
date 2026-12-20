@@ -2,7 +2,10 @@
   "brandName": "بوابة الوظائف",
   "videoFile": "reel-9x16.mp4",
   "expectedOrganizationName": "Bawabet El Wazaif",
-  "allowedIntegrationIds": [],
+  "allowedIntegrationIds": [
+    "cmxw6f2gw00mdpd7dwa6yvvub",
+    "cmxw6irfm00mipd7dmrji7upl"
+  ],
   "blockedAccountNamePatterns": [
     "grand",
     "pavilion",
