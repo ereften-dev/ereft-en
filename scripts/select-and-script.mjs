@@ -141,6 +141,7 @@ export function tidyJobCaption(caption) {
     .map((l) => l.replace(/^\s*الفرصة في جملة واضحة\s*[:：]\s*/, ""))
     .map((l) => (/آخر ميعاد/.test(l) && empty.test(l) ? "📅 آخر ميعاد للتقديم: الإعلان ما حددش آخر ميعاد، راجع الإعلان الأصلي" : l))
     .filter((l) => !empty.test(l))
+    .filter((l) => !/المكان\s*[:：]\s*(مصر|في مصر)\s*\.?\s*$/.test(l) && !/طريقة التقديم\s*[:：]\s*عبر (الإعلان|القنوات|الموقع) (الرسمي|الرسمية)[^:]{0,20}$/.test(l))
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -545,18 +546,19 @@ ${JSON.stringify(topCandidates, null, 2)}
 4. "keyNumber": only a number written in the item that is the heart of it (number of jobs, salary); never a date; otherwise null.
 5. "visualKeywords": 2-3 simple English words for a STOCK background with no real person or logo, e.g. "office desk laptop", "job interview handshake", "city office building".
 6. Name the employer in the script. Do not name the news outlet that carried the announcement.
-7. "jobCard": the facts shown on screen as a job notice. Each field is SHORT, in Arabic, copied from the item (same words and numbers), or "" if the item does not say it. Never guess, never translate a number. employer = who is hiring; position = the job title; count = how many jobs (like "٢٠٠ وظيفة") or ""; qualification = who can apply (degree, age) in a few words; place = city or governorate; deadline = the last date to apply as written in the item (like "٣٠ ديسمبر") or ""; apply = how to apply in a few words (like "عبر موقع الشركة") or "".
+7. "jobCard": the facts shown on screen as a job notice. Each field is SHORT, in Arabic, copied from the item (same words and numbers), or "" if the item does not say it. Never guess, never translate a number. employer = who is hiring; position = the job title in Arabic only, at most 6 words, no English and no brackets; count = how many jobs (like "٢٠٠ وظيفة") or ""; qualification = who can apply (degree, age) in a few words; place = city or governorate; deadline = the last date to apply as written in the item (like "٣٠ ديسمبر") or ""; apply = how to apply in a few words (like "عبر موقع الشركة") or "".
 
 8. "socialCopy.caption" is the post's DESCRIPTION and must hold ALL the details of the opening that the item gives, so a person can apply from the description alone. Write it in simple Egyptian Arabic, in this layout (one detail per line, if the item does not say a detail, DELETE that whole line; never write "غير محدد" or "غير مذكور" or "عبر القنوات الرسمية"; copy words and numbers from the item, never guess):
    First line: one plain sentence about the opening (employer + job), WITHOUT any label or prefix.
    🏢 الجهة: ...
-   💼 الوظيفة: ... (and the specialities / the list of jobs if several)
+   💼 الوظيفة: ... (Arabic job title only, no English in brackets; the specialities / the list of jobs if several)
+   📌 المهام: ... (the duties of the job, 2 to 4 short points from the item, if it lists them)
    👥 العدد: ...
    🎓 المطلوب: ... (degree, age, experience, conditions)
    💰 المرتب والمميزات: ... (only if written)
-   📍 المكان: ...
+   📍 المكان: ... (a real city or governorate written in the item; never just "مصر")
    📅 آخر ميعاد للتقديم: ... (if the item has none write: الإعلان ما حددش آخر ميعاد، راجع الإعلان الأصلي)
-   📝 طريقة التقديم: ... (the website, address, phone or email ONLY exactly as written in the item; never make one up)
+   📝 طريقة التقديم: ... (the website, address, phone or email ONLY exactly as written in the item; never make one up; never a vague phrase like "عبر الإعلان الرسمي" or "عبر القنوات الرسمية": if there is no real link or address, delete this line)
    📄 المستندات المطلوبة: ... (only if written)
    Last lines: "التقديم مجاني. اتأكد من الإعلان الأصلي قبل ما تقدم." and "بوابة الوظائف صفحة مستقلة غير تابعة لأي جهة حكومية."
 9. "socialCopy.hashtags" (8 to 10): the first is ${primaryTag}; then hashtags that DESCRIBE THIS opening, built from the item: the employer (like #وظائف_مصر_للطيران), the speciality or job (like #وظائف_معلمين), the place (like #وظائف_القاهرة), the sector (#وظائف_حكومية or #وظائف_القطاع_الخاص), who can apply (like #وظائف_خريجين); then #وظائف #فرص_عمل. Words joined with _ and no spaces; every name must be written in the item.
