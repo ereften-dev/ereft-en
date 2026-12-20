@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:bing-labour:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b2827f0faf44332b69a36e96eba51c4&url=https%3a%2f%2fwww.youm7.com%2fstory%2f2026%2f12%2f20%2f%d8%ad%d8%aa%d9%89-%d8%b3%d9%",
     "rss:bing-banks:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b28276ec71b44d2aeb398443c8e5219&url=https%3a%2f%2fwww.bankygate.com%2f204288&c=4217848874558385128&mkt=ar-eg",
     "rss:bing-banks:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b2826a3bea44f80a3f064a05234678a&url=https%3a%2f%2fwww.bankygate.com%2f204297&c=17263201177135552460&mkt=ar-eg",
     "rss:bing-private:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b282509e7c74f0fa42c9b33786eab56&url=https%3a%2f%2fwww.elwatannews.com%2fnews%2fdetails%2f8420424&c=3725990300235535562&m",
@@ -8,6 +9,7 @@
     "rss:bing-banks:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b280df6d13b42fa8b2014f74d47d1cc&url=https%3a%2f%2fakhbarelyom.com%2fnews%2fnewdetails%2f4925492%2f1%2f%25D8%25A7%25D9%25"
   ],
   "recentHeadlines": [
+    "وظائف وزارة العمل في مدينة بدر بمزايا وتأمينات",
     "وظيفة جديدة ببنك EGBANK لمدير مخاطر تكنولوجيا المعلومات",
     "بنك قناة السويس يعلن عن وظيفة رئيس أمن البيانات",
     "وظيفة ضابط سيطرة مركزية في مصر للطيران",
@@ -15,5 +17,5 @@
     "2330 فرصة عمل جديدة في المنشآت الصناعية بأكتوبر",
     "البنك المركزي يعلن عن 3 وظائف شاغرة بقطاع تكنولوجيا المعلومات"
   ],
-  "lastRunAt": "2026-12-20T19:08:26.406Z"
+  "lastRunAt": "2026-12-20T19:10:46.117Z"
 }
