@@ -1,5 +1,9 @@
 {
-  "seenIds": [],
-  "recentHeadlines": [],
-  "lastRunAt": "2026-12-20T13:35:21.962Z"
+  "seenIds": [
+    "rss:bing-banks:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b280df6d13b42fa8b2014f74d47d1cc&url=https%3a%2f%2fakhbarelyom.com%2fnews%2fnewdetails%2f4925492%2f1%2f%25D8%25A7%25D9%25"
+  ],
+  "recentHeadlines": [
+    "البنك المركزي يعلن عن 3 وظائف شاغرة بقطاع تكنولوجيا المعلومات"
+  ],
+  "lastRunAt": "2026-12-20T17:19:40.877Z"
 }
