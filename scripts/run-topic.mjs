@@ -33,22 +33,29 @@ const BAD_IMG = /logo|icon|avatar|sprite|banner|placeholder|pixel|ads?\/|\/ad[s_
 const textOf = (data) => (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
 
 /* ---- 1. search ---- */
+// Bing News RSS: free, no key, and the real article address is inside each link (url=...).
+// (Gemini's Google Search tool is not free: its quota is 0 on the free key, 2026-12-20.)
 async function searchWeb(topic) {
-  const prompt = `
-Search the web for the latest news about this topic in Egypt / the Arab world: "${topic}".
-Look at the most recent coverage (today and the last 3 days) from several different news sites, preferably Egyptian.
-Write what you found as plain Arabic notes: what happened, where, when, who (only if the news names them), numbers, official statements, and what is still unknown.
-If sources disagree (numbers, causes), write both versions and say they disagree. Do not guess and do not add anything the pages do not say.
-`.trim();
-  const data = await fetchGeminiContent({
-    apiKey,
-    label: "Topic search",
-    timeoutMs: 120000,
-    body: { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2 } },
-  });
-  const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-  const urls = [...new Set(chunks.map((c) => c?.web?.uri).filter(Boolean))].slice(0, 8);
-  return { notes: textOf(data).trim(), urls };
+  const url = `https://www.bing.com/news/search?q=${encodeURIComponent(topic)}&format=rss&setlang=ar&cc=EG`;
+  const res = await fetchWithTimeout(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; ereft-en-news-bot/1.0)" } }, 25000, 2);
+  if (!res.ok) throw new Error(`news search failed (${res.status})`);
+  const xml = await res.text();
+  const maxAgeMs = 4 * 24 * 3600 * 1000;
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)]
+    .map((m) => {
+      const link = decodeHtmlEntities((m[1].match(/<link>([^<]+)/) || [])[1] || "");
+      const real = (link.match(/[?&]url=([^&]+)/) || [])[1];
+      return {
+        title: decodeHtmlEntities(stripHtml((m[1].match(/<title>([^<]+)/) || [])[1] || "")),
+        description: decodeHtmlEntities(stripHtml((m[1].match(/<description>([\s\S]*?)<\/description>/) || [])[1] || "")),
+        url: real ? decodeURIComponent(real) : "",
+        date: Date.parse((m[1].match(/<pubDate>([^<]+)/) || [])[1] || ""),
+      };
+    })
+    .filter((i) => i.url && (!Number.isFinite(i.date) || Date.now() - i.date < maxAgeMs));
+  const urls = [...new Set(items.map((i) => i.url))].slice(0, 8);
+  const notes = items.slice(0, 12).map((i) => `- ${i.title}${i.description ? `: ${i.description}` : ""}`).join("\n");
+  return { notes, urls };
 }
 
 /* ---- 2. open the pages ---- */
@@ -123,7 +130,7 @@ async function writeStory(topic, notes, pages) {
 You write a short news video (about 35-40 seconds) for the Egyptian channel "عرفت إن؟", in light Cairo Egyptian Arabic (عامية مصرية بسيطة).
 TOPIC: ${topic}
 
-Use ONLY the facts in the NOTES and PAGES below. Never add a number, name, place, cause or quote that is not there.
+Use ONLY the facts in the HEADLINES and PAGES below. Never add a number, name, place, cause or quote that is not there.
 - If the pages disagree on a number, write the range ("بين ٦ و٨") and not one number. A cause told by only one side (a contractor, a witness, a neighbour) is "حسب فلان" and not a fact. Say clearly what is not known yet (investigation, final cause, names).
 - Write a source's name ONLY if it is a government body (ministry, authority, civil defence, governorate, police statement). Never a newspaper, site, channel or news agency.
 - No graphic detail, no names of injured or dead, no blame on a person or a group. Be calm and neutral.
@@ -136,7 +143,7 @@ Use ONLY the facts in the NOTES and PAGES below. Never add a number, name, place
 - "socialCopy": title (under 70 chars, no emoji), caption (Egyptian Arabic, emojis ok, short lines: what happened, what is known, what is not known, a question), shortCaption (under 220 chars for Threads, ends with a question), hashtags (4 tags, "#عرفت_إن" first, the rest about the story).
 - "visualKeywords": 3 English words for a stock-photo search if pictures are missing.
 
-NOTES:
+HEADLINES FROM THE SEARCH:
 ${notes}
 
 PAGES:
@@ -158,8 +165,8 @@ async function main() {
   const topic = args.topic.trim();
   console.log(`🔎 Topic: ${topic}`);
   const { notes, urls } = await searchWeb(topic);
-  console.log(`🔗 Gemini used ${urls.length} page(s).`);
-  if (!notes || notes.length < 120) throw new Error("ما لقيتش أخبار كفاية عن الموضوع ده. جرّب عنوان تاني أو اكتب المعلومات في خانة facts.");
+  console.log(`🔗 Found ${urls.length} news page(s).`);
+  if (!urls.length) throw new Error("ما لقيتش أخبار كفاية عن الموضوع ده. جرّب عنوان تاني أو اكتب المعلومات في خانة facts.");
 
   const pages = (await Promise.all(urls.map(readPage))).filter((p) => p && p.text.length > 200);
   console.log(`📄 Read ${pages.length} article(s): ${pages.map((p) => p.host).join(", ")}`);
