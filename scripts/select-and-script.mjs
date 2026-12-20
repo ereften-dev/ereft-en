@@ -83,6 +83,79 @@ export function checkKeyNumber(keyNumber, itemText) {
 }
 
 /**
+ * Jobs (owner 2026-12-20): the news feed gives only a 150-character snippet, so the full text of the article is
+ * read for the best candidates. That is what lets the description carry every detail (conditions, documents, how to apply).
+ */
+const decodeEntities = (s) =>
+  String(s)
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&amp;/g, "&");
+
+export async function fetchArticleText(link, maxChars = 2400, title = "") {
+  try {
+    let target = String(link || "").replace(/&amp;/g, "&");
+    const m = target.match(/[?&]url=([^&]+)/);
+    if (m) target = decodeURIComponent(m[1]);
+    if (!/^https?:\/\//.test(target)) return "";
+    const res = await fetch(target, {
+      redirect: "follow",
+      headers: { "user-agent": "Mozilla/5.0 (compatible; BawabetBot/1.0)", "accept-language": "ar,en;q=0.5" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return "";
+    let html = await res.text();
+    html = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>|<aside[\s\S]*?<\/aside>/gi, "");
+    const paraList = (scope) =>
+      [...scope.matchAll(/<(?:p|li|h2|h3)[^>]*>([\s\S]*?)<\/(?:p|li|h2|h3)>/gi)]
+        .map((x) => decodeEntities(x[1].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim())
+        .filter((t) => t.length > 25 && !/اقرأ أيضا|اقرأ ايضا|شارك الخبر|تابعنا على|جميع الحقوق|الأكثر قراءة|إقرأ أيضًا/.test(t));
+    // Pages hold many <article> cards (related news): take the block with the most text, or the whole page.
+    const blocks = [...html.matchAll(/<article[\s\S]*?<\/article>/gi)].map((x) => paraList(x[0]));
+    blocks.push(paraList(html));
+    const paras = blocks.sort((p, q) => q.join("").length - p.join("").length)[0] || [];
+    // Start at the article's own heading: before it come menu and other news headlines.
+    const head = String(title || "").trim().slice(0, 20);
+    const from = head ? paras.findIndex((p) => p.startsWith(head) && p.length <= String(title).length + 6) : -1;
+    if (from > 0) paras.splice(0, from);
+    let out = "";
+    for (const p of paras) {
+      if (out.length + p.length > maxChars) break;
+      out += `${p}\n`;
+    }
+    return out.trim();
+  } catch {
+    return "";
+  }
+}
+
+const HASHTAG_GENERIC = new Set(["وظائف", "فرص_عمل", "وظائف_مصر", "وظائف_حكومية", "وظائف_القطاع_الخاص", "وظائف_خريجين", "توظيف", "التقديم_مجاني", "وظائف_خالية", "مصر", "شغل"]);
+/** Hashtags that name the employer, the job or the place are kept only if those words are written in the item. */
+export function checkJobHashtags(tags, itemText, primaryTag) {
+  const hay = normalizeAr(itemText);
+  const hayWords = new Set(hay.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w.replace(/^ال/, "")));
+  const seen = new Set();
+  const out = [];
+  for (const raw of Array.isArray(tags) ? tags : []) {
+    const t = String(raw).trim().replace(/\s+/g, "_");
+    if (!/^#[\p{L}\p{N}_]+$/u.test(t) || t.length > 40 || seen.has(t.toLowerCase())) continue;
+    const body = t.slice(1);
+    const words = normalizeAr(body).split("_").filter((w) => w.length > 1).map((w) => w.replace(/^ال/, ""));
+    const generic = t === primaryTag || HASHTAG_GENERIC.has(body);
+    const grounded = words.length > 0 && words.filter((w) => w === "وظايف" || w === "وظائف" || hayWords.has(w) || [...hayWords].some((h) => h.length > 3 && (h.includes(w) || w.includes(h)))).length / words.length >= 0.6;
+    if (generic || grounded) {
+      seen.add(t.toLowerCase());
+      out.push(t);
+    }
+  }
+  return out;
+}
+
+/**
  * Jobs card (owner 2026-12-20): the facts of the opening shown as a notice on screen. Every field
  * is kept only if its words and digits are written in the item itself; otherwise it is dropped (never guessed).
  */
@@ -461,6 +534,20 @@ ${JSON.stringify(topCandidates, null, 2)}
 6. Name the employer in the script. Do not name the news outlet that carried the announcement.
 7. "jobCard": the facts shown on screen as a job notice. Each field is SHORT, in Arabic, copied from the item (same words and numbers), or "" if the item does not say it. Never guess, never translate a number. employer = who is hiring; position = the job title; count = how many jobs (like "٢٠٠ وظيفة") or ""; qualification = who can apply (degree, age) in a few words; place = city or governorate; deadline = the last date to apply as written in the item (like "٣٠ ديسمبر") or ""; apply = how to apply in a few words (like "عبر موقع الشركة") or "".
 
+8. "socialCopy.caption" is the post's DESCRIPTION and must hold ALL the details of the opening that the item gives, so a person can apply from the description alone. Write it in simple Egyptian Arabic, in this layout (one detail per line, a line is left out only if the item does not say it; copy words and numbers from the item, never guess):
+   سطر أول: الفرصة في جملة واضحة (الجهة + الوظيفة).
+   🏢 الجهة: ...
+   💼 الوظيفة: ... (and the specialities / the list of jobs if several)
+   👥 العدد: ...
+   🎓 المطلوب: ... (degree, age, experience, conditions)
+   💰 المرتب والمميزات: ... (only if written)
+   📍 المكان: ...
+   📅 آخر ميعاد للتقديم: ... (if the item has none write: الإعلان ما حددش آخر ميعاد، راجع الإعلان الأصلي)
+   📝 طريقة التقديم: ... (the website, address, phone or email ONLY exactly as written in the item; never make one up)
+   📄 المستندات المطلوبة: ... (only if written)
+   Last lines: "التقديم مجاني. اتأكد من الإعلان الأصلي قبل ما تقدم." and "بوابة الوظائف صفحة مستقلة غير تابعة لأي جهة حكومية."
+9. "socialCopy.hashtags" (8 to 10): the first is ${primaryTag}; then hashtags that DESCRIBE THIS opening, built from the item: the employer (like #وظائف_مصر_للطيران), the speciality or job (like #وظائف_معلمين), the place (like #وظائف_القاهرة), the sector (#وظائف_حكومية or #وظائف_القطاع_الخاص), who can apply (like #وظائف_خريجين); then #وظائف #فرص_عمل. Words joined with _ and no spaces; every name must be written in the item.
+
 Respond ONLY with valid JSON:
 {
   "skip": false,
@@ -484,9 +571,9 @@ Respond ONLY with valid JSON:
   "visualKeywords": "office desk laptop",
   "socialCopy": {
     "title": "عنوان يوتيوب بحثي باسم الجهة والتخصص أقل من 70 حرف",
-    "caption": "كابشن بالعامية: الجهة + مين يقدر يقدم + آخر ميعاد + التقديم مجاني واتأكد من الإعلان الأصلي. صفحة مستقلة غير تابعة لأي جهة حكومية.",
-    "shortCaption": "بوست Threads بالعامية أقل من 220 حرف",
-    "hashtags": ["${primaryTag}", "#وظائف", "#فرص_عمل"]
+    "caption": "الوصف الكامل (انظر القاعدة 8)",
+    "shortCaption": "بوست Threads بالعامية: الجهة + الوظيفة + المكان + آخر ميعاد + التقديم مجاني، أقل من 400 حرف",
+    "hashtags": ["${primaryTag}", "#وظائف_اسم_الجهة", "#وظائف_التخصص", "#وظائف_المحافظة", "#وظائف", "#فرص_عمل"]
   }
 }
 `.trim();
@@ -506,6 +593,14 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
   const isManual = Boolean(manualNews && manualNews.trim());
   if (excludeIds.length) candidates = candidates.filter((c) => !excludeIds.includes(c.id));
   const shown = isManual ? [] : pickCandidates(candidates, niche);
+  if (niche === "jobs" && !isManual) {
+    // The feed snippet is tiny: read the full article of each candidate so the description can hold every detail.
+    await Promise.all(shown.map(async (item) => {
+      const full = await fetchArticleText(item.url, 2400, item.title);
+      if (full.length > String(item.text || "").length) item.text = full;
+      console.log(`📰 ${full ? full.length : 0} chars read from the article: ${String(item.title).slice(0, 60)}`);
+    }));
+  }
   const topCandidates = isManual
     ? [
         {
@@ -529,7 +624,7 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
         region: item.region,
         publishedAt: item.publishedAt,
         title: item.title,
-        text: item.text.slice(0, 500),
+        text: item.text.slice(0, niche === "jobs" ? 2400 : 500),
         hasVideo: item.media.some((m) => m.type === "video" || m.type === "youtube-video"),
         hasImage: item.media.some((m) => m.type === "image"),
       }));
@@ -716,6 +811,13 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     tickerText: parsed.tickerText || parsed.headline || chosen.title,
     visualKeywords: parsed.visualKeywords || (niche === "tech" ? "futuristic microchip neon technology" : "middle east breaking news city"),
     scriptLines: (Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : []).map((l, i) => (i === 0 ? stripOpener(l) : l)),
-    socialCopy: cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title, defaultTags),
+    socialCopy: (() => {
+      const sc = cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title, defaultTags);
+      if (niche === "jobs") {
+        const tags = checkJobHashtags(sc.hashtags, itemText, brand.primaryHashtag || "#بوابة_الوظائف");
+        sc.hashtags = tags.length >= 2 ? tags : defaultTags;
+      }
+      return sc;
+    })(),
   };
 }
