@@ -6,6 +6,7 @@ import { resolveBrand } from "./lib/brand.mjs";
 import { fixLetters } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
+import { buildFootballToday } from "./football-today.mjs";
 
 /**
  * Automated football explainer generator for "ليك في الكورة؟" (leek-felkora).
@@ -13,6 +14,7 @@ import { generateStudioAudio } from "./generate-sfx.mjs";
  *   --type=whatis    ("يعني إيه في الكورة؟" — a football term explained simply)
  *   --type=rules     ("القانون بيقول إيه؟" — one case from the Laws of the Game)
  *   --type=compare   ("تختار إيه؟" — two football ideas side by side, never clubs or players)
+ *   --type=today     ("حصل في الكورة في يوم زي النهاردة" — football events of this day, facts from Wikipedia only)
  */
 
 loadEnvFile();
@@ -21,6 +23,12 @@ const ROWS_STAT =
   "Return 4 short rows (each row has kind='stat', label='2-4 words', valueText='2-4 words', sub='under 7 Arabic words').";
 
 const TYPE_META = {
+  today: {
+    label: "زي النهاردة في الكورة",
+    segmentType: "kora-today",
+    promptHint: "",
+    rowInstruction: "",
+  },
   whatis: {
     label: "يعني إيه في الكورة؟",
     segmentType: "kora-whatis",
@@ -82,6 +90,11 @@ async function generateFootballContent(type, brand, seenTopics, forcedTopic = ""
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const meta = TYPE_META[type];
   if (!meta) throw new Error(`Unknown football explainer type "${type}". Use: whatis, rules, compare.`);
+
+  if (type === "today") {
+    const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date());
+    return buildFootballToday(brand, iso);
+  }
 
   const primaryTag = brand.primaryHashtag || "#ليك_في_الكورة";
   const prompt = `

@@ -311,6 +311,7 @@ const BY_TYPE: Record<string, SegTheme> = {
   "kora-night": KORA_NIGHT,
   "kora-whatis": { ...KORA_NIGHT, accent: "#FFD60A", glow: "255,214,10", spotA: "rgba(255,214,10,0.18)", titleAlign: "center" },
   "kora-rules": { ...KORA_NIGHT, accent: "#FFFFFF", glow: "255,255,255", mark: "!", radius: 8 },
+  "kora-today": { ...KORA_NIGHT, accent: "#3DCB5E", mark: "📅", titleAlign: "right" },
   "kora-compare": { ...KORA_NIGHT, pattern: "diagonal", mark: "×", titleAlign: "center" },
 };
 

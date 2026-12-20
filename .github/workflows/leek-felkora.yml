@@ -11,6 +11,8 @@ on:
     - cron: "20 15 * * *"
     - cron: "50 17 * * *"
     - cron: "15 20 * * *"
+    # 09:05 Cairo (70 min before the first news video, the gap rule is 60) -> "زي النهاردة في الكورة" (owner 2026-12-20)
+    - cron: "5 7 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -23,6 +25,7 @@ on:
           - whatis
           - rules
           - compare
+          - today
       custom_topic:
         description: "Optional custom news text or explainer topic"
         required: false
@@ -107,6 +110,7 @@ jobs:
               "20 15 * * *")
                 KINDS=(whatis rules compare)
                 MODE="${KINDS[$(( $(date -u +%s) / 86400 % 3 ))]}" ;;
+              "5 7 * * *") MODE="today" ;;
               *) MODE="news" ;;
             esac
           fi
@@ -159,7 +163,7 @@ jobs:
           node scripts/run-factory.mjs "${ARGS[@]}"
 
       - name: Run Football Explainer Video
-        if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'rules' || steps.cfg.outputs.mode == 'compare'
+        if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'rules' || steps.cfg.outputs.mode == 'compare' || steps.cfg.outputs.mode == 'today'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_LEEK_FELKORA || secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
