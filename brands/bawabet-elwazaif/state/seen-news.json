@@ -1,11 +1,13 @@
 {
   "seenIds": [
+    "rss:bing-labour:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b2816c31b274383825bfee01adb6ff5&url=https%3a%2f%2fwww.youlyou.com%2f123090&c=12248641759500376015&mkt=ar-eg",
     "rss:bing-labour:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b281284794247b28e6148f110e692fa&url=https%3a%2f%2fwww.dostor.org%2f5818690&c=13669167410168994394&mkt=ar-eg",
     "rss:bing-banks:http://www.bing.com/news/apiclick.aspx?ref=FexRss&aid=&tid=6b280df6d13b42fa8b2014f74d47d1cc&url=https%3a%2f%2fakhbarelyom.com%2fnews%2fnewdetails%2f4925492%2f1%2f%25D8%25A7%25D9%25"
   ],
   "recentHeadlines": [
+    "11 ألف فرصة عمل بـ20 محافظة في نشرة وزارة العمل",
     "2330 فرصة عمل جديدة في المنشآت الصناعية بأكتوبر",
     "البنك المركزي يعلن عن 3 وظائف شاغرة بقطاع تكنولوجيا المعلومات"
   ],
-  "lastRunAt": "2026-12-20T17:39:11.680Z"
+  "lastRunAt": "2026-12-20T17:57:16.525Z"
 }
