@@ -3,11 +3,16 @@ name: عرفت إن؟ — فيديو طويل لخبر كبير
 # Manual only (owner 2026-12-19): a long 16:9 video that tells one big story in chapters.
 #   New video: give story_file (stories/*.json) or facts + images. It is published at once;
 #   publish_mode "none" only makes the video.
+#   Only a title: give topic, it searches the web, reads the pages, takes the pictures and makes a short 9:16 video (scripts/run-topic.mjs).
 #   A story file with "format": "short" makes a short 9:16 video instead (scripts/run-factory.mjs).
 #   Publish a video you already watched: give publish_run_id (the number in the run link), nothing is rendered again.
 on:
   workflow_dispatch:
     inputs:
+      topic:
+        description: "عنوان الخبر بس (هيدور ويجيب المعلومات والصور ويعمل فيديو قصير)"
+        required: false
+        default: ""
       facts:
         description: "معلومات الخبر المؤكدة (الفيديو هيتكتب منها بس)"
         required: false
@@ -92,8 +97,11 @@ jobs:
           STORY_FILE: ${{ inputs.story_file }}
           FACTS: ${{ inputs.facts }}
           IMAGES: ${{ inputs.images }}
+          TOPIC: ${{ inputs.topic }}
         run: |
-          if [ -n "$STORY_FILE" ] && grep -q '"format": "short"' "$STORY_FILE"; then
+          if [ -n "$TOPIC" ]; then
+            node scripts/run-topic.mjs --topic="$TOPIC" --images="$IMAGES" --concurrency=4
+          elif [ -n "$STORY_FILE" ] && grep -q '"format": "short"' "$STORY_FILE"; then
             node scripts/run-factory.mjs --story="$STORY_FILE" --concurrency=4
           elif [ -n "$STORY_FILE" ]; then
             node scripts/run-news-longform.mjs --story="$STORY_FILE" --concurrency=4
@@ -113,6 +121,8 @@ jobs:
             outputs/news-*/reel-9x16.mp4
             outputs/news-*/cover.png
             outputs/news-*/social-copy.*
+            outputs/topic-*/story.json
+            outputs/topic-*/research-notes.md
           retention-days: 14
 
       - name: Publish with Postiz
