@@ -133,6 +133,19 @@ export async function fetchArticleText(link, maxChars = 2400, title = "") {
   }
 }
 
+/** Removes empty detail lines ("غير محدد") and a leaked instruction label from the generated description. */
+export function tidyJobCaption(caption) {
+  const empty = /[:：]\s*(غير محدد|غير مذكور|غير متاح|غير متوفر|لا يوجد|لا توجد)\s*\.?\s*$/;
+  return String(caption || "")
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^\s*الفرصة في جملة واضحة\s*[:：]\s*/, ""))
+    .map((l) => (/آخر ميعاد/.test(l) && empty.test(l) ? "📅 آخر ميعاد للتقديم: الإعلان ما حددش آخر ميعاد، راجع الإعلان الأصلي" : l))
+    .filter((l) => !empty.test(l))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 const HASHTAG_GENERIC = new Set(["وظائف", "فرص_عمل", "وظائف_مصر", "وظائف_حكومية", "وظائف_القطاع_الخاص", "وظائف_خريجين", "توظيف", "التقديم_مجاني", "وظائف_خالية", "مصر", "شغل"]);
 /** Hashtags that name the employer, the job or the place are kept only if those words are written in the item. */
 export function checkJobHashtags(tags, itemText, primaryTag) {
@@ -534,8 +547,8 @@ ${JSON.stringify(topCandidates, null, 2)}
 6. Name the employer in the script. Do not name the news outlet that carried the announcement.
 7. "jobCard": the facts shown on screen as a job notice. Each field is SHORT, in Arabic, copied from the item (same words and numbers), or "" if the item does not say it. Never guess, never translate a number. employer = who is hiring; position = the job title; count = how many jobs (like "٢٠٠ وظيفة") or ""; qualification = who can apply (degree, age) in a few words; place = city or governorate; deadline = the last date to apply as written in the item (like "٣٠ ديسمبر") or ""; apply = how to apply in a few words (like "عبر موقع الشركة") or "".
 
-8. "socialCopy.caption" is the post's DESCRIPTION and must hold ALL the details of the opening that the item gives, so a person can apply from the description alone. Write it in simple Egyptian Arabic, in this layout (one detail per line, a line is left out only if the item does not say it; copy words and numbers from the item, never guess):
-   سطر أول: الفرصة في جملة واضحة (الجهة + الوظيفة).
+8. "socialCopy.caption" is the post's DESCRIPTION and must hold ALL the details of the opening that the item gives, so a person can apply from the description alone. Write it in simple Egyptian Arabic, in this layout (one detail per line, if the item does not say a detail, DELETE that whole line; never write "غير محدد" or "غير مذكور" or "عبر القنوات الرسمية"; copy words and numbers from the item, never guess):
+   First line: one plain sentence about the opening (employer + job), WITHOUT any label or prefix.
    🏢 الجهة: ...
    💼 الوظيفة: ... (and the specialities / the list of jobs if several)
    👥 العدد: ...
@@ -816,6 +829,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
       if (niche === "jobs") {
         const tags = checkJobHashtags(sc.hashtags, itemText, brand.primaryHashtag || "#بوابة_الوظائف");
         sc.hashtags = tags.length >= 2 ? tags : defaultTags;
+        sc.caption = tidyJobCaption(sc.caption);
       }
       return sc;
     })(),
