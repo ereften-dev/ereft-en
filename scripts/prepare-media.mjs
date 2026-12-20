@@ -316,6 +316,13 @@ export async function prepareNewsMedia(sourceItem, visualKeywords, targetDuratio
   fs.rmSync(mediaPublicDir, { recursive: true, force: true });
   fs.mkdirSync(mediaPublicDir, { recursive: true });
 
+  // NO_SOURCE_MEDIA=1 (jobs brand, owner 2026-12-20): never use the news site's own picture or video (it belongs to
+  // the site and may carry a logo). The video keeps the brand's own blue template with the job notice card.
+  if (process.env.NO_SOURCE_MEDIA === "1") {
+    console.log(`ℹ️  NO_SOURCE_MEDIA=1 — using the brand's own template, no news picture.`);
+    return { mediaMode: "kinetic", videoFile: null, imageFiles: [] };
+  }
+
   const mediaList = Array.isArray(sourceItem?.media) ? sourceItem.media : [];
   const clipDuration = Math.min(Math.max(Math.ceil(targetDurationSec + 3), 12), 55);
 

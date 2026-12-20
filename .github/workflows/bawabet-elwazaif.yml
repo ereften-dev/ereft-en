@@ -141,6 +141,7 @@ jobs:
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           NO_STOCK_MEDIA: "1"
+          NO_SOURCE_MEDIA: "1"
           MANUAL_NEWS: ${{ inputs.custom_topic }}
           VOICE: ${{ inputs.voice }}
         run: |
