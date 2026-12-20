@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
-import { selectAndScriptNews } from "./select-and-script.mjs";
+import { isRepeatJob, selectAndScriptNews } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { prepareNewsMedia, prepareStoryImages } from "./prepare-media.mjs";
 import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
@@ -95,6 +95,16 @@ async function main() {
       scripted.unconfirmedBreakingId,
     ], brandCtx);
     if (scripted?.unconfirmedBreakingId) scripted = null;
+  }
+  if (brand.niche === "jobs" && !args.manualNews && !story) {
+    const tried = [];
+    while (scripted && isRepeatJob(scripted.headline, state.recentHeadlines || [])) {
+      console.log(`⏭️  Same opening as one already used: "${scripted.headline}"`);
+      tried.push(scripted.sourceItem.id);
+      scripted = tried.length < 3
+        ? await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, tried, brandCtx)
+        : null;
+    }
   }
   if (!scripted) {
     console.log("ℹ️  No suitable news story selected this cycle. Exiting cleanly.");

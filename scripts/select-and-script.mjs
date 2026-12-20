@@ -107,7 +107,10 @@ export async function fetchArticleText(link, maxChars = 2400, title = "") {
       headers: { "user-agent": "Mozilla/5.0 (compatible; BawabetBot/1.0)", "accept-language": "ar,en;q=0.5" },
       signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) return "";
+    if (!res.ok) {
+      console.log(`ℹ️  Article not readable (HTTP ${res.status}): ${new URL(target).hostname}`);
+      return "";
+    }
     let html = await res.text();
     html = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>|<aside[\s\S]*?<\/aside>/gi, "");
     const paraList = (scope) =>
@@ -128,9 +131,45 @@ export async function fetchArticleText(link, maxChars = 2400, title = "") {
       out += `${p}\n`;
     }
     return out.trim();
-  } catch {
+  } catch (e) {
+    console.log(`ℹ️  Article not readable (${e.name}): ${String(link).slice(0, 80)}`);
     return "";
   }
+}
+
+/** A job only the employer's current staff can take (the EgyptAir ad of 2026-12-20) is of no use to the public. */
+export const isInternalJobAd = (text) =>
+  /(إ|ا)علان(ا)?\s+(ال)?داخلي|من بين العاملين|للعاملين (بها|بالشركة|بالبنك|بالهيئة|بالوزارة) فقط/.test(String(text || ""));
+
+const JOB_COMMON_WORDS = new Set(
+  "يعلن تعلن اعلان اعلنت بيعلن بتعلن عن علي في من مع الي حتي وظيفه وظايف وظائف فرصه فرص عمل جديد جديده خاليه شاغره مطلوب التقديم تقديم التفاصيل تفاصيل الشروط شروط رابط مصر عاجل خلال".split(" ")
+);
+const jobWords = (t) =>
+  new Set(
+    normalizeAr(t)
+      .split(/[^\p{L}\p{N}]+/u)
+      .map((w) => w.replace(/^(وال|بال|لل|ال)/, ""))
+      .filter((w) => w.length > 1 && !JOB_COMMON_WORDS.has(w) && !/^\d+$/.test(w))
+  );
+const jobCounts = (t) =>
+  (normalizeAr(t).replace(/(\d)[.,،٬](?=\d{3}(?!\d))/g, "$1").replace(/(\d+) ?(الف|الاف)(?!\p{L})/gu, "$1000").match(/\d+/g) || []).map(Number).filter((n) => n >= 100 && !(n >= 1990 && n <= 2100));
+
+/**
+ * The same opening carried by another site, or chosen again: the same number of jobs (the ministry's "9355 وظيفة"
+ * is on ten sites at once) or nearly the same words as a headline already used.
+ */
+export function isRepeatJob(headline, recentHeadlines = []) {
+  const words = jobWords(headline);
+  const counts = jobCounts(headline);
+  return recentHeadlines.some((h) => {
+    const used = jobCounts(h);
+    if (used.some((n) => counts.includes(n))) return true;
+    if (used.length && counts.length) return false; // another bulletin of the same body, with its own number
+    const other = jobWords(h);
+    const small = Math.min(words.size, other.size);
+    if (small < 2) return false;
+    return [...words].filter((w) => other.has(w)).length / small >= 0.7;
+  });
 }
 
 /** Removes empty detail lines ("غير محدد") and a leaked instruction label from the generated description. */
@@ -521,7 +560,10 @@ function buildJobsNewsPrompt(brand, recentHeadlines, topCandidates) {
 You are the Jobs Editor & Egyptian Arabic Scriptwriter for the short-form channel "${brand.name}" (${brand.englishName}) — job openings officially announced in Egypt. The channel is independent and not part of any government body.
 
 === RECENTLY PUBLISHED HEADLINES (DO NOT REPEAT) ===
-${recentHeadlines.length ? recentHeadlines.map((h, i) => `${i + 1}. ${h}`).join("\\n") : "(None yet)"}
+${recentHeadlines.length ? recentHeadlines.map((h, i) => `${i + 1}. ${h}`).join("\n") : "(None yet)"}
+
+=== TODAY (Cairo) ===
+${new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" })}
 
 === CANDIDATE ITEMS ===
 ${JSON.stringify(topCandidates, null, 2)}
@@ -529,7 +571,7 @@ ${JSON.stringify(topCandidates, null, 2)}
 === YOUR TASK ===
 1. Pick the SINGLE best item that is a REAL job opening or an official recruitment announcement in Egypt (a government body, an authority, a company, a university, a training programme with a real announcement):
    - Prefer: announcements from ministries, authorities, universities, banks and big companies; the Ministry of Labour employment bulletin; items that state who can apply, how and until when.
-   - REJECT: anything that asks the applicant to pay money, to send ID or bank data by chat, offers "guaranteed" jobs or visas abroad from an unnamed agent, vague "we need staff" posts with no employer, opinion pieces, old announcements whose deadline passed, and duplicates of RECENTLY PUBLISHED HEADLINES.
+   - REJECT: anything that asks the applicant to pay money, to send ID or bank data by chat, offers "guaranteed" jobs or visas abroad from an unnamed agent, vague "we need staff" posts with no employer, opinion pieces, announcements whose last date to apply is before TODAY, INTERNAL announcements open only to the employer's current staff ("إعلان داخلي", "من بين العاملين"), and duplicates of RECENTLY PUBLISHED HEADLINES.
    - If no candidate is a usable job announcement, return { "skip": true, "reason": "..." }.
 
 2. Write a clear short-form script in **light, natural Cairo Egyptian Arabic (عامية مصرية بسيطة)**:
@@ -607,14 +649,28 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
 
   const isManual = Boolean(manualNews && manualNews.trim());
   if (excludeIds.length) candidates = candidates.filter((c) => !excludeIds.includes(c.id));
-  const shown = isManual ? [] : pickCandidates(candidates, niche);
+  // Jobs: several searches return the same article, and the same opening is on many sites.
+  if (niche === "jobs" && !isManual) {
+    const ids = new Set();
+    candidates = candidates.filter((c) => !ids.has(c.id) && ids.add(c.id) && !isRepeatJob(c.title, recentHeadlines));
+  }
+  let shown = isManual ? [] : pickCandidates(candidates, niche);
   if (niche === "jobs" && !isManual) {
     // The feed snippet is tiny: read the full article of each candidate so the description can hold every detail.
     await Promise.all(shown.map(async (item) => {
       const full = await fetchArticleText(item.url, 2400, item.title);
       if (full.length > String(item.text || "").length) item.text = full;
+      item.articleRead = full.length > 300;
       console.log(`📰 ${full ? full.length : 0} chars read from the article: ${String(item.title).slice(0, 60)}`);
     }));
+    shown = shown.filter((item) => {
+      const internal = isInternalJobAd(`${item.title}\n${item.text}`);
+      if (internal) console.log(`⏭️  Internal job ad (staff only), not used: ${item.title}`);
+      return !internal;
+    });
+    // Without the article we cannot tell who may apply, how, or until when: use the readable ones when there are enough.
+    const readable = shown.filter((item) => item.articleRead);
+    if (readable.length >= 3) shown = readable;
   }
   const topCandidates = isManual
     ? [

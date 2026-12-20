@@ -89,6 +89,17 @@ function extractMediaFromItem(itemXml) {
   return media;
 }
 
+/** The real article address inside a Bing News redirect link, or "" for any other link. */
+export function bingArticleUrl(link) {
+  if (!/^https?:\/\/(www\.)?bing\.com\/news\/apiclick/i.test(String(link || ""))) return "";
+  try {
+    const target = new URL(link).searchParams.get("url") || "";
+    return /^https?:\/\//.test(target) ? target : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Zero-dependency RSS 2.0 & Atom fetcher.
  * Works for Arabic news sites AND RSSHub bridges (Facebook / X).
@@ -120,7 +131,11 @@ export async function fetchRssSource(source, maxItems = 8) {
     if (!link) {
       link = block.match(/<link[^>]+href=["']([^"']+)["']/i)?.[1] || "";
     }
-    const guid = stripHtml(extractTag(block, "guid") || extractTag(block, "id")) || link || title;
+    // Bing News wraps every link in a redirect whose "tid" changes on each fetch, so the same article looked new
+    // every time (one job ad was made twice, 2026-12-20). Use the article's own address as link and id.
+    const bingTarget = bingArticleUrl(link);
+    if (bingTarget) link = bingTarget;
+    const guid = bingTarget || stripHtml(extractTag(block, "guid") || extractTag(block, "id")) || link || title;
     const rawDate =
       stripHtml(extractTag(block, "pubDate")) ||
       stripHtml(extractTag(block, "published")) ||
@@ -135,7 +150,7 @@ export async function fetchRssSource(source, maxItems = 8) {
     if (!title && !description) continue;
 
     items.push({
-      id: `rss:${source.id}:${guid.slice(0, 180)}`,
+      id: bingTarget ? `rss:bing:${guid.slice(0, 300)}` : `rss:${source.id}:${guid.slice(0, 180)}`,
       sourceId: source.id,
       sourceName: source.name,
       sourceType: "rss",
