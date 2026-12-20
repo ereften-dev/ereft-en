@@ -112,6 +112,7 @@ async function collectImages(candidates, dir, max = 6) {
         if (!isSharpEnough(file)) { fs.rmSync(file); continue; }
         // Same picture in another size (same shape): keep one.
         const s = imageSize(file);
+        if (s.w / s.h > 2.2 || s.w / s.h < 0.45) { fs.rmSync(file); break; } // thin banners and strips
         const shape = `${Math.round((s.w / s.h) * 20)}`;
         if (out.some((o) => o.shape === shape && Math.abs(o.bytes - buf.length) < buf.length * 0.5)) { fs.rmSync(file); break; }
         seen.add(hash);
@@ -121,6 +122,36 @@ async function collectImages(candidates, dir, max = 6) {
     }
   }
   return out;
+}
+
+/** Gemini looks at the pictures and drops the ones that are not about the event (stock handcuffs, ads, portraits, logos). */
+async function vetImages(topic, imgs) {
+  if (imgs.length === 0) return imgs;
+  const parts = [{
+    text: `News topic: "${topic}". Below are ${imgs.length} candidate pictures, numbered 0 to ${imgs.length - 1} in order.
+For each, decide if it can illustrate THIS news story honestly: a photo of the event, the place, the damage, the rescue, or a very close scene.
+Reject (keep=false): logos, ads, screenshots with big text, stock/illustration pictures of other things (handcuffs, gavels, generic crowds), portraits of people, pictures of a different event, very blurry ones, pictures with a visible watermark of a news site or a channel logo.
+Respond ONLY with JSON: {"pictures": [{"index": 0, "keep": true, "why": "short"}]}`,
+  }];
+  for (const [i, img] of imgs.entries()) {
+    parts.push({ text: `Picture ${i}:` });
+    parts.push({ inline_data: { mime_type: /\.webp$/i.test(img.file) ? "image/webp" : /\.png$/i.test(img.file) ? "image/png" : "image/jpeg", data: fs.readFileSync(img.file).toString("base64") } });
+  }
+  try {
+    const data = await fetchGeminiContent({
+      apiKey,
+      label: "Picture check",
+      timeoutMs: 120000,
+      body: { contents: [{ parts }], generationConfig: { temperature: 0, responseMimeType: "application/json" } },
+    });
+    const verdict = JSON.parse(textOf(data).replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+    const keep = new Set((verdict.pictures || []).filter((p) => p.keep === true).map((p) => p.index));
+    for (const p of verdict.pictures || []) console.log(`   picture ${p.index}: ${p.keep ? "keep" : "drop"} (${p.why || ""})`);
+    return imgs.filter((_, i) => keep.has(i));
+  } catch (err) {
+    console.warn(`⚠️  Picture check failed (${err.message}); keeping all pictures.`);
+    return imgs;
+  }
 }
 
 /* ---- 4. write the story ---- */
@@ -175,7 +206,8 @@ async function main() {
   const dir = path.join(ROOT, "outputs", `topic-${stamp}`);
   const given = args.images.split(/\s+/).filter(Boolean);
   const candidates = [...given, ...pages.flatMap((p) => p.images.slice(0, 8))];
-  const images = await collectImages(candidates, path.join(dir, "img"));
+  const collected = await collectImages(candidates, path.join(dir, "img"), 8);
+  const images = await vetImages(topic, collected);
   console.log(`🖼️  ${images.length} usable picture(s).`);
   if (!images.length) throw new Error("ما لقيتش صور مناسبة. حط لينكات صور في خانة images وجرّب تاني.");
 
