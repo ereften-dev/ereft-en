@@ -1,0 +1,190 @@
+name: بوابة الوظائف — Jobs Factory
+
+on:
+  # Schedule is OFF until the pages and the Postiz key exist. To turn on, uncomment the lines below.
+  # schedule:
+  # # 5 videos a day (jobs). Times in UTC (Cairo = UTC+2 in winter): 10:30, 13:00, 16:00, 19:00, 21:30 Cairo
+  # - cron: "30 8 * * *"
+  # - cron: "0 11 * * *"
+  # - cron: "0 14 * * *"
+  # - cron: "0 17 * * *"
+  # - cron: "30 19 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to generate"
+        required: true
+        default: "news"
+        type: choice
+        options:
+          - news
+      custom_topic:
+        description: "Optional custom news text or explainer topic"
+        required: false
+        default: ""
+        type: string
+      voice:
+        description: "Voice override (auto alternates 5 brand voices)"
+        required: false
+        default: "auto"
+        type: string
+      publish_mode:
+        description: "Postiz publishing mode (now = publish live, draft = safe draft, none = render only)"
+        required: true
+        default: "now"
+        type: choice
+        options:
+          - now
+          - draft
+          - none
+      publish_run_id:
+        description: "Or: number of an earlier run, to publish its finished video as it is"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: bawabet-elwazaif-factory
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  # Publishes a video made and checked in an earlier run (its files are kept 2 days); nothing is rendered again.
+  publish-finished:
+    if: inputs.publish_run_id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.publish_run_id }}
+          github-token: ${{ github.token }}
+          pattern: bawabet-elwazaif-*
+          path: outputs/republish
+          merge-multiple: true
+      - name: Publish with Postiz
+        if: inputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_BAWABET }}
+          POSTIZ_MODE: ${{ inputs.publish_mode }}
+          POSTIZ_MANUAL_RUN: "true"
+        run: |
+          mapfile -t FILES < <(find outputs/republish -name social-copy.json)
+          if [ "${#FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one video, found ${#FILES[@]}."
+            exit 1
+          fi
+          node scripts/publish-postiz.mjs "$(dirname "${FILES[0]}")" --brand=bawabet-elwazaif
+
+  bawabet-elwazaif:
+    if: inputs.publish_run_id == '' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Resolve run mode
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+            PUB="${{ inputs.publish_mode }}"
+          else
+            PUB="now"
+            MODE="news"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "publish_mode=$PUB" >> "$GITHUB_OUTPUT"
+          echo "💼 Bawabet El Wazaif run: mode=$MODE publish_mode=$PUB"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache studio dependencies & Remotion browser
+        id: cache-studio
+        uses: actions/cache@v4
+        with:
+          path: |
+            studio/node_modules
+            ~/.cache/remotion
+          key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
+
+      - name: Install studio dependencies
+        if: steps.cache-studio.outputs.cache-hit != 'true'
+        working-directory: studio
+        run: npm install --no-audit --no-fund
+
+      - name: Install ffmpeg & Remotion headless browser deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          pip3 install --break-system-packages -q edge-tts || true
+
+      - name: Run Jobs Video
+        if: steps.cfg.outputs.mode == 'news'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_BAWABET || secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          MANUAL_NEWS: ${{ inputs.custom_topic }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          ARGS=("--brand=bawabet-elwazaif" "--concurrency=2")
+          if [ -n "$MANUAL_NEWS" ]; then ARGS+=("--manual-news=$MANUAL_NEWS"); fi
+          if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
+          node scripts/run-factory.mjs "${ARGS[@]}"
+
+      - name: Auto-Publish to Postiz (Bawabet El Wazaif Org Only)
+        if: steps.cfg.outputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_BAWABET }}
+          POSTIZ_MODE: ${{ steps.cfg.outputs.publish_mode }}
+          # Started by hand (or re-run by hand): posted at once and not counted in the daily limits (owner 2026-12-19).
+          POSTIZ_MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' || github.run_attempt > 1 }}
+          YOUTUBE_PRIVACY: public
+          TIKTOK_PRIVACY_LEVEL: ${{ vars.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY' }}
+        run: |
+          if [ -f outputs/.latest-job-bawabet-elwazaif ]; then
+            JOB_DIR=$(cat outputs/.latest-job-bawabet-elwazaif)
+            node scripts/publish-postiz.mjs "$JOB_DIR" --brand=bawabet-elwazaif
+          else
+            echo "ℹ️ No rendered bawabet-elwazaif video job found — skipping Postiz."
+          fi
+
+      - name: Upload Video as Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bawabet-elwazaif-${{ steps.cfg.outputs.mode }}-${{ github.run_number }}
+          path: |
+            outputs/bawabet-elwazaif-*/reel-9x16.mp4
+            outputs/bawabet-elwazaif-*/cover.png
+            outputs/bawabet-elwazaif-*/social-copy.md
+            outputs/bawabet-elwazaif-*/social-copy.json
+          retention-days: 2
+          if-no-files-found: ignore
+
+      - name: Commit updated bawabet-elwazaif state to prevent duplicates
+        run: |
+          git config user.name "Ereft En Factory Bot"
+          git config user.email "bot@ereft-en.local"
+          git add brands/bawabet-elwazaif/state/seen-news.json brands/bawabet-elwazaif/state/seen-topics.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bawabet-elwazaif): record published item [skip ci]"
+            bash scripts/push-state.sh
+          fi

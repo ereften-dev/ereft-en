@@ -193,6 +193,21 @@ const KORA_NIGHT: SegTheme = {
   card: "rgba(8,46,22,0.95)",
 };
 
+// "بوابة الوظائف": navy + amber (owner 2026-12-20).
+const JOBS_NAVY: SegTheme = {
+  accent: "#FFB020",
+  onAccent: "#071C40",
+  glow: "255,176,32",
+  spotA: "rgba(31,111,235,0.35)",
+  spotB: "rgba(255,255,255,0.08)",
+  base: ["#0A2A5E", "#0D3578", "#071C40"],
+  pattern: "diagonal",
+  mark: "↑",
+  titleAlign: "right",
+  radius: 16,
+  card: "rgba(7,28,64,0.95)",
+};
+
 /** Segment type (config/segments.json key) -> look. Unknown types keep the brand gold. */
 const BY_TYPE: Record<string, SegTheme> = {
   prices: MONEY,
@@ -317,7 +332,7 @@ const BY_TYPE: Record<string, SegTheme> = {
 
 export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;
 export const brandThemeFor = (style?: string): SegTheme =>
-  style === "cyber-tech" ? CYBER_TECH : style === "emerald-wealth" ? EMERALD_WEALTH : style === "kora-night" ? KORA_NIGHT : GOLD;
+  style === "cyber-tech" ? CYBER_TECH : style === "emerald-wealth" ? EMERALD_WEALTH : style === "kora-night" ? KORA_NIGHT : style === "jobs-navy" ? JOBS_NAVY : GOLD;
 
 /** Shared template colours (captions, question card, shadows) for a brand; the other brands keep the defaults. */
 export const brandVars = (style?: string): React.CSSProperties =>
@@ -328,4 +343,4 @@ export const brandVars = (style?: string): React.CSSProperties =>
 export const SegThemeContext = React.createContext<SegTheme>(GOLD);
 export const useSegTheme = () => React.useContext(SegThemeContext);
 export const BRAND_THEME = GOLD;
-export { CYBER_TECH, EMERALD_WEALTH, KORA_NIGHT };
+export { CYBER_TECH, EMERALD_WEALTH, KORA_NIGHT, JOBS_NAVY };

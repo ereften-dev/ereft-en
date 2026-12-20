@@ -1,0 +1,96 @@
+{
+  "name": "بوابة الوظائف",
+  "englishName": "Bawabet El Wazaif",
+  "slug": "bawabet-elwazaif",
+  "niche": "jobs",
+  "stylePreset": "jobs-navy",
+  "mark": "↑",
+  "logo": "brands/bawabet-elwazaif/brand-kit/profile-avatar-1024x1024.jpg",
+  "primaryHashtag": "#بوابة_الوظائف",
+  "tagline": "فرص عمل معلنة رسميًا في مصر",
+  "outroCta": "قبل ما تقدم، اتأكد من الإعلان الأصلي. التقديم مجاني. تابع بوابة الوظائف",
+  "regionFocus": "فرص العمل المعلنة رسميًا في مصر (للمشاهد المصري)",
+  "youtubeLinkLabel": "قناتنا على يوتيوب",
+  "links": {},
+  "colors": {
+    "bgDark": "#071C40",
+    "bgCard": "#0A2A5E",
+    "accentRed": "#FFB020",
+    "accentGold": "#FFB020",
+    "textPrimary": "#FFFFFF",
+    "textMuted": "#C9D8F2"
+  },
+  "categories": {
+    "وظائف حكومية": {
+      "bg": "#FFB020",
+      "fg": "#071C40"
+    },
+    "قطاع خاص": {
+      "bg": "#1F6FEB",
+      "fg": "#FFFFFF"
+    },
+    "وزارة العمل": {
+      "bg": "#7FB2FF",
+      "fg": "#071C40"
+    },
+    "احذر النصب": {
+      "bg": "#FF5A5F",
+      "fg": "#FFFFFF"
+    },
+    "تدريب": {
+      "bg": "#C9D8F2",
+      "fg": "#071C40"
+    }
+  },
+  "voice": {
+    "engine": "gemini",
+    "model": "gemini-3.8-flash-lite-tts",
+    "voices": [
+      "Fenrir",
+      "Autonoe",
+      "Charon",
+      "Gacrux",
+      "Orus"
+    ],
+    "defaultVoice": "Fenrir",
+    "edgeFallbackVoice": "ar-EG-ShakirNeural",
+    "speed": 1.12,
+    "note": "Same voices as tech-3alhady until the owner picks (2026-12-18).",
+    "voiceModels": {
+      "Fenrir": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Autonoe": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Charon": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Gacrux": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-2.5-flash-preview-tts"
+      ],
+      "Orus": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts"
+      ]
+    }
+  },
+  "video": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "minDurationSec": 14,
+    "maxDurationSec": 55,
+    "outroSec": 2.4
+  }
+}

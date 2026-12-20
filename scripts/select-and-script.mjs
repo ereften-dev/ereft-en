@@ -393,6 +393,69 @@ Respond ONLY with valid JSON:
 `.trim();
 }
 
+function buildJobsNewsPrompt(brand, recentHeadlines, topCandidates) {
+  const primaryTag = brand.primaryHashtag || "#بوابة_الوظائف";
+  const cats = Object.keys(brand.categories || {});
+  return `
+You are the Jobs Editor & Egyptian Arabic Scriptwriter for the short-form channel "${brand.name}" (${brand.englishName}) — job openings officially announced in Egypt. The channel is independent and not part of any government body.
+
+=== RECENTLY PUBLISHED HEADLINES (DO NOT REPEAT) ===
+${recentHeadlines.length ? recentHeadlines.map((h, i) => `${i + 1}. ${h}`).join("\\n") : "(None yet)"}
+
+=== CANDIDATE ITEMS ===
+${JSON.stringify(topCandidates, null, 2)}
+
+=== YOUR TASK ===
+1. Pick the SINGLE best item that is a REAL job opening or an official recruitment announcement in Egypt (a government body, an authority, a company, a university, a training programme with a real announcement):
+   - Prefer: announcements from ministries, authorities, universities, banks and big companies; the Ministry of Labour employment bulletin; items that state who can apply, how and until when.
+   - REJECT: anything that asks the applicant to pay money, to send ID or bank data by chat, offers "guaranteed" jobs or visas abroad from an unnamed agent, vague "we need staff" posts with no employer, opinion pieces, old announcements whose deadline passed, and duplicates of RECENTLY PUBLISHED HEADLINES.
+   - If no candidate is a usable job announcement, return { "skip": true, "reason": "..." }.
+
+2. Write a clear short-form script in **light, natural Cairo Egyptian Arabic (عامية مصرية بسيطة)**:
+   - FIRST LINE IS THE OPPORTUNITY ITSELF (5 to 10 words, no greeting): e.g. "وزارة كذا بتعلن عن ٢٠٠ وظيفة لخريجي الهندسة.".
+   - STRICTLY FACT-LOCKED: employer, number of jobs, qualifications, salary, place, how to apply and dates must all be written in the item. Never add anything from memory. If a detail is not in the item, leave it out; never guess.
+   - Say WHO can apply (qualification, age, place) and HOW (the official link, the directorate or the address written in the item). Never invent a link, an email or a phone number.
+   - Give the LAST DATE to apply if the item has one, written as a date ("آخر يوم ٣٠ ديسمبر"). If the item has no date, say "الإعلان ما حددش آخر ميعاد، بصّ على الإعلان الأصلي".
+   - Write "التقديم مجاني" once and "اتأكد من الإعلان الأصلي" once, in the lines before the CTA.
+   - Never take or ask for CVs, emails or fees; never promise a job.
+   - Length: 30 to 70 Arabic words (3 to 6 short spoken lines, 6-14 words each) + final CTA line: "${brand.outroCta}".
+   - Category MUST be one of: ${cats.join(" | ")}.
+
+3. "isBreaking" is always false and "location" is always null.
+4. "keyNumber": only a number written in the item that is the heart of it (number of jobs, salary); never a date; otherwise null.
+5. "visualKeywords": 2-3 simple English words for a STOCK background with no real person or logo, e.g. "office desk laptop", "job interview handshake", "city office building".
+6. Name the employer in the script. Do not name the news outlet that carried the announcement.
+
+Respond ONLY with valid JSON:
+{
+  "skip": false,
+  "selectedIndex": 0,
+  "category": "${cats[0] || "وظائف حكومية"}",
+  "isBreaking": false,
+  "confirmingIndexes": [],
+  "hook": "الفرصة في 3 لـ 7 كلمات",
+  "headline": "عنوان قصير واضح (4-9 كلمات)",
+  "subheadline": "جملة واحدة: مين يقدر يقدم",
+  "tickerText": "آخر ميعاد للتقديم + التقديم مجاني",
+  "keyNumber": null,
+  "location": null,
+  "engagementQuestion": "سؤال قصير للجمهور (مثال: مين من صحابك محتاج الفرصة دي؟)",
+  "scriptLines": [
+    "الفرصة فوراً.",
+    "...",
+    "${brand.outroCta}"
+  ],
+  "visualKeywords": "office desk laptop",
+  "socialCopy": {
+    "title": "عنوان يوتيوب بحثي باسم الجهة والتخصص أقل من 70 حرف",
+    "caption": "كابشن بالعامية: الجهة + مين يقدر يقدم + آخر ميعاد + التقديم مجاني واتأكد من الإعلان الأصلي. صفحة مستقلة غير تابعة لأي جهة حكومية.",
+    "shortCaption": "بوست Threads بالعامية أقل من 220 حرف",
+    "hashtags": ["${primaryTag}", "#وظائف", "#فرص_عمل"]
+  }
+}
+`.trim();
+}
+
 export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = [], brandCtx = null) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -560,7 +623,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
 
   const itemText = `${chosen.title}\n${chosen.text}`;
   if (niche === "football") await editFootballText(apiKey, parsed, itemText);
-  let isBreaking = niche === "tech" || niche === "football" ? false : Boolean(parsed.isBreaking) || parsed.category === "عاجل";
+  let isBreaking = niche === "tech" || niche === "football" || niche === "jobs" ? false : Boolean(parsed.isBreaking) || parsed.category === "عاجل";
   let confirmedBy = [];
   if (isBreaking && !isManual) {
     const pointed = (Array.isArray(parsed.confirmingIndexes) ? parsed.confirmingIndexes : []).map((i) => shown[i]);
@@ -587,6 +650,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
   };
   const defaultCat = niche === "tech" ? "تكنولوجيا" : "مصر";
   let category = parsed.category || defaultCat;
+  if (niche === "jobs" && !brand.categories?.[category]) category = "وظائف حكومية";
   if (niche === "football" && !brand.categories?.[category]) category = chosen.region === "egypt" ? "الدوري المصري" : "كورة عالمية";
   if (!isBreaking && category === "عاجل") category = niche === "tech" ? "ذكاء اصطناعي" : chosen.region === "egypt" ? "مصر" : "الشرق الأوسط";
   const defaultTags = niche === "tech"
