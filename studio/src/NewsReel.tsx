@@ -71,11 +71,12 @@ export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as 
 // Wide pictures (owner 2026-12-06: a 1200x675 picture stretched to fill the tall
 // screen looked blurry) are shown whole in a frame at about their own size, over a
 // blurred copy of themselves. Tall pictures still fill the screen.
-const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ratios?: number[]; endFrame: number }> = ({
+const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ratios?: number[]; endFrame: number; maxFrameH?: number }> = ({
   images,
   fits,
   ratios,
   endFrame,
+  maxFrameH = 560,
 }) => {
   const frame = useCurrentFrame();
   const per = Math.max(1, Math.floor(endFrame / images.length));
@@ -94,7 +95,7 @@ const ImageSlides: React.FC<{ images: string[]; fits?: ("cover" | "frame")[]; ra
         if (fits?.[i] === "frame") {
           const ratio = ratios?.[i] || 16 / 9; // width / height
           const w = SAFE_WIDTH;
-          const h = Math.min(560, Math.round(w / ratio));
+          const h = Math.min(maxFrameH, Math.round(w / ratio));
           return (
             <AbsoluteFill key={src} style={{ opacity }}>
               <Img
@@ -1299,7 +1300,7 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
           />
         </AbsoluteFill>
       ) : props.mediaMode === "image" && images.length > 0 ? (
-        <ImageSlides images={images} fits={props.imageFits} ratios={props.imageRatios} endFrame={outroStart} />
+        <ImageSlides images={images} fits={props.imageFits} ratios={props.imageRatios} endFrame={outroStart} maxFrameH={props.jobCard && props.brandStyle === "jobs-navy" ? 250 : 560} />
       ) : (
         <KineticBackground theme={brandTheme} />
       )}
