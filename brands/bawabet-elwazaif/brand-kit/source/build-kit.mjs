@@ -30,9 +30,7 @@ const cover = (w, h, big, name, sub, handle, note, box) =>
   <svg width="${big}" height="${big * 1.07}" viewBox="8 6 84 90" style="position:absolute;left:${w * 0.1}px;top:${(h - big * 1.07) / 2}px">${mark()}</svg>
   <div dir=rtl style="position:absolute;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
    <div style="font-size:${name}px;line-height:1.4;color:${COL.white};white-space:nowrap">بوابة <span style="color:${COL.amber}">الوظائف</span></div>
-   <div style="font-size:${sub}px;font-weight:700;color:${COL.mist};margin-top:${name * 0.2}px">${"فرص عمل من مصادر رسمية • التقديم مجاني"}</div>
-   <div dir=ltr style="font-family:B;font-weight:700;font-size:${handle}px;color:${COL.amber};margin-top:${handle * 0.55}px">@bawabtelwazaif</div>
-   <div style="font-size:${note}px;font-weight:700;color:${COL.sky};margin-top:${note * 0.7}px">صفحة مستقلة غير تابعة لأي جهة حكومية</div></div>`, w, h);
+   <div style="font-size:${sub}px;font-weight:700;color:${COL.mist};margin-top:${name * 0.2}px">${"فرص عمل من مصادر رسمية"}</div></div>`, w, h);
 
 const icons = { // simple 100-box drawings for the Instagram highlights
   "1-fors-elyom": ["فرص النهاردة", `<rect x="20" y="30" width="60" height="42" rx="7" fill="${COL.navy}"/><path d="M38 30v-6a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v6" fill="none" stroke="${COL.navy}" stroke-width="6"/><path d="M20 50h60" stroke="${COL.white}" stroke-width="4"/><rect x="45" y="46" width="10" height="9" rx="2" fill="${COL.amber}"/>`],
