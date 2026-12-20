@@ -166,7 +166,7 @@ async function main() {
     subheadline: scripted.subheadline,
     tickerText: scripted.tickerText,
     sourceName: scripted.sourceItem.sourceName,
-    dateLabel: formatCairoDate(),
+    dateLabel: scripted.dateLabel || formatCairoDate(),
     mediaMode: mediaPrep.mediaMode,
     videoFile: mediaPrep.videoFile,
     imageFiles: mediaPrep.imageFiles,
