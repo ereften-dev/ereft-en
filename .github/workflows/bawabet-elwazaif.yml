@@ -106,6 +106,10 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # The latest main, not the commit of when the run was queued: a run that waited for another one
+          # would not know the job it just used, and its state could not be saved (run 50667776901).
+          ref: main
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
