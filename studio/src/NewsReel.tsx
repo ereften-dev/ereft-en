@@ -13,7 +13,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadFont } from "@remotion/fonts";
-import type { CaptionCue, KeyNumber, NewsReelProps, StoryLocation } from "./types";
+import type { CaptionCue, JobCard, KeyNumber, NewsReelProps, StoryLocation } from "./types";
 import menaMap from "./mena-map.json";
 import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
 import { NewsCover } from "./Cover";
@@ -365,6 +365,164 @@ const HeadlineCard: React.FC<{
             {subheadline}
           </div>
         ) : null}
+      </div>
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Job notice card (jobs brand): the opening as an official-looking     */
+/* notice: title, then who / what / where / until when, then the        */
+/* "free to apply" stamp. Replaces the news headline box.               */
+/* ------------------------------------------------------------------ */
+const JOB_PAPER = "#F4F7FF";
+const JOB_NAVY = "#0A2A5E";
+const JOB_AMBER = "#FFB020";
+
+const JobNoticeCard: React.FC<{
+  card: JobCard;
+  headline: string;
+  category: string;
+  start: number;
+  hideFrom: number;
+}> = ({ card, headline, category, start, hideFrom }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const f = frame - start;
+  if (frame >= hideFrom + 6) return null;
+
+  // The rows, most important first. Long cards drop the least important rows so nothing overflows.
+  let rows: { key: string; label: string; value: string; hot?: boolean }[] = [
+    { key: "employer", label: "الجهة", value: card.employer },
+    { key: "count", label: "العدد", value: card.count },
+    { key: "qualification", label: "المطلوب", value: card.qualification },
+    { key: "place", label: "المكان", value: card.place },
+    { key: "apply", label: "التقديم", value: card.apply },
+  ].filter((r) => r.value);
+  rows.push({ key: "deadline", label: "آخر ميعاد", value: card.deadline || "راجع الإعلان الأصلي", hot: true });
+  const size = (r: { value: string }[]) => r.reduce((n, x) => n + x.value.length + 14, 0);
+  for (const drop of ["apply", "qualification", "place"]) {
+    if (size(rows) > 250) rows = rows.filter((r) => r.key !== drop);
+  }
+
+  const enter = spring({ frame: f, fps, config: { damping: 16, stiffness: 140 } });
+  const out = interpolate(frame, [hideFrom - 8, hideFrom + 4], [1, 0], clamp);
+  const title = (headline || card.position || "").trim();
+  const stamp = spring({ frame: f - (16 + rows.length * 9), fps, config: { damping: 9, stiffness: 190 } });
+  const pulse = 0.5 + 0.5 * Math.sin((f / fps) * Math.PI * 2.4);
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        bottom: SAFE.bottom + 235,
+        left: SAFE.side,
+        right: SAFE.side,
+        opacity: out * interpolate(enter, [0, 1], [0, 1]),
+        transform: `translateY(${interpolate(enter, [0, 1], [90, 0]) + interpolate(out, [0, 1], [30, 0])}px)`,
+      }}
+    >
+      <div
+        style={{
+          position: "relative",
+          backgroundColor: JOB_PAPER,
+          borderRadius: 30,
+          overflow: "hidden",
+          boxShadow: "0 26px 60px rgba(0,0,0,0.5)",
+        }}
+      >
+        {/* Header: label + job title */}
+        <div style={{ backgroundColor: JOB_NAVY, padding: "22px 34px 26px 34px", borderBottom: `8px solid ${JOB_AMBER}` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+            <span
+              style={{
+                backgroundColor: JOB_AMBER,
+                color: JOB_NAVY,
+                fontFamily: DISPLAY_FONT,
+                fontSize: 26,
+                fontWeight: 900,
+                padding: "5px 20px",
+                borderRadius: 999,
+              }}
+            >
+              فرصة عمل
+            </span>
+            <span style={{ fontFamily: BODY_FONT, fontSize: 24, fontWeight: 500, color: "#C9D8F2" }}>{category}</span>
+          </div>
+          <div style={{ fontFamily: DISPLAY_FONT, fontSize: title.length > 46 ? 44 : 52, fontWeight: 800, lineHeight: 1.35, color: "#FFFFFF" }}>
+            {title}
+          </div>
+        </div>
+
+        {/* Facts */}
+        <div style={{ padding: "6px 30px 4px 30px" }}>
+          {rows.map((r, i) => {
+            const s = spring({ frame: f - (10 + i * 9), fps, config: { damping: 15, stiffness: 170 } });
+            return (
+              <div
+                key={r.key}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 22,
+                  padding: "15px 8px",
+                  borderBottom: i === rows.length - 1 ? "none" : "2px solid #DCE5F7",
+                  backgroundColor: r.hot ? `rgba(255,176,32,${0.16 + 0.1 * pulse})` : "transparent",
+                  borderRadius: r.hot ? 14 : 0,
+                  opacity: s,
+                  transform: `translateX(${interpolate(s, [0, 1], [60, 0])}px)`,
+                }}
+              >
+                <div
+                  style={{
+                    flex: "0 0 168px",
+                    fontFamily: BODY_FONT,
+                    fontSize: 27,
+                    fontWeight: 700,
+                    color: r.hot ? "#9A5B00" : "#5B6B8C",
+                  }}
+                >
+                  {r.label}
+                </div>
+                <div style={{ flex: 1, fontFamily: DISPLAY_FONT, fontSize: 37, fontWeight: 700, lineHeight: 1.3, color: JOB_NAVY }}>
+                  {r.value}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Stamp */}
+        <div style={{ display: "flex", justifyContent: "center", padding: "6px 0 24px" }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              backgroundColor: "#16A34A",
+              color: "#FFFFFF",
+              fontFamily: DISPLAY_FONT,
+              fontSize: 34,
+              fontWeight: 800,
+              padding: "10px 34px 10px 28px",
+              borderRadius: 999,
+              opacity: stamp,
+              transform: `scale(${interpolate(stamp, [0, 1], [1.5, 1])}) rotate(${interpolate(stamp, [0, 1], [-8, -2])}deg)`,
+            }}
+          >
+            <span
+              style={{
+                width: 20,
+                height: 34,
+                borderRight: "7px solid #FFFFFF",
+                borderBottom: "7px solid #FFFFFF",
+                transform: "rotate(40deg) translate(-4px, -6px)",
+                display: "inline-block",
+              }}
+            />
+            التقديم مجاني
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -1239,15 +1397,19 @@ export const NewsReel: React.FC<NewsReelProps> = (props) => {
         </div>
       </div>
 
-      <HeadlineCard
-        headline={props.headline}
-        subheadline={props.subheadline}
-        accent={accent}
-        start={contentStart}
-        hideFrom={questionStart}
-      />
+      {props.jobCard && props.brandStyle === "jobs-navy" ? (
+        <JobNoticeCard card={props.jobCard} headline={props.headline} category={props.category} start={contentStart} hideFrom={questionStart} />
+      ) : (
+        <HeadlineCard
+          headline={props.headline}
+          subheadline={props.subheadline}
+          accent={accent}
+          start={contentStart}
+          hideFrom={questionStart}
+        />
+      )}
 
-      {props.keyNumber ? <NumberCard data={props.keyNumber} from={numberFrom} to={numberTo} accent={accent} /> : null}
+      {props.keyNumber && !(props.jobCard && props.brandStyle === "jobs-navy") ? <NumberCard data={props.keyNumber} from={numberFrom} to={numberTo} accent={accent} /> : null}
       {props.location ? (
         <MapCard place={props.location} from={contentStart + 8} to={questionStart} accent={accent} />
       ) : null}

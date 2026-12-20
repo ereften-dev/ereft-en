@@ -183,6 +183,7 @@ async function main() {
     engagementQuestion: scripted.engagementQuestion || "",
     keyNumber: scripted.keyNumber || null,
     location: scripted.location || null,
+    jobCard: scripted.jobCard || null,
     mediaCredit: mediaPrep.credit || "",
     durationInFrames,
     outroFrames,

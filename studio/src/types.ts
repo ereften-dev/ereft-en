@@ -18,9 +18,21 @@ export interface StoryLocation {
   lon: number;
 }
 
+/** Facts of a job opening, shown as a notice card in the jobs brand ("" = not in the announcement). */
+export interface JobCard {
+  employer: string;
+  position: string;
+  count: string;
+  qualification: string;
+  place: string;
+  deadline: string;
+  apply: string;
+}
+
 export type NewsReelProps = {
   brandName: string;
-  brandStyle?: "default" | "cyber-tech";
+  brandStyle?: string;
+  jobCard?: JobCard | null;
   brandMark?: string;
   brandLogo?: string;
   tagline: string;

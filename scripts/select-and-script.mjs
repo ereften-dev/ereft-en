@@ -83,6 +83,40 @@ export function checkKeyNumber(keyNumber, itemText) {
 }
 
 /**
+ * Jobs card (owner 2026-12-20): the facts of the opening shown as a notice on screen. Every field
+ * is kept only if its words and digits are written in the item itself; otherwise it is dropped (never guessed).
+ */
+const JOB_CARD_MAX = { employer: 44, position: 50, count: 28, qualification: 56, place: 40, deadline: 32, apply: 52 };
+export function checkJobCard(card, itemText) {
+  if (!card || typeof card !== "object") return null;
+  const hay = normalizeAr(itemText);
+  const hayWords = new Set(hay.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w.replace(/^ال/, "")));
+  const hayDigits = new Set((hay.match(/\d+/g) || []).map(Number));
+  const out = {};
+  for (const [key, max] of Object.entries(JOB_CARD_MAX)) {
+    const raw = String(card[key] ?? "").replace(/\s+/g, " ").trim();
+    if (!raw || raw.length > max) {
+      if (raw) console.log(`ℹ️  Job card "${key}" dropped (too long): ${raw}`);
+      out[key] = "";
+      continue;
+    }
+    const norm = normalizeAr(raw);
+    const nums = (norm.match(/\d+/g) || []).map(Number);
+    const words = norm.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1 && !/^\d+$/.test(w)).map((w) => w.replace(/^ال/, ""));
+    const wordsOk = words.length === 0 || words.filter((w) => hayWords.has(w) || [...hayWords].some((h) => h.length > 3 && (h.includes(w) || w.includes(h)))).length / words.length >= 0.6;
+    const numsOk = nums.every((n) => hayDigits.has(n));
+    if (!wordsOk || !numsOk) {
+      console.log(`ℹ️  Job card "${key}" dropped (not written in the item): ${raw}`);
+      out[key] = "";
+      continue;
+    }
+    out[key] = raw;
+  }
+  const filled = Object.values(out).filter(Boolean).length;
+  return out.position || out.employer ? (filled >= 2 ? out : null) : null;
+}
+
+/**
  * Owner 2026-12-11: YouTube viewers swiped away in the first 2 seconds, so every video opens with
  * the fact or number itself, on screen and in the voice. No "عرفت إن" and no greeting before it.
  */
@@ -425,6 +459,7 @@ ${JSON.stringify(topCandidates, null, 2)}
 4. "keyNumber": only a number written in the item that is the heart of it (number of jobs, salary); never a date; otherwise null.
 5. "visualKeywords": 2-3 simple English words for a STOCK background with no real person or logo, e.g. "office desk laptop", "job interview handshake", "city office building".
 6. Name the employer in the script. Do not name the news outlet that carried the announcement.
+7. "jobCard": the facts shown on screen as a job notice. Each field is SHORT, in Arabic, copied from the item (same words and numbers), or "" if the item does not say it. Never guess, never translate a number. employer = who is hiring; position = the job title; count = how many jobs (like "٢٠٠ وظيفة") or ""; qualification = who can apply (degree, age) in a few words; place = city or governorate; deadline = the last date to apply as written in the item (like "٣٠ ديسمبر") or ""; apply = how to apply in a few words (like "عبر موقع الشركة") or "".
 
 Respond ONLY with valid JSON:
 {
@@ -439,6 +474,7 @@ Respond ONLY with valid JSON:
   "tickerText": "آخر ميعاد للتقديم + التقديم مجاني",
   "keyNumber": null,
   "location": null,
+  "jobCard": { "employer": "", "position": "", "count": "", "qualification": "", "place": "", "deadline": "", "apply": "" },
   "engagementQuestion": "سؤال قصير للجمهور (مثال: مين من صحابك محتاج الفرصة دي؟)",
   "scriptLines": [
     "الفرصة فوراً.",
@@ -674,6 +710,7 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     engagementQuestion: asQuestion(parsed.engagementQuestion, 12),
     keyNumber,
     location,
+    jobCard: niche === "jobs" ? checkJobCard(parsed.jobCard, itemText) : null,
     headline: parsed.headline || chosen.title,
     subheadline: parsed.subheadline || "",
     tickerText: parsed.tickerText || parsed.headline || chosen.title,
