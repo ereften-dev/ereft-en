@@ -56,7 +56,13 @@ const BANK = [
   same("moon", `Night, blue moonlight. The green glass jar outside the cabinet and the white clay teapot inside talk quietly. ${only}: soft blinks and small eyebrow movements, eyes on each other. ${S}`),
   same("tin", `Night. The blue tin box and the white clay teapot above her both look at the viewer in surprise. ${only}: they look at each other, then together at the viewer, eyes wide. ${S}`),
   same("tea", `The glass jar full of dark red tea sits on a round tray held by two hands with green sleeves. ${only}: he looks at the viewer proudly, then blinks. The hands hold the tray completely still. Nobody else is in the room. The glass below his eyes stays smooth and plain.`),
+  same("day", `Day. ${T} is deeply sad and close to tears. ${only}: her eyebrows rise in the middle, she looks down, blinks slowly, then looks up at the viewer. ${S}`),
+  same("night", `Night. ${T} has a clever idea. ${only}: she looks up thinking, one eyebrow rises, then she looks at the viewer with sly half closed eyes. ${S}`),
+  same("open", `Daylight kitchen. The open tin whispers a secret to the green glass jar. ${only}: she looks at him, then checks left and right; he listens with wide eyes. The lid stays open and still. ${K}`),
+  same("moon", `Night, blue moonlight. The green glass jar outside the cabinet and the white clay teapot inside laugh together. ${only}: their eyes become happy curves, then they look at each other warmly. ${S}`),
 ];
+// quick page: one picture and one send per shot, 4 results each (40 credits), most useful first
+const QUICK = [3, 8, 13, 11, 18, 0, 2, 7, 9, 16, 10, 12, 1, 19, 4, 17, 14, 5, 6, 15];
 const PACKS = [["2", "الحلقة 2: أصلي بسكوت", EP2], ["3", "الحلقة 3: هدية العروسة", EP3], ["b", "بنك التعبيرات", BANK]];
 const n = (i) => String(i + 1).padStart(2, "0"), jobs = [], cards = [];
 fs.mkdirSync(O, { recursive: true });
@@ -85,5 +91,12 @@ const show=()=>{c.textContent=s.size;document.querySelectorAll("article").forEac
 document.querySelectorAll("article").forEach(a=>{a.querySelector("input").onchange=e=>{e.target.checked?s.add(a.id):s.delete(a.id);localStorage.setItem(K,JSON.stringify([...s]));show()};
 a.querySelector("button").onclick=e=>{const t=a.querySelector("textarea");t.select();const ok=document.execCommand("copy");e.target.textContent=ok?"اتنسخ ✓":"انسخ بـ Ctrl+C";setTimeout(()=>e.target.textContent="انسخ البرومبت",1500)}});show();
 </script></html>`);
+const main = fs.readFileSync(`${O}/index.html`, "utf8"), css = main.match(/<style>[\s\S]*?<\/style>/)[0], js = main.match(/<script>[\s\S]*<\/script>/)[0].replace("ma3gonen-flow", "ma3gonen-quick");
+const quick = QUICK.map((b, i) => `<article id="q-${n(i)}"><div class="pics"><figure><img src="b-${n(b)}-start.png" alt=""><figcaption dir="ltr">b-${n(b)}-start</figcaption></figure></div><div><h3>${i + 1}</h3><textarea readonly dir="ltr" rows="7">${STYLE} ${BANK[b][4]}</textarea><button>انسخ البرومبت</button> <label><input type="checkbox"> اتبعتت</label></div></article>`);
+fs.writeFileSync(`${O}/quick.html`, `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>معجونين: 20 إرسال</title>${css}
+<header>Video، Frames، 9:16، <b>Veo 3.1 Lite</b>، <b>x4</b>، ومكتوب <b>40 credits</b>. اتبعت: <b id="c">0</b> من ${QUICK.length}</header>
+<p>لكل رقم: حط نفس الصورة في Start وفي End، الصق البرومبت، ودوس السهم. مترتبين بالأهم، فأي عدد ينفع. لو ظهرت شاشة دفع أو رسالة «unusual activity»، وقّف.</p>
+${quick.join("\n")}
+${js}</html>`);
 await Promise.all([1, 2, 3, 4].map(async () => { for (let j; (j = jobs.shift()); ) await x("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(j[1]), "-i", `${C}${j[0]}.mp4`, "-frames:v", "1", "-vf", "scale=1080:1920:flags=lanczos", `${O}/${j[2]}`]); }));
 console.log(total, "shots");
