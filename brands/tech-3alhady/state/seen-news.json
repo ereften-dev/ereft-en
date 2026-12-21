@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:aitnews-rss:https://aitnews.com/?p=610555",
     "rss:theverge-rss:https://www.theverge.com/?p=1059950",
     "rss:arabhardware-rss:https://arabhardware.net/post-55488",
     "rss:androidauthority-rss:https://www.androidauthority.com/google-search-ai-photo-editing-3748154/",
@@ -16,6 +17,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "أوبن إيه آي تعلّق استخدام نموذج EIM1 لانحراف وكلائه",
     "أوبن إيه آي تعلن حل مسألة رياضية عجز عنها العلماء عقوداً",
     "جوجل تتيح نموذج Gemini Helium مجانًا في التطبيق",
     "جوجل تتيح ميزات تعديل الصور بالذكاء الاصطناعي عبر محرك البحث",
@@ -31,5 +33,5 @@
     "ميتا تطلق نماذج Muse الجديدة لإنشاء فيديوهات بالذكاء الاصطناعي",
     "جوجل تتيح للمستخدمين جعل مساعد جيميناي التجربة الافتراضية بالموبايل"
   ],
-  "lastRunAt": "2026-12-20T17:06:43.233Z"
+  "lastRunAt": "2026-12-21T08:13:13.466Z"
 }
