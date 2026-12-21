@@ -1,27 +1,23 @@
 {
   "episode": 2,
-  "take": 3,
+  "take": 4,
   "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 6,
+  "maxRequests": 4,
   "characters": {
     "sherifa": {
       "name": "شريفة هانم",
       "voices": [
         "Gacrux"
       ],
-      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Line 1 is proud. Line 2 is dreamy, then dry and funny at the end. Line 3 is a quiet sad sigh.",
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is proud, line 2 is the same but warmer.",
       "lines": [
         {
           "shot": 1,
-          "text": "علبة بسكوت يا بنتي. ومستوردة!"
+          "text": "عِلبِة بَسكوت يا بنتي. ومستوردة!"
         },
         {
-          "shot": 2,
-          "text": "يوم العيد، سنة تلاتة وتسعين. فتحوكي… وخلصتي في سبع دقايق."
-        },
-        {
-          "shot": 10,
-          "text": "على الأقل إنتي… بيفتحوكي."
+          "shot": 1,
+          "text": "كنتي عِلبِة بَسكوت يا بنتي. ومستوردة!"
         }
       ]
     },
@@ -30,91 +26,19 @@
       "voices": [
         "Leda"
       ],
-      "direction": "A very excited young Egyptian girl, a cartoon biscuit tin. Fast, high, bubbly and naive. Natural Cairo Egyptian dialect, never formal Arabic. Line 1 is curious and soft. Line 2 is a big decision. Line 3 is an embarrassed excuse. Line 4 is sad. Line 5 is a thrilled whisper. Line 6 is slow, touched and amazed. Line 7 is cheerful.",
+      "direction": "A very excited young Egyptian girl, a cartoon biscuit tin. Fast, high, bubbly and naive. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is a sad curious question. Line 2 is slow, touched and amazed. Line 3 is the same, a little louder.",
       "lines": [
         {
-          "shot": 1,
-          "text": "يا هانم… هو أنا كنت إيه زمان؟"
-        },
-        {
-          "shot": 3,
-          "text": "خلاص! أنا هرجع لأصلي. من النهارده… بسكوت وبس!"
-        },
-        {
-          "shot": 4,
-          "text": "دول… ضيوف!"
-        },
-        {
           "shot": 6,
-          "text": "وزعلت؟"
-        },
-        {
-          "shot": 7,
-          "text": "سمعت؟ قال بسكوت!"
+          "text": "وزِعِلت؟"
         },
         {
           "shot": 9,
-          "text": "أهم… علبة؟"
+          "text": "أنا… أهمّ عِلبة؟"
         },
-        {
-          "shot": 12,
-          "text": "يعني أنا خيط… بس بطعم البسكوت!"
-        }
-      ]
-    },
-    "bartaman": {
-      "name": "برطمان",
-      "voices": [
-        "Algenib"
-      ],
-      "direction": "A tired, kind, working-class Egyptian man in his forties, a cartoon glass jar that works every day. Calm, warm, dry humour, street-smart. Natural popular Cairo Egyptian dialect, never formal Arabic. Line 2 is a small confession. Line 3 is dry humour. Line 4 is warm and wise.",
-      "lines": [
-        {
-          "shot": 4,
-          "text": "يا كوكي، إنتي جواكي اتناشر بكرة خيط."
-        },
-        {
-          "shot": 5,
-          "text": "بصي… أنا كنت مربى مشمش. حد فاكر؟"
-        },
-        {
-          "shot": 6,
-          "text": "أول أسبوع بس."
-        },
-        {
-          "shot": 11,
-          "text": "يا هانم، اللي مبيتفتحش… ده اللي خايفين عليه."
-        }
-      ]
-    },
-    "mama": {
-      "name": "ماما",
-      "voices": [
-        "Despina"
-      ],
-      "direction": "A busy Egyptian mother in her forties, talking loudly across the house while guests are arriving. Quick, practical, affectionate. Natural Cairo Egyptian dialect, never formal Arabic.",
-      "lines": [
         {
           "shot": 9,
-          "text": "سيبها يا حبيبي! دي أهم علبة في البيت!"
-        }
-      ]
-    },
-    "child": {
-      "name": "طفل",
-      "model": "gemini-2.5-flash-preview-tts",
-      "voices": [
-        "Leda"
-      ],
-      "direction": "A six year old Egyptian boy. High, small, playful voice. Natural Cairo Egyptian dialect, never formal Arabic. Line 1 is an excited shout, line 2 is total disappointment.",
-      "lines": [
-        {
-          "shot": 7,
-          "text": "تيتة! لقيت علبة بسكوت!"
-        },
-        {
-          "shot": 8,
-          "text": "إيه ده؟ خيط!"
+          "text": "أنا؟ أهمّ عِلبة في البيت؟"
         }
       ]
     }
