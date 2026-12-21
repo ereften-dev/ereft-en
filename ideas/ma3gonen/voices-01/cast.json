@@ -1,50 +1,27 @@
 {
-  "take": 1,
+  "take": 2,
   "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 8,
+  "maxRequests": 2,
   "characters": {
     "sherifa": {
       "name": "شريفة هانم",
-      "voices": ["Gacrux", "Sulafat", "Vindemiatrix"],
-      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Line 1 is a startled excited hush, line 4 is an overjoyed whisper, line 5 is a tiny curious question, line 6 is hurt pride trying to stay hopeful.",
+      "voices": [
+        "Gacrux"
+      ],
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Line 1 is proud and boasting. Line 2 is one clear, curious, surprised question word, drawn out for a full second. Line 3 is an overjoyed whisper.",
       "lines": [
-        { "shot": 1, "text": "سمعتوا؟ ماما قالت… ضيوف!" },
-        { "shot": 2, "text": "من سنة تسعة وتمانين وأنا مستنية اليوم ده. محدش يعيّط… الدهب هيسيح!" },
-        { "shot": 6, "text": "أنا عدّيت على أربع عزلات من غير خدش. النهارده يومي!" },
-        { "shot": 8, "text": "أهي… أهي إيد ماما! أخيرًا!" },
-        { "shot": 12, "text": "إيه؟" },
-        { "shot": 13, "text": "بكرة… بكرة ييجوا الضيوف المهمين." }
-      ]
-    },
-    "cookie": {
-      "name": "كوكي",
-      "voices": ["Leda", "Laomedeia"],
-      "direction": "A very excited young Egyptian girl, a cartoon biscuit tin. Fast, high, bubbly and naive. Natural Cairo Egyptian dialect, never formal Arabic. Line 2 is a sudden small confused voice, line 3 is a happy shout.",
-      "lines": [
-        { "shot": 4, "text": "أنا جاهزة! افتحوني وقدّموا البسكوت!" },
-        { "shot": 5, "text": "فين البسكوت؟" },
-        { "shot": 13, "text": "ومعاهم بسكوت!" }
-      ]
-    },
-    "bartaman": {
-      "name": "برطمان",
-      "voices": ["Algenib", "Umbriel"],
-      "direction": "A tired, kind, working-class Egyptian man in his forties, a cartoon glass jar that works every day. Calm, warm, dry humour, street-smart. Natural popular Cairo Egyptian dialect, never formal Arabic. Line 3 is apologetic, line 5 is one tender word.",
-      "lines": [
-        { "shot": 3, "text": "ضيوف؟ يا نهار أبيض… ده أنا لسه منشّفتش من الفطار." },
-        { "shot": 5, "text": "تاني يا كوكي؟" },
-        { "shot": 11, "text": "والله يا هانم… هما اللي نادوني." },
-        { "shot": 12, "text": "على فكرة، القعدة كان ناقصها حاجة." },
-        { "shot": 12, "text": "إنتي." }
-      ]
-    },
-    "mama": {
-      "name": "ماما",
-      "voices": ["Despina"],
-      "direction": "A busy Egyptian mother in her forties, talking loudly across the house while guests are arriving. Quick, practical, affectionate. Natural Cairo Egyptian dialect, never formal Arabic.",
-      "lines": [
-        { "shot": 9, "text": "أهو وصل الكهربا! كنت شايلاه هنا." },
-        { "shot": 10, "text": "هاتي الكوبايات العادية يا بنتي، دول مش أغراب!" }
+        {
+          "shot": 6,
+          "text": "أنا عدّيت على أربع عِزِلات من غير خدش. النهارده يومي!"
+        },
+        {
+          "shot": 12,
+          "text": "إيييه؟"
+        },
+        {
+          "shot": 8,
+          "text": "أهي… أهي إيد ماما! أخيرًا!"
+        }
       ]
     }
   }
