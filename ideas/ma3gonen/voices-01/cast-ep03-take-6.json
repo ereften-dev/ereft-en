@@ -1,0 +1,37 @@
+{
+  "episode": 3,
+  "take": 6,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 2,
+  "characters": {
+    "bartaman": {
+      "name": "برطمان",
+      "voices": [
+        "Algenib"
+      ],
+      "direction": "A tired, kind, working-class Egyptian man in his forties, a cartoon glass jar that works every day. Calm, warm, dry humour, street-smart. Natural popular Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is dry humour. Line 2 is one sad word. Line 3 is a shy confession. Line 4 is generous but sad. Line 5 is embarrassed and denying.",
+      "lines": [
+        {
+          "shot": 3,
+          "text": "هتتهادى يا كوكي… مش هتتجوز."
+        },
+        {
+          "shot": 4,
+          "text": "أيوه… هتمشي."
+        },
+        {
+          "shot": 5,
+          "text": "سنين ببص لها من ورا الإزاز. ولا مرة قلت لها إنها حلوة."
+        },
+        {
+          "shot": 6,
+          "text": "هناك هيستعملوكي كل يوم يا هانم."
+        },
+        {
+          "shot": 12,
+          "text": "أنا؟ لأ… ده الإزاز بيزَيّق."
+        }
+      ]
+    }
+  }
+}
