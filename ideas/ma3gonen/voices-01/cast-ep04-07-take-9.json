@@ -1,0 +1,114 @@
+{
+  "episode": "4-7",
+  "take": 9,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 4,
+  "characters": {
+    "mama": {
+      "name": "ماما",
+      "voices": [
+        "Despina"
+      ],
+      "direction": "A busy Egyptian mother in her forties, talking loudly across the house while guests are arriving. Quick, practical, affectionate. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. The lines are from four funny family stories. Line 1 is hurried. Line 2 is talking to herself. Line 3 is stressed and loud. Line 4 is relieved, then affectionate. Line 5 is a guilty whisper at night with a full mouth. Line 6 is resigned and practical.",
+      "lines": [
+        {
+          "shot": "4-1",
+          "text": "هاتوا أي حاجة نشرب فيها… إلا فناجين النِيش!"
+        },
+        {
+          "shot": "5-2",
+          "text": "أحط وَصل الغاز هنا… عشان ما يضيعش."
+        },
+        {
+          "shot": "5-5",
+          "text": "فين الوَصل؟ قلبت البيت كله!"
+        },
+        {
+          "shot": "5-6",
+          "text": "أهو! والله البَرّاد ده هو اللي لامِم البيت."
+        },
+        {
+          "shot": "6-6",
+          "text": "حِتّة واحدة بس… ومن بكرة رِجيم."
+        },
+        {
+          "shot": "7-6",
+          "text": "النور قطع! خلاص، نعمل شاي على البوتاجاز."
+        }
+      ],
+      "model": "gemini-2.5-flash-preview-tts"
+    },
+    "sherifa1": {
+      "name": "شريفة هانم",
+      "voices": [
+        "Gacrux"
+      ],
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is offended. Line 2 is proud and a little sad. Line 3 is hopeful and excited. Line 4 is complaining. Line 5 is calling out. Line 6 is a whispered secret. Line 7 is snobbish.",
+      "lines": [
+        {
+          "shot": "4-2",
+          "text": "شاي؟ في بَرطَمان؟ وقدام الناس؟!"
+        },
+        {
+          "shot": "4-6",
+          "text": "أنا بَرّاد يا بَرطَمان. أنا بَصُبّ… ما بَشرَبش."
+        },
+        {
+          "shot": "5-1",
+          "text": "إيد ماما! هتعمل شاي؟ أخيرًا!"
+        },
+        {
+          "shot": "5-3",
+          "text": "أنا بَرّاد ولا دُرج؟! جوايا وَصل الغاز، وروشِتّة قديمة، ومُفتاح محدش عارف بتاع إيه!"
+        },
+        {
+          "shot": "5-5",
+          "text": "هنا! أنا هنا يا ماما!"
+        },
+        {
+          "shot": "5-7",
+          "text": "بتاع النِيش… بس ما تقوليش لحد."
+        },
+        {
+          "shot": "7-2",
+          "text": "جهاز بالكهربا؟ إحنا بيت محترم!"
+        }
+      ],
+      "model": "gemini-2.5-flash-preview-tts"
+    },
+    "sherifa2": {
+      "name": "شريفة هانم",
+      "voices": [
+        "Gacrux"
+      ],
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is a worried whisper. Line 2 is dramatic. Line 3 is scared but vain. Line 4 is surprised and curious. Line 5 is a slow proud challenge. Line 6 is a dry joke.",
+      "lines": [
+        {
+          "shot": "6-1",
+          "text": "سمعتوا الصوت ده؟"
+        },
+        {
+          "shot": "6-2",
+          "text": "النِيش ما بيزَيّقش من غير سبب!"
+        },
+        {
+          "shot": "6-4",
+          "text": "حرامي! وأكيد جاي عشاني… أنا صيني أصلي!"
+        },
+        {
+          "shot": "6-7",
+          "text": "دي ماما! بتاكل إيه؟"
+        },
+        {
+          "shot": "7-5",
+          "text": "أنا هنا من سنة تسعة وتمانين من غير خَدش. وإنتي؟"
+        },
+        {
+          "shot": "7-7",
+          "text": "لأ يا بَرطَمان… دي فَصَلِت."
+        }
+      ],
+      "model": "gemini-2.5-flash-preview-tts"
+    }
+  }
+}

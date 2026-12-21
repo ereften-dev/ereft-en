@@ -55,7 +55,7 @@ const eyes = [-1, 1].map((k) => {
   const bg = new T.Group(); bg.position.set(k * 0.37, 2.2, 1.0); g.add(bg);
   const br = add(clay(new T.TubeGeometry(c, 40, 0.062, 18), 0.006, 7), BROW, 0, 0, 0, bg);
   [[-0.24, -0.03, 0], [0.25, -0.02, 0]].forEach((v) => add(new T.SphereGeometry(0.063, 20, 16), BROW, ...v, bg));
-  return { look, up, lo, bg, k };
+  return { look, up, lo, bg, k, h };
 });
 // light: warm window on the left, soft fill from the room
 const pm = new T.PMREMGenerator(r); let envNight, envDay;
@@ -70,7 +70,7 @@ const ks = new T.Mesh(new T.PlaneGeometry(2.7, 2.6), new T.MeshBasicMaterial({ m
 // the camera of clip 5: the fryer stands where the tin stands
 window.place = (o) => { cam.fov = o.fov; cam.updateProjectionMatrix(); cam.position.set(o.x, o.y, o.z); cam.lookAt(o.x, o.ty, 0); if (o.ry != null) g.rotation.y = o.ry; };
 window.pose = (p) => { const { lx = 0, ly = 0, lid = 0.25, low = 0, brow = 0, tilt = 0, led: on = 1, bob = 0, lean = 0, j = 0 } = p;
-  eyes.forEach((e) => { e.look.rotation.set(-ly * 0.62, lx * 0.62, 0); e.up.rotation.x = -1.15 + lid * 1.62; e.lo.rotation.x = Math.PI + 1.15 - low * 0.9; e.lo.visible = low > 0.02; e.bg.position.y = 2.2 + brow * 0.15 + (e.k > 0 ? tilt * 0.12 : 0); e.bg.rotation.z = -e.k * (p.angry || 0) * 0.35 * -1; });
+  eyes.forEach((e) => { e.look.rotation.set(-ly * 0.62, lx * 0.62, 0); e.up.rotation.x = -1.15 + lid * 1.62; const lw = Math.max(low, (lid - 0.62) * 2.1); e.h.visible = lid < 0.75; e.lo.rotation.x = Math.PI + 1.15 - lw * 0.9; e.lo.visible = lw > 0.02; e.bg.position.y = 2.2 + brow * 0.15 + (e.k > 0 ? tilt * 0.12 : 0); e.bg.rotation.z = -e.k * (p.angry || 0) * 0.35 * -1; });
   g.scale.set(1 - bob * 0.5, 1 + bob, 1 - bob * 0.5); g.rotation.z = lean; g.position.x = j; panel(on); r.render(s, cam); };
 window.shot = () => r.domElement.toDataURL("image/png");
 window.ready = true;

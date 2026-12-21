@@ -18,6 +18,8 @@ export const M = (color, o = {}) => new T.MeshPhysicalMaterial({ color, roughnes
 export const WHITE = M("#efe9dd", { roughness: 0.35, bumpScale: 0.4 }), PUP = M("#2a1712", { roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.15, bumpScale: 0.2 }), BROW = M("#3a2218");
 export const put = (parent, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
 export const box = (w, h, d, rad = 0.08, amp = 0.012, f = 2.5, seg = 10) => clay(new RoundedBoxGeometry(w, h, d, seg, Math.min(rad, w / 2.01, h / 2.01, d / 2.01)), amp, f);
+/** soft square cushion */
+export const pillow = (w, h, d, n = 4.5, amp = 0.035, f = 1.6) => { const g = new T.SphereGeometry(1, 150, 110), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = Math.hypot(x, y), a = Math.atan2(y, x), c = Math.cos(a), s = Math.sin(a), b = (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n) * (1 - 0.05 * Math.cos(2 * a) ** 2), e = Math.sin((Math.min(1, q) * Math.PI) / 2); p.setXYZ(i, (w / 2) * e * b * c, (h / 2) * e * b * s, (d / 2) * Math.sign(z) * Math.abs(z) ** 0.85); } g.computeVertexNormals(); return clay(g, amp, f); };
 export const ball = (q, amp = 0.012, f = 3) => clay(new T.SphereGeometry(q, 64, 48), amp, f);
 export const cyl = (a, b, h, amp = 0.01, f = 3, open = false) => clay(new T.CylinderGeometry(a, b, h, 56, 8, open), amp, f);
 export const pill = (q, len, amp = 0.01, f = 4) => clay(new T.CapsuleGeometry(q, len, 14, 36), amp, f);
@@ -33,11 +35,11 @@ export function eyes(parent, { x = 0, y = 0, z = 0, r: q = 0.3, gap = 1.02, skin
     const b = new T.Group(); b.position.set(k * q * gap * 1.08, q * brow, q * 0.55); g.add(b);
     const s = q * bw, pts = [[-0.72, -0.09, 0], [-0.24, 0.12, 0.09], [0.3, 0.135, 0.09], [0.75, -0.06, 0]].map((v) => v.map((n) => n * s));
     put(b, tube(pts, s * 0.185, s * 0.018, 40, 2.2 / s), BROW); [pts[0], pts[3]].forEach((v) => put(b, new T.SphereGeometry(s * 0.188, 20, 16), BROW, ...v));
-    return { look, up: lid(), lo: lid(), b, k, by: b.position.y };
+    return { look, h, up: lid(), lo: lid(), b, k, by: b.position.y };
   });
   /** lx, ly look -1..1; lid 0 open..1 shut; low lower lid; brow up/down; sad raises the inner ends, angry lowers them */
   g.set = ({ lx = 0, ly = 0, lid = 0.12, low = 0, brow: up = 0, sad = 0, angry = 0, tilt = 0 } = {}) => L.forEach((e) => {
-    e.look.rotation.set(-ly * 0.62, lx * 0.62, 0); e.up.rotation.x = -1.15 + Math.min(1, lid) * 1.72; e.lo.rotation.x = Math.PI + 1.2 - low * 0.95; e.lo.visible = low > 0.02;
+    e.look.rotation.set(-ly * 0.62, lx * 0.62, 0); e.up.rotation.x = -1.15 + Math.min(1, lid) * 1.72; const lw = Math.max(low, (lid - 0.62) * 2.1); e.h.visible = lid < 0.75; e.lo.rotation.x = Math.PI + 1.2 - lw * 0.95; e.lo.visible = lw > 0.02;
     e.b.position.y = e.by + q * (up * 0.42 + (e.k > 0 ? tilt * 0.35 : 0)); e.b.rotation.z = e.k * (angry * 0.42 - sad * 0.42); });
   g.set(); return g;
 }

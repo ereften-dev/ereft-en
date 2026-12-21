@@ -17,14 +17,14 @@ fs.mkdirSync(W, { recursive: true }); fs.mkdirSync("out", { recursive: true });
 const caps = [];
 for (const s of SHOTS) for (const [file, at, list] of s.lines) {
   const who = file.split("-")[1];
-  for (const [text, a, b] of list) caps.push({ s, who, text, from: at + a, to: Math.min(at + b, s.dur), png: `cap${caps.length}.png` });
+  for (const [text, a, b] of list) caps.push({ s, who, text, from: at + a, to: Math.min(at + b, s.dur), png: `ep${EP}-cap${caps.length}.png` });
 }
 const { run } = await import(pathToFileURL(path.join(cwd, "lib.mjs")).href);
 await run([
   ...caps.map((c) => [c.png, 1080, 330, `const T=${JSON.stringify(c.text)};let z=78;ctx.font='800 '+z+'px Baloo';const w=ctx.measureText(T).width;if(w>880)z=Math.floor(z*880/w);
     text(ctx,${JSON.stringify(WHO[c.who][0])},540,80,46,${JSON.stringify(WHO[c.who][1])},{stroke:C.ink});text(ctx,T,540,178,z,C.cream,{stroke:C.ink})`]),
-  ...(END_TEXT ? [["end.png", 1080, 1920, `const fit=(q,z)=>{ctx.font='800 '+z+'px Baloo';return Math.min(z,Math.floor(z*900/ctx.measureText(q).width))};slab(ctx,W,H,C.teal);ctext(ctx,${JSON.stringify(END_TEXT[0])},540,470,fit(${JSON.stringify(END_TEXT[0])},104),C.cream,{seed:9});ctext(ctx,${JSON.stringify(END_TEXT[1])},540,640,fit(${JSON.stringify(END_TEXT[1])},150),C.yellow,{seed:10});lump(ctx,540,1000,230,{look:[0,.8]});LC(ctx,540,1500,.185)`]] : []),
-  ["corner.png", 1080, 330, "LC(ctx,800,230,.095)"],
+  ...(END_TEXT ? [[`ep${EP}-end.png`, 1080, 1920, `const fit=(q,z)=>{ctx.font='800 '+z+'px Baloo';return Math.min(z,Math.floor(z*900/ctx.measureText(q).width))};slab(ctx,W,H,C.teal);ctext(ctx,${JSON.stringify(END_TEXT[0])},540,470,fit(${JSON.stringify(END_TEXT[0])},104),C.cream,{seed:9});ctext(ctx,${JSON.stringify(END_TEXT[1])},540,640,fit(${JSON.stringify(END_TEXT[1])},150),C.yellow,{seed:10});lump(ctx,540,1000,230,{look:[0,.8]});LC(ctx,540,1500,.185)`]] : []),
+  [`ep${EP}-corner.png`, 1080, 330, "LC(ctx,800,230,.095)"],
 ]);
 
 const V = `fps=${FPS},scale=1080:1920:flags=lanczos,setsar=1`;
@@ -37,13 +37,13 @@ async function shot(s) {
   let n = s.parts.length;
   f.push(`${s.parts.map((_, i) => `[p${i}]`).join("")}concat=n=${n}:v=1:a=0,tpad=stop_mode=clone:stop_duration=1${s.shake ? `,crop=1056:1878:'12+${s.shakeFrom ? s.shake : 10}*sin(n*2.6)*gte(t,${s.shakeFrom || 0})':'21+${s.shakeFrom ? s.shake * 0.6 : 6}*sin(n*3.7)*gte(t,${s.shakeFrom || 0})',scale=1080:1920,setsar=1` : ""}[v0]`);
   const mine = caps.filter((c) => c.s === s);
-  inputs.push("-i", "out/corner.png"); f.push(`[v0][${n++}:v]overlay=0:0[v1]`);
+  inputs.push("-i", `out/ep${EP}-corner.png`); f.push(`[v0][${n++}:v]overlay=0:0[v1]`);
   mine.forEach((c, i) => { inputs.push("-i", `out/${c.png}`); f.push(`[v${i + 1}][${n++}:v]overlay=0:1290:enable='between(t,${c.from.toFixed(3)},${(c.to - 0.01).toFixed(3)})'[v${i + 2}]`); });
   await ff([...inputs, "-filter_complex", f.join(";"), "-map", `[v${mine.length + 1}]`, "-frames:v", String(Math.round(s.dur * FPS)), "-r", String(FPS), "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-threads", "4", "-pix_fmt", "yuv420p", "-video_track_timescale", "12288", path.join(W, `s${s.id}.mp4`)]);
 }
 const TAG = ["-colorspace", "smpte170m", "-color_trc", "iec61966-2-1", "-color_primaries", "bt709", "-color_range", "tv"]; // same as the clips, so the joined file never changes format midway
 const card = (args, dur, name) => ff([...args, "-vf", `${V},scale=out_color_matrix=smpte170m:out_range=tv,format=yuv420p,setparams=range=tv:colorspace=smpte170m:color_trc=iec61966-2-1:color_primaries=bt709`, "-frames:v", String(Math.round(dur * FPS)), "-r", String(FPS), "-an", ...TAG, "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-video_track_timescale", "12288", path.join(W, name)]);
-const jobs = [...SHOTS.map((s) => () => shot(s)), () => card(["-loop", "1", "-framerate", String(FPS), "-i", END_TEXT ? "out/end.png" : path.join(BRAND, "end-card.png")], END_CARD, "end.mp4"), () => card(["-i", path.join(BRAND, "logo-sting.mp4")], STING, "sting.mp4"), () => x("node", [path.join(here, "sound.mjs"), W, TL])];
+const jobs = [...SHOTS.map((s) => () => shot(s)), () => card(["-loop", "1", "-framerate", String(FPS), "-i", END_TEXT ? `out/ep${EP}-end.png` : path.join(BRAND, "end-card.png")], END_CARD, "end.mp4"), () => card(["-i", path.join(BRAND, "logo-sting.mp4")], STING, "sting.mp4"), () => x("node", [path.join(here, "sound.mjs"), W, TL])];
 await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
 fs.writeFileSync(path.join(W, "list.txt"), [...SHOTS.map((s) => `s${s.id}`), "end", "sting"].map((n) => `file '${n}.mp4'`).join("\n"));
 

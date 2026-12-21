@@ -1,114 +1,224 @@
 {
-  "episode": "4-7",
-  "take": 9,
+  "episode": "8-11",
+  "take": 10,
   "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 4,
+  "maxRequests": 8,
   "characters": {
-    "mama": {
-      "name": "ماما",
+    "puck": {
       "voices": [
-        "Despina"
+        "Puck"
       ],
-      "direction": "A busy Egyptian mother in her forties, talking loudly across the house while guests are arriving. Quick, practical, affectionate. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. The lines are from four funny family stories. Line 1 is hurried. Line 2 is talking to herself. Line 3 is stressed and loud. Line 4 is relieved, then affectionate. Line 5 is a guilty whisper at night with a full mouth. Line 6 is resigned and practical.",
+      "direction": "A young lively Egyptian man with a light, high, naive cartoon voice. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting. The lines are from separate funny short cartoons. Line 1 is calling out desperately. Line 2 is a shocked gasp. Line 3 is horrified. Line 4 is curious. Line 5 is a bright idea. Line 6 is a cheeky whisper. Line 7 is a different man, a loud microbus driver shouting from a window.",
       "lines": [
         {
-          "shot": "4-1",
-          "text": "هاتوا أي حاجة نشرب فيها… إلا فناجين النِيش!"
+          "shot": "8-1",
+          "text": "يا أخويا! يا فَردِتي التانية! إنت فين؟"
         },
         {
-          "shot": "5-2",
-          "text": "أحط وَصل الغاز هنا… عشان ما يضيعش."
+          "shot": "8-3",
+          "text": "كَلِته؟!"
         },
         {
-          "shot": "5-5",
-          "text": "فين الوَصل؟ قلبت البيت كله!"
+          "shot": "8-4",
+          "text": "يعني أنا هبقى فوطة تلميع؟!"
         },
         {
-          "shot": "5-6",
-          "text": "أهو! والله البَرّاد ده هو اللي لامِم البيت."
+          "shot": "8-5",
+          "text": "وإنت لوحدك من إمتى؟"
         },
         {
-          "shot": "6-6",
-          "text": "حِتّة واحدة بس… ومن بكرة رِجيم."
+          "shot": "8-6",
+          "text": "طب ما نبقى جوز!"
         },
         {
-          "shot": "7-6",
-          "text": "النور قطع! خلاص، نعمل شاي على البوتاجاز."
+          "shot": "8-7",
+          "text": "تحت البنطلون… محدش بيشوف."
+        },
+        {
+          "shot": "11-7",
+          "text": "البنزين خِلِص يا جِدعان!"
         }
-      ],
-      "model": "gemini-2.5-flash-preview-tts"
+      ]
     },
-    "sherifa1": {
-      "name": "شريفة هانم",
+    "charon": {
       "voices": [
-        "Gacrux"
+        "Charon"
       ],
-      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is offended. Line 2 is proud and a little sad. Line 3 is hopeful and excited. Line 4 is complaining. Line 5 is calling out. Line 6 is a whispered secret. Line 7 is snobbish.",
+      "direction": "A deep-voiced, slow, streetwise Egyptian man with dry humour. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting. The lines are from separate funny short cartoons. Line 1 is tired and wise. Line 2 is matter of fact. Line 3 is dry. Line 4 is a sad memory. Line 5 is offended. Line 6 is a shy grumpy whisper. Line 7 is an angry father. Line 8 is the angry father giving up. Line 9 is extremely sleepy and slow, almost falling asleep. Line 10 is lazy and mocking. Line 11 is proud. Line 12 is very satisfied. Line 13 is kind.",
       "lines": [
         {
-          "shot": "4-2",
-          "text": "شاي؟ في بَرطَمان؟ وقدام الناس؟!"
+          "shot": "8-2",
+          "text": "ما تتعِبش نفسك… الغسّالة كَلِته."
         },
         {
-          "shot": "4-6",
-          "text": "أنا بَرّاد يا بَرطَمان. أنا بَصُبّ… ما بَشرَبش."
+          "shot": "8-3",
+          "text": "دي عادتها. تاخد اتنين… وترجّع واحد."
         },
         {
-          "shot": "5-1",
-          "text": "إيد ماما! هتعمل شاي؟ أخيرًا!"
+          "shot": "8-4",
+          "text": "لو حظك حلو."
         },
         {
-          "shot": "5-3",
-          "text": "أنا بَرّاد ولا دُرج؟! جوايا وَصل الغاز، وروشِتّة قديمة، ومُفتاح محدش عارف بتاع إيه!"
+          "shot": "8-5",
+          "text": "من العيد الكبير."
         },
         {
-          "shot": "5-5",
-          "text": "هنا! أنا هنا يا ماما!"
+          "shot": "8-6",
+          "text": "إنت مِخَطّط، وأنا سادة!"
         },
         {
-          "shot": "5-7",
-          "text": "بتاع النِيش… بس ما تقوليش لحد."
+          "shot": "8-8",
+          "text": "بس ما تقولش لحد إني لابس ألوان."
         },
         {
-          "shot": "7-2",
-          "text": "جهاز بالكهربا؟ إحنا بيت محترم!"
+          "shot": "9-1",
+          "text": "الريموت ده مش شغّال!"
+        },
+        {
+          "shot": "9-6",
+          "text": "خلاص! هاتوا بطّارية الساعة!"
+        },
+        {
+          "shot": "9-8",
+          "text": "هي… الساعة… كام؟"
+        },
+        {
+          "shot": "11-2",
+          "text": "ريّحي نفسك يا أستاذة."
+        },
+        {
+          "shot": "11-3",
+          "text": "وأنا المَطَبّ."
+        },
+        {
+          "shot": "11-4",
+          "text": "شُفتي؟ ده اسمه احترام."
+        },
+        {
+          "shot": "11-8",
+          "text": "معلش يا أستاذة."
         }
-      ],
-      "model": "gemini-2.5-flash-preview-tts"
+      ]
     },
-    "sherifa2": {
-      "name": "شريفة هانم",
+    "umbriel": {
       "voices": [
-        "Gacrux"
+        "Umbriel"
       ],
-      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is a worried whisper. Line 2 is dramatic. Line 3 is scared but vain. Line 4 is surprised and curious. Line 5 is a slow proud challenge. Line 6 is a dry joke.",
+      "direction": "A proud, dramatic Egyptian uncle in his sixties, always complaining but lovable. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting. The lines are from separate funny short cartoons. Line 1 is a loud cry of pain. Line 2 is a long complaint. Line 3 is proud. Line 4 is even more proud. Line 5 is overjoyed, suddenly young again.",
       "lines": [
         {
-          "shot": "6-1",
-          "text": "سمعتوا الصوت ده؟"
+          "shot": "9-1",
+          "text": "آه! ضهري!"
         },
         {
-          "shot": "6-2",
-          "text": "النِيش ما بيزَيّقش من غير سبب!"
+          "shot": "9-3",
+          "text": "بقالي سنة بقول! بيبدّلوا اليمين مكان الشمال… ويقولوا اتصلّح!"
         },
         {
-          "shot": "6-4",
-          "text": "حرامي! وأكيد جاي عشاني… أنا صيني أصلي!"
+          "shot": "9-4",
+          "text": "عشان أفضل جديد."
         },
         {
-          "shot": "6-7",
-          "text": "دي ماما! بتاكل إيه؟"
+          "shot": "9-5",
+          "text": "من ألفين وتسعة."
         },
         {
-          "shot": "7-5",
-          "text": "أنا هنا من سنة تسعة وتمانين من غير خَدش. وإنتي؟"
-        },
-        {
-          "shot": "7-7",
-          "text": "لأ يا بَرطَمان… دي فَصَلِت."
+          "shot": "9-7",
+          "text": "يا سلام! أنا رِجِعت شباب!"
         }
+      ]
+    },
+    "laomedeia": {
+      "voices": [
+        "Laomedeia"
       ],
-      "model": "gemini-2.5-flash-preview-tts"
+      "direction": "A cheerful, confident Egyptian woman in her thirties, a bit of a diva. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting. The lines are from separate funny short cartoons. Line 1 is urgent advice. Line 2 is curious. Line 3 is suspicious. Line 4 is a grand arrival. Line 5 is shocked. Line 6 is puzzled. Line 7 is thrilled. Line 8 is weak, exhausted and heartbroken. Line 9 is a mother calling from another room.",
+      "lines": [
+        {
+          "shot": "9-2",
+          "text": "قولهم إن البطّارية خِلصِت!"
+        },
+        {
+          "shot": "9-4",
+          "text": "ولابس كيس ليه؟"
+        },
+        {
+          "shot": "9-5",
+          "text": "من إمتى؟"
+        },
+        {
+          "shot": "10-1",
+          "text": "وسّعوا! وسّعوا! البطّيخة وصلت!"
+        },
+        {
+          "shot": "10-3",
+          "text": "من رمضان؟! ومحدش عَصَرِك؟"
+        },
+        {
+          "shot": "10-5",
+          "text": "بيدوّروا على إيه؟"
+        },
+        {
+          "shot": "10-6",
+          "text": "النور نوّر! جايين ياخدوني!"
+        },
+        {
+          "shot": "10-7",
+          "text": "خلّصوني… في قعدة واحدة."
+        },
+        {
+          "shot": "10-8",
+          "text": "حد شاف نُصّ الليمونة؟"
+        }
+      ]
+    },
+    "sulafat": {
+      "voices": [
+        "Sulafat"
+      ],
+      "direction": "An older Egyptian woman, warm, sharp and sarcastic, who has seen everything. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting. The lines are from separate funny short cartoons. Line 1 is slow and sarcastic. Line 2 is a slow sad story. Line 3 is dry. Line 4 is wise. Line 5 is a frightened funny whisper. Line 6 is a strict teacher shouting. Line 7 is proud and strict. Line 8 is tired and sad. Line 9 is amazed and overjoyed. Line 10 is a sulking joke.",
+      "lines": [
+        {
+          "shot": "10-2",
+          "text": "براحة يا اختي… ده أنا هنا من رمضان."
+        },
+        {
+          "shot": "10-4",
+          "text": "كل يوم يفتحوا الباب… يبُصّوا لي… ويقفلوا."
+        },
+        {
+          "shot": "10-5",
+          "text": "ولا حاجة. دول بيفتحوا التلاجة يفكّروا."
+        },
+        {
+          "shot": "10-7",
+          "text": "الشُهرة وِحشة يا اختي."
+        },
+        {
+          "shot": "10-8",
+          "text": "هُششش… ولا كأني هنا."
+        },
+        {
+          "shot": "11-1",
+          "text": "أحمر! أحمر يا جماعة! محدش شايفني؟!"
+        },
+        {
+          "shot": "11-3",
+          "text": "أنا القانون!"
+        },
+        {
+          "shot": "11-5",
+          "text": "عشر سنين واقفة… ومحدش وِقِف لي مرة."
+        },
+        {
+          "shot": "11-6",
+          "text": "وِقِف! وِقِف عشاني!"
+        },
+        {
+          "shot": "11-8",
+          "text": "أنا هَقلِب أصفر… من الزعل."
+        }
+      ]
     }
   }
 }

@@ -20,12 +20,12 @@ export default function (K) {
   }
   const A = new T.Group(), B = new T.Group(); roof[0].add(A, B); A.position.x = -1.02; B.position.x = 1.02;
   A.add(sock(stripes, ORG, -1, 1)); B.add(sock(plain, BLK, 1, 1.06));
-  const ea = eyes(A, { y: -0.92, z: 0.42, r: 0.36, skin: M(ORG, { roughness: 0.85 }), brow: 1.3 }), eb = eyes(B, { y: -1.0, z: 0.42, r: 0.34, skin: M(BLK, { roughness: 0.85 }), brow: 1.2, bw: 1.15 });
+  const ea = eyes(A, { y: -0.92, z: 0.42, r: 0.36, skin: M(ORG, { roughness: 0.85 }), brow: 1.3 }), eb = eyes(B, { y: -1.0, z: 0.42, r: 0.34, skin: M(BLK, { roughness: 0.85 }), brow: 1.24, bw: 0.98 });
   // a small darn on the old sock
   const patch = put(B, box(0.42, 0.36, 0.07, 0.05, 0.012, 5), M("#8c5a3c"), 0.62, -2.52, 0.47, -0.05, 0.1, 0.12); [-0.11, 0, 0.11].forEach((x) => put(patch, pill(0.013, 0.1, 0), M(CRM), x, 0.18, 0.03));
   // rope and wooden pegs
   put(roof[0], tube([[-7, 0.62, 0], [-3, 0.27, 0], [0, 0.16, 0], [3, 0.27, 0], [7, 0.62, 0]], 0.045, 0.006, 160, 9), M("#d9c39a"));
-  const wood = M("#c08a4e"); [[A, -0.3], [A, 0.3], [B, -0.3], [B, 0.3]].forEach(([q, x]) => { const g = new T.Group(); g.position.set(x, 0.12, 0.42); q.add(g); [-1, 1].forEach((k) => put(g, box(0.09, 0.6, 0.1, 0.035, 0.006, 6), wood, k * 0.05, 0, 0, 0, 0, k * 0.07)); put(g, cyl(0.035, 0.035, 0.2, 0.002), M("#8d8d92", { metalness: 0.5, roughness: 0.4 }), 0, 0.05, 0.03, 0, 0, Math.PI / 2); });
+  const wood = M("#c08a4e"); [[A, -0.3], [A, 0.3], [B, -0.3], [B, 0.3]].forEach(([q, x]) => { const g = new T.Group(); g.position.set(x, 0.14, 0.66); q.add(g); [-1, 1].forEach((k) => put(g, box(0.09, 0.6, 0.1, 0.035, 0.006, 6), wood, k * 0.05, 0, 0, 0, 0, k * 0.07)); put(g, cyl(0.035, 0.035, 0.2, 0.002), M("#8d8d92", { metalness: 0.5, roughness: 0.4 }), 0, 0.05, 0.03, 0, 0, Math.PI / 2); });
   // other washing further along
   put(roof[1], box(2.1, 2.9, 0.12, 0.05, 0.05, 1.1), M("#e7ddc6"), -4.5, -1.2, -1.4, 0, 0.12, 0.02); put(roof[1], box(1.9, 2.3, 0.12, 0.05, 0.05, 1.2), M("#c9584a"), 4.3, -0.9, -1.6, 0, -0.1, -0.02);
   // sky, city, dishes, water tank
@@ -44,8 +44,8 @@ export default function (K) {
   const S1 = put(D, ball(1.02, 0.05, 1.6), M("#ffffff", { map: half, roughness: 0.85 }), -0.62, 0, 0); S1.scale.set(0.95, 0.94, 0.9); S1.rotation.z = 0.5;
   const S2 = put(D, ball(1.06, 0.05, 1.6), M(BLK, { roughness: 0.85 }), 0.62, 0.03, 0.02); S2.scale.set(0.97, 0.96, 0.9);
   const wrap = put(D, clay(new T.TorusGeometry(0.9, 0.17, 20, 80), 0.025, 4), M(ORG, { roughness: 0.85 }), 0.02, 0, 0, 0, Math.PI / 2, 0); wrap.scale.set(0.92, 1.02, 1.3);
-  const da = eyes(D, { x: -0.76, y: 0.16, z: 0.8, r: 0.3, skin: M(ORG, { roughness: 0.85 }), ry: -0.12 }), db = eyes(D, { x: 0.8, y: 0.18, z: 0.82, r: 0.29, skin: M(BLK, { roughness: 0.85 }), ry: 0.12, bw: 1.15 });
-  const oak = M("#a8693a"), oak2 = M("#8b5229"); put(draw[0], box(8, 0.3, 6, 0.08, 0.03, 1), oak2, 0, -0.92, 0); put(draw[0], box(8, 1.25, 0.4, 0.1, 0.03, 1), oak, 0, -1.35, 2.3); put(draw[0], cyl(0.26, 0.3, 0.4), M("#e8c56b"), 0, -1.35, 2.62, Math.PI / 2);
+  const da = eyes(D, { x: -0.76, y: 0.16, z: 0.8, r: 0.3, skin: M(ORG, { roughness: 0.85 }), ry: -0.12 }), db = eyes(D, { x: 0.8, y: 0.18, z: 0.82, r: 0.29, skin: M(BLK, { roughness: 0.85 }), ry: 0.12, bw: 0.98 });
+  const oak = M("#a8693a"), oak2 = M("#8b5229"); put(draw[0], box(8, 0.3, 6, 0.08, 0.03, 1), oak2, 0, -0.92, 0); put(draw[0], box(8, 1.25, 0.4, 0.1, 0.03, 1), oak, 0, -1.35, 2.3); put(draw[0], box(8.4, 7, 0.3, 0.1, 0.03, 1), oak2, 0, -5.6, 2.2); put(draw[0], cyl(0.26, 0.3, 0.4), M("#e8c56b"), 0, -1.35, 2.62, Math.PI / 2);
   put(draw[1], box(9, 7, 0.4, 0.1, 0.05, 0.8), oak2, 0, 2.4, -3); [[-2.6, "#7d9bb5"], [2.7, "#c9584a"], [-1.6, "#e7ddc6"], [1.3, "#5b8f6a"]].forEach(([x, c], i) => { const q = put(draw[1], ball(0.78, 0.05, 2), M(c, { roughness: 0.85 }), x, -0.1 + (i > 1 ? 0.1 : 0), -1.5 - (i > 1 ? 0.6 : 0)); q.scale.y = 0.85; });
   const on = (roofOn) => { roof.forEach((g) => (g.visible = roofOn)); draw.forEach((g) => (g.visible = !roofOn)); };
   const sway = (g, t, v, s) => { g.rotation.z = Math.sin(t * 1.5 + s) * 0.035 + v * Math.sin(t * 19) * 0.045; g.rotation.x = Math.sin(t * 1.1 + s * 2) * 0.03; g.scale.set(1 - v * 0.03, 1 + v * 0.05, 1); };
@@ -59,6 +59,7 @@ export default function (K) {
     5: { cam: Rr, act: line(() => ({ lx: 0.9, sad: 0.4 }), (t) => ({ lx: t < 1.9 ? -0.8 : 0.2, ly: t < 1.9 ? 0 : -0.5, lid: 0.55, sad: 0.5 })) },
     6: { cam: two, act: line((t) => ({ lx: 0.9, brow: 0.5, lid: 0 }), (t) => ({ lx: -0.9, ly: t > 2 ? -0.4 : 0, lid: 0.2, angry: 0.5, tilt: 0.6 })) },
     7: { cam: L, act: line((t) => ({ lx: t < 1.6 ? 0.9 : 0, lid: 0.45, tilt: 0.9, low: 0.3 }), () => ({ lx: -0.8, lid: 0.15 })) },
-    8: { blur: 7, cam: { p: [0, 2.1, 9.4], at: [0, -0.2, 0], to: { p: [0, 1.9, 8.6], at: [0, -0.15, 0] } }, act: (t, v) => { on(false); const b = v.black || 0; D.scale.set(1 - b * 0.02, 1 + b * 0.05, 1); D.rotation.z = Math.sin(t * 2) * 0.015; da.set({ lx: 0.6, ly: 0.05, low: 0.55, lid: Math.max(0.25, blink(t, 2)), brow: 0.4 }); db.set({ lx: t < 1.2 ? -0.7 : 0, ly: 0.05, lid: Math.max(0.4, blink(t, 5)), brow: b * 0.3, tilt: 0.5 }); } },
+    8: { blur: 7, cam: { p: [0, 2.9, 15], at: [0, -0.35, 0], to: { p: [0, 2.7, 14], at: [0, -0.3, 0] } }, act: (t, v) => { on(false); const b = v.black || 0; D.scale.set(1 - b * 0.02, 1 + b * 0.05, 1); D.rotation.z = Math.sin(t * 2) * 0.015; da.set({ lx: 0.6, ly: 0.05, low: 0.55, lid: Math.max(0.25, blink(t, 2)), brow: 0.4 }); db.set({ lx: t < 1.2 ? -0.7 : 0, ly: 0.05, lid: Math.max(0.4, blink(t, 5)), brow: b * 0.3, tilt: 0.5 }); } },
   } };
 }
+export const ep = {};

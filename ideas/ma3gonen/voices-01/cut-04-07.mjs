@@ -1,0 +1,19 @@
+// Cuts the long recordings of episodes 4 to 7 into lines (times read from the silences). Run from the repo root.
+import { execFile } from "node:child_process"; import fs from "node:fs"; import { promisify } from "node:util";
+const x = promisify(execFile), V = "outputs/ma3gonen/voices-ep04-07", F = { b: "take-8/bartaman-Algenib", c: "take-8/cookie-Leda", g: "take-8/guest-Aoede", a: "take-8/airfryer-Zephyr", m: "take-9/mama-Despina", s: "take-9/sherifa1-Gacrux", t: "take-9/sherifa2-Gacrux" };
+const L = {
+  "04/01a-mama": ["m", [0.14, 2.56]], "04/01b-bartaman": ["b", [0.27, 0.98], [1.65, 2.05]], "04/02-sherifa": ["s", [0.22, 0.94], [1.34, 2.3], [2.88, 4.04]], "04/03a-guest": ["g", [0.23, 0.76], [0.97, 2.58]], "04/03b-bartaman": ["b", [2.95, 3.7]], "04/04-bartaman": ["b", [4.54, 6], [6.77, 7.92]], "04/05a-cookie": ["c", [0.32, 1.26]], "04/05b-bartaman": ["b", [8.89, 9.54], [10.1, 11.4]], "04/06a-bartaman": ["b", [12.37, 13.44]], "04/06b-sherifa": ["s", [6.18, 7.96], [8.46, 9.36], [9.78, 10.66]],
+  "05/01-sherifa": ["s", [12.8, 13.52], [14.06, 15.06], [15.52, 16.24]], "05/02-mama": ["m", [4.82, 6.04], [6.26, 7.04]], "05/03-sherifa": ["s", [18.3, 19.2], [19.48, 20.22], [20.7, 22.14], [22.56, 23.84], [24.24, 26.44]], "05/04a-cookie": ["c", [1.96, 2.88], [3.12, 5.06]], "05/04b-bartaman": ["b", [14.46, 16.1]], "05/05a-mama": ["m", [9.06, 9.8], [10.04, 10.88]], "05/05b-sherifa": ["s", [28.32, 28.9], [29.38, 30.36]], "05/06-mama": ["m", [12.94, 15.36]], "05/07a-cookie": ["c", [5.81, 7.24]], "05/07b-sherifa": ["s", [32.18, 33.4], [33.68, 35.08]],
+  "06/01-sherifa": ["t", [0.22, 1.52]], "06/02a-bartaman": ["b", [17.09, 18.32]], "06/02b-sherifa": ["t", [3.84, 6.64]], "06/03-cookie": ["c", [8.03, 8.76], [8.92, 10.66]], "06/04-sherifa": ["t", [8.68, 9.5], [9.98, 11.44], [11.84, 12.96]], "06/05-bartaman": ["b", [19.43, 20.06], [20.92, 22.36]], "06/06-mama": ["m", [17.28, 19.18]], "06/07-sherifa": ["t", [15.14, 15.84], [16.24, 17.04]], "06/08-cookie": ["c", [11.47, 12.36], [12.69, 13.58]],
+  "07/01-cookie": ["c", [14.38, 18.56]], "07/02-sherifa": ["s", [36.84, 38.08], [38.66, 39.78]], "07/03a-airfryer": ["a", [0.13, 1.52], [2.04, 2.84]], "07/03b-bartaman": ["b", [23.49, 24.26]], "07/03c-airfryer": ["a", [3.56, 3.71]], "07/04a-cookie": ["c", [19.37, 20.56]], "07/04b-airfryer": ["a", [4.44, 4.65]], "07/05a-sherifa": ["t", [19.22, 22.62], [23.06, 23.64]], "07/05b-airfryer": ["a", [5.38, 5.96], [6.56, 7.3]], "07/06-mama": ["m", [21.16, 23.78]], "07/07a-bartaman": ["b", [25.59, 26.4]], "07/07b-sherifa": ["t", [25.76, 26.94], [27.3, 28.16]],
+};
+const FX = ",asetrate=24000*1.03,aresample=24000,highpass=f=230,aecho=0.8:0.6:9:0.42,tremolo=f=42:d=0.22";
+const PAUSE = 0.26; // silence kept between the parts of one line
+const jobs = Object.entries(L).map(([n, [k, ...r]]) => async () => {
+  const [ep, name] = n.split("/"), out = `outputs/ma3gonen/episode-${ep}/voices/lines/${name}.wav`; fs.mkdirSync(`outputs/ma3gonen/episode-${ep}/voices/lines`, { recursive: true });
+  const f = r.map(([a, b], i) => `[0:a]atrim=${Math.max(0, a - 0.05)}:${b + 0.09},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,areverse,afade=t=in:d=0.04,areverse${/03c|04b-air/.test(n) ? ",atempo=0.62" : ""},apad=pad_dur=${i < r.length - 1 ? PAUSE - 0.14 : 0.02}[p${i}]`);
+  await x("ffmpeg", ["-y", "-loglevel", "error", "-i", `${V}/${F[k]}.wav`, "-filter_complex", `${f.join(";")};${r.map((_, i) => `[p${i}]`).join("")}concat=n=${r.length}:v=0:a=1${k === "a" ? FX : ""}`, out]);
+  return [n, (await x("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out])).stdout.trim()];
+});
+const res = []; await Promise.all([1, 2, 3, 4, 5, 6].map(async () => { while (jobs.length) res.push(await jobs.shift()()); }));
+console.log(res.sort().map(([n, d]) => `${n} ${Number(d).toFixed(2)}`).join("\n"));
