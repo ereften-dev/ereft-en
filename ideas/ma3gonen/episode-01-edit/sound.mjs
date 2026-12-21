@@ -1,7 +1,8 @@
 // Music and effects made in code (no outside files, no rights issues). Writes music.wav and sfx.wav, 48 kHz stereo.
 import fs from "node:fs";
 import path from "node:path";
-import { SHOTS, STORY, TOTAL, END_CARD } from "./timeline.mjs";
+const TL = await import(process.argv[3] || "./timeline.mjs"); // file URL of another episode's timeline
+const { SHOTS, STORY, TOTAL, END_CARD } = TL;
 const SR = 48000, N = Math.ceil((TOTAL + 0.5) * SR);
 let seed = 7;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
@@ -28,11 +29,30 @@ const S = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 const at = (id, x = 0) => S[id].start + x, end = (id) => S[id].start + S[id].dur;
 const music = track(), sfx = track();
 
+const beat = 60 / 104, walk = [38, 45, 43, 45, 39, 46, 43, 42], mel = [62, 0, 66, 67, 69, 0, 67, 66, 63, 0, 66, 63, 62, 0, 0, 0, 69, 0, 70, 69, 67, 0, 66, 67, 66, 63, 62, 0, 62, 0, 0, 0];
+function walkOn(from, to) {
+  for (let i = 0, t = from; t < to; i++, t += beat / 2) {
+    if (i % 2 === 0) put(music, pluck(walk[(i / 2) % 8], 0.9, 0.3), t, 0.62, -0.15);
+    else put(music, noise(0.05, (x) => Math.exp(-90 * x), 0.7, 0.3), t, 0.1, 0.35);
+    if (mel[i % 32]) put(music, pluck(mel[i % 32], 1.1, 0.55), t + 0.004, 0.32, 0.2);
+  }
+}
+const MOOD = {
+  walk: walkOn,
+  night: (a, b) => { [50, 57, 62].forEach((m, i) => put(music, pad(m, b - a + 0.4, 0.06), a, 1, (i - 1) * 0.3)); [69, 0, 66, 67, 0, 62, 0, 0].forEach((m, i, l) => { for (let t = a + 0.6 + i * 0.95; m && t < b - 0.3; t += l.length * 0.95) put(music, bell(hz(m), 2.2, 0.06), t, 1, 0.25); }); },
+  sad: (a, b) => [62, 60, 58, 57, 50].forEach((m, i) => { if (a + i * 0.8 < b) put(music, pluck(m, 2, 0.35), a + i * 0.8, 0.5, 0.1); }),
+  hope: (a, b) => { [50, 57, 62, 66].forEach((m, i) => put(music, pad(m, b - a + 0.5, 0.07), a, 1, (i - 1.5) * 0.3)); [62, 66, 69, 74, 78].forEach((m, i) => put(music, bell(hz(m), 2, 0.06), a + 0.1 + i * 0.3, 1, 0.3 - i * 0.12)); },
+  tender: (a, b) => { [50, 57, 62, 65].forEach((m, i) => put(music, pad(m, b - a + 0.5, 0.06), a, 1, (i - 1.5) * 0.3)); [69, 65, 67, 64, 0, 65, 69, 74].forEach((m, i) => { const t = a + 0.3 + i * 1.15; if (m && t < b) put(music, bell(hz(m), 2.4, 0.06), t, 1, 0.2); }); },
+};
+const endHit = () => [38, 50, 57, 62, 66, 69].forEach((m, i) => put(music, pluck(m, 2.4, 0.5), STORY + END_CARD - 0.25 + i * 0.03, 0.45, (i - 3) * 0.15));
+if (TL.SCORE) {
+  for (const [mood, s1, o1, s2, o2] of TL.SCORE) MOOD[mood](at(s1, o1), s2 === "end" ? STORY + END_CARD - 0.4 : at(s2, o2));
+  endHit();
+} else {
 // 1 night hush
 put(music, pad(50, at(2) + 0.8, 0.1), 0);
 [[0.55, 74], [2.2, 69], [3.55, 75]].forEach(([t, m]) => put(music, bell(hz(m), 1.8, 0.07), t, 1, 0.3));
 // 2-6 playful walk in D hijaz, 104 bpm, stops dead at the doorbell
-const beat = 60 / 104, walk = [38, 45, 43, 45, 39, 46, 43, 42], mel = [62, 0, 66, 67, 69, 0, 67, 66, 63, 0, 66, 63, 62, 0, 0, 0, 69, 0, 70, 69, 67, 0, 66, 67, 66, 63, 62, 0, 62, 0, 0, 0];
 for (let i = 0, t = at(2); t < at(7) - 0.12; i++, t += beat / 2) {
   if (i % 2 === 0) put(music, pluck(walk[(i / 2) % 8], 0.9, 0.3), t, 0.62, -0.15);
   else put(music, noise(0.05, (x) => Math.exp(-90 * x), 0.7, 0.3), t, 0.1, 0.35);
@@ -53,10 +73,11 @@ for (let i = 0, t = at(13, 3.3); t < STORY + END_CARD - 0.4; i++, t += beat / 2)
   if (mel[i % 32]) put(music, pluck(mel[i % 32], 1.1, 0.55), t, 0.34, 0.2);
 }
 [38, 50, 57, 62, 66, 69].forEach((m, i) => put(music, pluck(m, 2.4, 0.5), STORY + END_CARD - 0.25 + i * 0.03, 0.45, (i - 3) * 0.15));
+}
 
 // effects
 const night = (a, b) => { for (let t = a; t < b - 0.4; t += 0.62 + rnd() * 0.09) for (let k = 0; k < 3; k++) put(sfx, make(0.035, (x) => 0.022 * Math.sin(6.2832 * 4300 * x) * Math.sin((3.1416 * x) / 0.035)), t + k * 0.055, 1, 0.6); };
-night(0, end(1)); night(at(12), end(13));
+for (const [a, b] of TL.NIGHTS || [[1, 1], [12, 13]]) night(at(a), end(b));
 const FX = {
   blink: (t) => [0, 0.09].forEach((d) => put(sfx, make(0.06, (x) => 0.25 * Math.sin(6.2832 * (900 + 5000 * x) * x) * Math.exp(-55 * x)), t + d)),
   drip: (t) => put(sfx, make(0.16, (x) => 0.3 * Math.sin(6.2832 * (700 * x + 5200 * x * x)) * Math.exp(-26 * x) * Math.min(1, x * 300)), t, 1, 0.2),
@@ -69,6 +90,7 @@ const FX = {
   shimmer: (t) => { for (let k = 0; k < 16; k++) put(sfx, bell(2100 + 170 * k + rnd() * 80, 0.9, 0.022), t + k * 0.11, 1, 0.7 - k * 0.09); },
   paper: (t) => { for (let k = 0; k < 9; k++) put(sfx, noise(0.07, (x) => 0.3 * Math.exp(-50 * x), 0.75, 0.25), t + k * 0.055 + rnd() * 0.02, 0.5 + 0.4 * Math.abs(rnd()), 0.2); },
   thunk: (t) => { put(sfx, make(0.3, (x) => 0.65 * Math.sin(6.2832 * (95 - 70 * x) * x) * Math.exp(-17 * x)), t); put(sfx, noise(0.08, (x) => 0.5 * Math.exp(-55 * x), 0.25), t); [1900, 2350].forEach((f, i) => put(sfx, bell(f, 0.4, 0.05), t + 0.03 + i * 0.05)); },
+  fall: (t) => put(sfx, make(0.7, (x) => 0.2 * Math.sin(6.2832 * (420 * x - 210 * x * x)) * Math.exp(-3 * x) * Math.min(1, x * 80)), t),
   clink: (t) => [2900, 3650].forEach((f, i) => put(sfx, bell(f, 0.7, 0.09), t + i * 0.13, 1, 0.3 - i * 0.6)),
 };
 for (const s of SHOTS) for (const [n, t] of s.sfx) FX[n](s.start + t);
