@@ -93,6 +93,8 @@
 12. Night, blue moonlight. Bartaman stands outside the cabinet glass, Sherifa inside; they look at each other. Still two-shot.
 13. Sherifa straightens up and adjusts her lid; Cookie pops up from the bottom of the frame. Slow push-in.
 
+**قبل أي لقطة:** اقرا قواعد الثبات في [test-01/README.md](test-01/README.md) (صورة بداية ونهاية لكل لقطة، ومن غير كلمة mouth في وصف الحركة).
+
 ## الكريدت
 
 | الخطوة | كريدت |
