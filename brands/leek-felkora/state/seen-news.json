@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:rss-shorouk-sport:https://www.shorouknews.com/news/view.aspx?cdate=21122026&id=e08e090b-1b44-491f-9833-77fac8eab214",
     "rss:rss-shorouk-sport:https://www.shorouknews.com/news/view.aspx?cdate=21122026&id=4ed6521f-1ea5-436c-818d-28df5463c523",
     "rss:rss-youm7-sport:https://www.youm7.com/story/2026/12/21/مباريات-الجولة-12-فى-الدوري-الزمالك-أمام-الطلائع-والأهلي-يصطدم/7660532",
     "rss:rss-masrawy-worldsport:https://www.masrawy.com/sports/sports-arab-international/details/2026/12/20/3096904/%D8%A7%D9%84%D9%86%D8%B5%D8%B1-%D9%8A%D8%AA%D8%AE%D8%B7%D9%8A-%D8%A7%D9%84%D8%AE%D9%84%D9%88%D8%",
@@ -22,6 +23,7 @@
     "rss:rss-skynews-sport:6-1912286"
   ],
   "recentHeadlines": [
+    "ميسي يخطف الأضواء في ليلة اعتزال تيفيز بثلاثية تاريخية",
     "رسميًا.. غلق ملعب استاد القاهرة لمدة 35 يومًا بسبب الصيانة",
     "مباريات الجولة 12 في الدوري.. الزمالك أمام الطلائع والأهلي يصطدم بسيراميكا",
     "النصر يهزم الخلود ويصعد لنهائي السوبر السعودي",
@@ -43,5 +45,5 @@
     "الترجي يحقق فوزاً مثيراً بسبعة أهداف أمام بترو أتلتيكو",
     "الهلال يوقف انتصارات بيراميدز بهدف لمثله بدوري أبطال إفريقيا"
   ],
-  "lastRunAt": "2026-12-21T09:02:06.832Z"
+  "lastRunAt": "2026-12-21T11:01:00.824Z"
 }
