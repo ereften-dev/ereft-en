@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:rss-rt-sport:https://rtarabic.com/sport/1866208-%D8%A7%D9%84%D9%87%D9%84%D8%A7%D9%84-%D9%8A%D9%83%D8%AA%D8%B3%D8%AD-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6-%D8%A8%D8%B1%D8%A8%D8%A7%D8%B9%D9%8A%D8%",
     "rss:rss-masrawy-sport:https://www.masrawy.com/sports/sports_news/details/2026/12/21/3097310/%D9%83%D8%A7%D9%81-%D9%8A%D8%B9%D9%84%D9%86-%D8%B7%D8%A7%D9%82%D9%85-%D8%AA%D8%AD%D9%83%D9%8A%D9%85-%D8%B3%D9%",
     "rss:rss-shorouk-sport:https://www.shorouknews.com/news/view.aspx?cdate=21122026&id=0ad3b609-9514-4aa8-87b8-b1ebf4a40ecd",
     "rss:rss-shorouk-sport:https://www.shorouknews.com/news/view.aspx?cdate=21122026&id=e08e090b-1b44-491f-9833-77fac8eab214",
@@ -25,6 +26,7 @@
     "rss:rss-skynews-sport:6-1912286"
   ],
   "recentHeadlines": [
+    "الهلال يكتسح الرياض برباعية وينفرد بصدارة دوري روشن",
     "كاف يعلن طاقم تحكيم سنغالي لمباراة الزمالك ويانج أفريكانز",
     "عيسى سي يدير مباراة الزمالك ويانج أفريكانز بدوري الأبطال",
     "ميسي يخطف الأضواء في ليلة اعتزال تيفيز بثلاثية تاريخية",
@@ -49,5 +51,5 @@
     "الترجي يحقق فوزاً مثيراً بسبعة أهداف أمام بترو أتلتيكو",
     "الهلال يوقف انتصارات بيراميدز بهدف لمثله بدوري أبطال إفريقيا"
   ],
-  "lastRunAt": "2026-12-21T16:12:37.869Z"
+  "lastRunAt": "2026-12-21T18:24:41.976Z"
 }
