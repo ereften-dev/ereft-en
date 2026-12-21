@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Clay air fryer for «معجونين» episode 7: same eyes and brows as the other characters. Drawn at (0,0,0), stands on y = 0.
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+const W = 720, H = 1280;
+const r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(2); r.setSize(W, H); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = T.VSMShadowMap;
+r.toneMapping = T.ACESFilmicToneMapping; r.outputColorSpace = T.SRGBColorSpace;
+document.body.append(r.domElement);
+const s = new T.Scene(), cam = new T.PerspectiveCamera(24, W / H, 0.1, 100);
+// small value noise for hand-pressed clay
+const hash = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n); };
+const sm = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+function noise(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = sm(x - X), v = sm(y - Y), w = sm(z - Z), h = (a, b, c) => hash(X + a, Y + b, Z + c);
+  return mix(mix(mix(h(0, 0, 0), h(1, 0, 0), u), mix(h(0, 1, 0), h(1, 1, 0), u), v), mix(mix(h(0, 0, 1), h(1, 0, 1), u), mix(h(0, 1, 1), h(1, 1, 1), u), v), w) * 2 - 1; }
+function clay(g, amp = 0.012, f = 3) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), d = amp * (noise(x * f + 5, y * f, z * f) + 0.45 * noise(x * f * 2.7, y * f * 2.7 + 9, z * f * 2.7)); p.setXYZ(i, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d); } g.computeVertexNormals(); return g; }
+// fingerprints: soft curved ridges in a bump picture
+const bc = document.createElement("canvas"); bc.width = bc.height = 1024; const b = bc.getContext("2d"); b.fillStyle = "#808080"; b.fillRect(0, 0, 1024, 1024);
+let sd = 3; const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+for (let i = 0; i < 9000; i++) { b.fillStyle = `rgba(${R() > 0.5 ? 255 : 0},${R() > 0.5 ? 255 : 0},128,.035)`; b.beginPath(); b.arc(R() * 1024, R() * 1024, 1 + R() * 9, 0, 7); b.fill(); }
+for (let i = 0; i < 26; i++) { const x = R() * 1024, y = R() * 1024, a = R() * 6; b.save(); b.translate(x, y); b.rotate(a); b.scale(1, 1.5); b.beginPath(); b.arc(0, 0, 46, 0, 7); b.clip(); for (let k = 3; k < 60; k += 6) { b.strokeStyle = "rgba(40,40,40,.28)"; b.lineWidth = 2; b.beginPath(); b.arc(6, 14, k, 0, 7); b.stroke(); } b.restore(); }
+const bump = new T.CanvasTexture(bc); bump.wrapS = bump.wrapT = T.RepeatWrapping;
+const M = (color, o = {}) => new T.MeshPhysicalMaterial({ color, roughness: 0.66, bumpMap: bump, bumpScale: 4.5, clearcoat: 0.1, clearcoatRoughness: 0.5, sheen: 0.25, sheenRoughness: 0.6, ...o });
+const RED = M("#8e2c20"), DARK = M("#2b1f22"), CREAM = M("#e8d9bd"), WHITE = M("#efe9dd", { roughness: 0.35, bumpScale: 0.4 }), PUP = M("#2a1712", { roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.15, bumpScale: 0.2 }), BROW = M("#3a2218");
+const g = new T.Group(); s.add(g);
+const add = (geo, m, x, y, z, parent = g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
+// body: rounded, a little narrower at the top
+const body = new RoundedBoxGeometry(2, 2.86, 1.9, 24, 0.5); { const p = body.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 - 0.075 * (p.getY(i) / 1.43); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } }
+add(clay(body, 0.034, 2.1), RED, 0, 1.46, 0);
+add(clay(new RoundedBoxGeometry(1.52, 0.98, 0.3, 14, 0.13), 0.013, 3), DARK, 0, 0.74, 0.93);
+add(clay(new RoundedBoxGeometry(1.4, 0.86, 0.2, 14, 0.1), 0.012, 3), RED, 0, 0.74, 1.04);
+const hd = add(clay(new T.CapsuleGeometry(0.115, 0.62, 12, 28), 0.012, 5), CREAM, 0, 0.8, 1.32); hd.rotation.z = Math.PI / 2;
+[-0.27, 0.27].forEach((x) => { const q = add(clay(new T.CapsuleGeometry(0.075, 0.16, 8, 20), 0.006, 6), CREAM, x, 0.8, 1.2); q.rotation.x = Math.PI / 2; });
+add(clay(new T.CylinderGeometry(0.3, 0.36, 0.16, 48, 4), 0.012, 4), DARK, 0, 2.93, 0);
+add(clay(new T.SphereGeometry(0.17, 40, 30), 0.01, 5), CREAM, 0, 3.06, 0);
+[-0.62, 0.62].forEach((x) => add(clay(new T.CylinderGeometry(0.17, 0.2, 0.12, 30), 0.008, 5), DARK, x, 0.05, 0.55));
+// light panel
+const lc = document.createElement("canvas"); lc.width = 512; lc.height = 176; const L = lc.getContext("2d"), led = new T.CanvasTexture(lc); led.colorSpace = T.SRGBColorSpace;
+function panel(on) { L.fillStyle = on ? "#0e1b1c" : "#120f10"; L.fillRect(0, 0, 512, 176); if (on > 0) { L.globalAlpha = on; L.fillStyle = "#ffb84a"; L.shadowColor = "#ff8a1e"; L.shadowBlur = 26; for (let i = 0; i < 5; i++) { L.beginPath(); L.arc(76 + i * 90, 88, i === 2 ? 34 : 23, 0, 7); L.fill(); } L.globalAlpha = 1; L.shadowBlur = 0; } led.needsUpdate = true; }
+add(clay(new RoundedBoxGeometry(1.06, 0.4, 0.16, 10, 0.08), 0.008, 4), DARK, 0, 2.56, 0.84).rotation.x = -0.075;
+const lm = new T.MeshStandardMaterial({ map: led, emissiveMap: led, emissive: "#ffffff", emissiveIntensity: 1.5, roughness: 0.3 });
+const pl = add(new T.PlaneGeometry(0.88, 0.27), lm, 0, 2.56, 0.945); pl.rotation.x = -0.075; pl.castShadow = false;
+// eyes
+const eyes = [-1, 1].map((k) => {
+  const e = new T.Group(); e.position.set(k * 0.335, 1.83, 0.83); g.add(e);
+  add(clay(new T.SphereGeometry(0.335, 60, 44), 0.004, 5), WHITE, 0, 0, 0, e);
+  const look = new T.Group(); e.add(look);
+  const p = add(new T.SphereGeometry(0.16, 40, 30), PUP, 0, 0, 0.292, look); p.scale.z = 0.36;
+  const h = add(new T.SphereGeometry(0.036, 20, 16), new T.MeshBasicMaterial({ color: "#fff" }), -0.05, 0.062, 0.345, look); h.castShadow = false; h.scale.z = 0.4;
+  const lid = (a) => { const o = add(clay(new T.SphereGeometry(0.36, 60, 40, 0, Math.PI * 2, 0, Math.PI / 2), 0.005, 5), RED, 0, 0, 0, e); o.material.side = T.DoubleSide; return o; };
+  const up = lid(), lo = lid();
+  const c = new T.CatmullRomCurve3([[-0.24, -0.03, 0], [-0.08, 0.04, 0.03], [0.1, 0.045, 0.03], [0.25, -0.02, 0]].map((v) => new T.Vector3(...v)));
+  const bg = new T.Group(); bg.position.set(k * 0.37, 2.2, 1.0); g.add(bg);
+  const br = add(clay(new T.TubeGeometry(c, 40, 0.062, 18), 0.006, 7), BROW, 0, 0, 0, bg);
+  [[-0.24, -0.03, 0], [0.25, -0.02, 0]].forEach((v) => add(new T.SphereGeometry(0.063, 20, 16), BROW, ...v, bg));
+  return { look, up, lo, bg, k };
+});
+// light: warm window on the left, soft fill from the room
+const pm = new T.PMREMGenerator(r); let envNight, envDay;
+const sun = new T.DirectionalLight("#ffdca8", 2.7); sun.position.set(-3.4, 7.4, 5.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 9; sun.shadow.blurSamples = 25; Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 5, bottom: -2 }); sun.shadow.bias = -0.0006; s.add(sun);
+const hemi = new T.HemisphereLight("#fff1d8", "#a98a66", 0.75); s.add(hemi);
+const env = (a, c, d) => { const q = new T.Scene(); const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; const x = cv.getContext("2d"); const l = x.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, a); l.addColorStop(0.5, c); l.addColorStop(1, d); x.fillStyle = l; x.fillRect(0, 0, 512, 256); x.fillStyle = "#fffbe8"; x.filter = "blur(6px)"; x.fillRect(150, 60, 46, 62); const t = new T.CanvasTexture(cv); t.mapping = T.EquirectangularReflectionMapping; t.colorSpace = T.SRGBColorSpace; return pm.fromEquirectangular(t).texture; };
+s.environment = env("#cdb48c", "#b79a70", "#8a6a48"); s.environmentIntensity = 0.75;
+const ground = add(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: 0.3, color: "#3a2410" }), 0, 0, 0, s); ground.rotation.x = -Math.PI / 2; ground.castShadow = false;
+// contact shadow
+const kc = document.createElement("canvas"); kc.width = kc.height = 256; const kx = kc.getContext("2d"), kg = kx.createRadialGradient(128, 128, 60, 128, 128, 128); kg.addColorStop(0, "rgba(35,20,10,.85)"); kg.addColorStop(1, "rgba(35,20,10,0)"); kx.fillStyle = kg; kx.fillRect(0, 0, 256, 256);
+const ks = new T.Mesh(new T.PlaneGeometry(2.7, 2.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(kc), transparent: true, depthWrite: false })); ks.rotation.x = -Math.PI / 2; ks.position.set(0.05, 0.004, 0.05); s.add(ks);
+// the camera of clip 5: the fryer stands where the tin stands
+window.place = (o) => { cam.fov = o.fov; cam.updateProjectionMatrix(); cam.position.set(o.x, o.y, o.z); cam.lookAt(o.x, o.ty, 0); if (o.ry != null) g.rotation.y = o.ry; };
+window.pose = (p) => { const { lx = 0, ly = 0, lid = 0.25, low = 0, brow = 0, tilt = 0, led: on = 1, bob = 0, lean = 0, j = 0 } = p;
+  eyes.forEach((e) => { e.look.rotation.set(-ly * 0.62, lx * 0.62, 0); e.up.rotation.x = -1.15 + lid * 1.62; e.lo.rotation.x = Math.PI + 1.15 - low * 0.9; e.lo.visible = low > 0.02; e.bg.position.y = 2.2 + brow * 0.15 + (e.k > 0 ? tilt * 0.12 : 0); e.bg.rotation.z = -e.k * (p.angry || 0) * 0.35 * -1; });
+  g.scale.set(1 - bob * 0.5, 1 + bob, 1 - bob * 0.5); g.rotation.z = lean; g.position.x = j; panel(on); r.render(s, cam); };
+window.shot = () => r.domElement.toDataURL("image/png");
+window.ready = true;
+</script>

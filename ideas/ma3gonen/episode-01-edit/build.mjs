@@ -31,7 +31,7 @@ const V = `fps=${FPS},scale=1080:1920:flags=lanczos,setsar=1`;
 async function shot(s) {
   const inputs = [], f = [];
   s.parts.forEach(([clip, a, b, k = 1, hold = 0, o = {}], i) => {
-    inputs.push("-ss", String(a), "-t", String(b - a), "-i", path.join(CLIPS, `shot-${String(clip).padStart(2, "0")}.mp4`));
+    inputs.push("-ss", String(a), "-t", String(b - a), "-i", /^\d+$/.test(clip) ? path.join(CLIPS, `shot-${String(clip).padStart(2, "0")}.mp4`) : path.join(root, `outputs/ma3gonen/new-shots/${clip}.mp4`));
     f.push(`[${i}:v]${o.rev ? "reverse," : ""}${o.z ? `crop=iw/${o.z}:ih/${o.z}:iw*${o.x}-ow/2:ih*${o.y}-oh/2,` : ""}setpts=(PTS-STARTPTS)*${k},${V}${hold ? `,tpad=start_mode=clone:start_duration=${hold}` : ""}[p${i}]`);
   });
   let n = s.parts.length;
