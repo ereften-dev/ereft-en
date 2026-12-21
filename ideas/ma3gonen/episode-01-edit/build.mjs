@@ -23,7 +23,7 @@ const { run } = await import(pathToFileURL(path.join(cwd, "lib.mjs")).href);
 await run([
   ...caps.map((c) => [c.png, 1080, 330, `const T=${JSON.stringify(c.text)};let z=78;ctx.font='800 '+z+'px Baloo';const w=ctx.measureText(T).width;if(w>880)z=Math.floor(z*880/w);
     text(ctx,${JSON.stringify(WHO[c.who][0])},540,80,46,${JSON.stringify(WHO[c.who][1])},{stroke:C.ink});text(ctx,T,540,178,z,C.cream,{stroke:C.ink})`]),
-  ...(END_TEXT ? [["end.png", 1080, 1920, `slab(ctx,W,H,C.teal);ctext(ctx,${JSON.stringify(END_TEXT[0])},540,470,104,C.cream,{seed:9});ctext(ctx,${JSON.stringify(END_TEXT[1])},540,640,150,C.yellow,{seed:10});lump(ctx,540,1000,230,{look:[0,.8]});LC(ctx,540,1500,.185)`]] : []),
+  ...(END_TEXT ? [["end.png", 1080, 1920, `const fit=(q,z)=>{ctx.font='800 '+z+'px Baloo';return Math.min(z,Math.floor(z*900/ctx.measureText(q).width))};slab(ctx,W,H,C.teal);ctext(ctx,${JSON.stringify(END_TEXT[0])},540,470,fit(${JSON.stringify(END_TEXT[0])},104),C.cream,{seed:9});ctext(ctx,${JSON.stringify(END_TEXT[1])},540,640,fit(${JSON.stringify(END_TEXT[1])},150),C.yellow,{seed:10});lump(ctx,540,1000,230,{look:[0,.8]});LC(ctx,540,1500,.185)`]] : []),
   ["corner.png", 1080, 330, "LC(ctx,800,230,.095)"],
 ]);
 
