@@ -1,6 +1,6 @@
 # أصوات الحلقة 1 — التسجيلة الأولى (2026-12-21)
 
-اتسجلت بصوت Gemini المجاني (`gemini-3.1-flash-tts-preview`) من `.github/workflows/ma3gonen-voices.yml`، من غير نشر. **المالك لسه ما اختارش.**
+اتسجلت بصوت Gemini المجاني (`gemini-3.1-flash-tts-preview`) من `.github/workflows/ma3gonen-voices.yml`، من غير نشر. **المالك اختار صوت 1 للكل (2026-12-21).** `cast-take-1.json` هي التسجيلة الأولى، و`cast.json` إعادة جملتين لشريفة.
 
 الملفات على الجهاز بس: `outputs/ma3gonen/episode-01/voices/` (`voices-to-choose.mp4` للسماع، والأصل في `take-1/`). ونسخة على فرع `ma3gonen-voices`.
 
