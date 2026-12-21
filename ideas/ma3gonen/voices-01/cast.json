@@ -1,23 +1,39 @@
 {
-  "episode": 2,
-  "take": 4,
+  "episode": 3,
+  "take": 5,
   "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 4,
+  "maxRequests": 6,
   "characters": {
     "sherifa": {
       "name": "شريفة هانم",
       "voices": [
         "Gacrux"
       ],
-      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is proud, line 2 is the same but warmer.",
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is shocked. Line 2 is offended. Line 3 is amazed and hopeful. Line 4 is confused and tender. Line 5 is a brave goodbye with a dry joke at the end. Line 6 is teasing.",
       "lines": [
         {
           "shot": 1,
-          "text": "عِلبِة بَسكوت يا بنتي. ومستوردة!"
+          "text": "بَرّاد؟ أنا؟!"
         },
         {
-          "shot": 1,
-          "text": "كنتي عِلبِة بَسكوت يا بنتي. ومستوردة!"
+          "shot": 2,
+          "text": "بعد العمر ده كله… أَتْلَفّ في ورق هدايا؟"
+        },
+        {
+          "shot": 6,
+          "text": "كل يوم؟ بجد كل يوم؟"
+        },
+        {
+          "shot": 7,
+          "text": "ده اللي مستنياه من سنة تسعة وتمانين… أُمّال أنا زعلانة ليه؟"
+        },
+        {
+          "shot": 10,
+          "text": "مع السلامة يا نيش. ابقوا امسحوا التراب."
+        },
+        {
+          "shot": 12,
+          "text": "كنت عايز تقول لي حاجة؟"
         }
       ]
     },
@@ -26,19 +42,69 @@
       "voices": [
         "Leda"
       ],
-      "direction": "A very excited young Egyptian girl, a cartoon biscuit tin. Fast, high, bubbly and naive. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is a sad curious question. Line 2 is slow, touched and amazed. Line 3 is the same, a little louder.",
+      "direction": "A very excited young Egyptian girl, a cartoon biscuit tin. Fast, high, bubbly and naive. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is excited gossip. Line 2 is worried. Line 3 is a sad sweet goodbye.",
       "lines": [
         {
+          "shot": 3,
+          "text": "سمعت؟ شريفة هانم هتتجوز!"
+        },
+        {
+          "shot": 4,
+          "text": "يعني… هتمشي؟"
+        },
+        {
+          "shot": 8,
+          "text": "خدي مني زُرار… عشان تفتكريني."
+        }
+      ]
+    },
+    "bartaman": {
+      "name": "برطمان",
+      "voices": [
+        "Algenib"
+      ],
+      "direction": "A tired, kind, working-class Egyptian man in his forties, a cartoon glass jar that works every day. Calm, warm, dry humour, street-smart. Natural popular Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is dry humour. Line 2 is one sad word. Line 3 is a shy confession. Line 4 is generous but sad. Line 5 is embarrassed and denying.",
+      "lines": [
+        {
+          "shot": 3,
+          "text": "هتتهادى يا كوكي… مش هتتجوز."
+        },
+        {
+          "shot": 4,
+          "text": "أيوه… هتمشي."
+        },
+        {
+          "shot": 5,
+          "text": "سنين ببص لها من ورا الإزاز. ولا مرة قلت لها إنها حلوة."
+        },
+        {
           "shot": 6,
-          "text": "وزِعِلت؟"
+          "text": "هناك هيستعملوكي كل يوم يا هانم."
+        },
+        {
+          "shot": 12,
+          "text": "أنا؟ لأ… ده الإزاز بيزَيّق."
+        }
+      ]
+    },
+    "mama": {
+      "name": "ماما",
+      "voices": [
+        "Despina"
+      ],
+      "direction": "A busy Egyptian mother in her forties, talking loudly across the house while guests are arriving. Quick, practical, affectionate. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is a cheerful decision. Line 2 is a hurried call. Line 3 starts alarmed, then becomes soft and full of memories at the end.",
+      "lines": [
+        {
+          "shot": 1,
+          "text": "خلاص، هنهادي العروسة بالبَرّاد!"
         },
         {
           "shot": 9,
-          "text": "أنا… أهمّ عِلبة؟"
+          "text": "يلا يا ولاد، العروسة مستنية!"
         },
         {
-          "shot": 9,
-          "text": "أنا؟ أهمّ عِلبة في البيت؟"
+          "shot": 11,
+          "text": "لأ، مش ده! البَرّاد الكهربا اللي في الكرتونة. ده بتاع أمي… ده ما يطلعش من البيت."
         }
       ]
     }

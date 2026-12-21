@@ -1,0 +1,46 @@
+{
+  "episode": 2,
+  "take": 4,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 4,
+  "characters": {
+    "sherifa": {
+      "name": "شريفة هانم",
+      "voices": [
+        "Gacrux"
+      ],
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is proud, line 2 is the same but warmer.",
+      "lines": [
+        {
+          "shot": 1,
+          "text": "عِلبِة بَسكوت يا بنتي. ومستوردة!"
+        },
+        {
+          "shot": 1,
+          "text": "كنتي عِلبِة بَسكوت يا بنتي. ومستوردة!"
+        }
+      ]
+    },
+    "cookie": {
+      "name": "كوكي",
+      "voices": [
+        "Leda"
+      ],
+      "direction": "A very excited young Egyptian girl, a cartoon biscuit tin. Fast, high, bubbly and naive. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Line 1 is a sad curious question. Line 2 is slow, touched and amazed. Line 3 is the same, a little louder.",
+      "lines": [
+        {
+          "shot": 6,
+          "text": "وزِعِلت؟"
+        },
+        {
+          "shot": 9,
+          "text": "أنا… أهمّ عِلبة؟"
+        },
+        {
+          "shot": 9,
+          "text": "أنا؟ أهمّ عِلبة في البيت؟"
+        }
+      ]
+    }
+  }
+}
