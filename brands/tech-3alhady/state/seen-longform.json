@@ -1,5 +1,6 @@
 {
   "seenTopics": [
+    "notion-ai",
     "ollama-local-llms",
     "n8n-automation",
     "napkin-ai",
@@ -9,5 +10,5 @@
     "google-notebooklm",
     "perplexity-ai"
   ],
-  "lastRunAt": "2026-12-20T18:51:20.439Z"
+  "lastRunAt": "2026-12-21T03:45:51.695Z"
 }
