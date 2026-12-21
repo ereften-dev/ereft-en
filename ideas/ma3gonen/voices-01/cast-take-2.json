@@ -1,0 +1,28 @@
+{
+  "take": 2,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 2,
+  "characters": {
+    "sherifa": {
+      "name": "شريفة هانم",
+      "voices": [
+        "Gacrux"
+      ],
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Line 1 is proud and boasting. Line 2 is one clear, curious, surprised question word, drawn out for a full second. Line 3 is an overjoyed whisper.",
+      "lines": [
+        {
+          "shot": 6,
+          "text": "أنا عدّيت على أربع عِزِلات من غير خدش. النهارده يومي!"
+        },
+        {
+          "shot": 12,
+          "text": "إيييه؟"
+        },
+        {
+          "shot": 8,
+          "text": "أهي… أهي إيد ماما! أخيرًا!"
+        }
+      ]
+    }
+  }
+}

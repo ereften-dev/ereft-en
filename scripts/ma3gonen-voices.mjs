@@ -114,12 +114,12 @@ async function main() {
       if (report.requests) await sleep(21000); // free per-minute limit
       report.requests++;
       try {
-        pcm = await record(cast.model, voice, c);
+        pcm = await record(c.model || cast.model, voice, c);
       } catch (err) {
         const msg = String(err.message);
         console.warn(`⚠️  ${id} ${voice}: ${msg.slice(0, 220)}`);
         report.recordings.push({ id, voice, error: msg.slice(0, 220) });
-        if (/PerDay/.test(msg)) break jobs;
+        if (/PerDay/.test(msg)) break; // this model is used up today; a character on another model can still go
         if (/\b429\b/.test(msg)) await sleep(45000);
       }
     }
