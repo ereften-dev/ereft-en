@@ -1,23 +1,230 @@
 {
-  "episode": 3,
-  "take": 7,
+  "episode": "4-7",
+  "take": 8,
   "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 2,
+  "maxRequests": 8,
   "characters": {
     "sherifa": {
       "name": "شريفة هانم",
       "voices": [
         "Gacrux"
       ],
-      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Every word is pronounced clearly, the word نيش starts with a clear N sound. Both lines are a brave goodbye with a dry joke at the end.",
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. The lines are from four funny family stories. Line 1 is scandalised. Line 2 is proud and a little sad. Line 3 is hopeful and excited. Line 4 is outraged complaining. Line 5 is calling out desperately. Line 6 is a whispered secret. Line 7 is a frightened whisper. Line 8 is dramatic. Line 9 is scared but vain. Line 10 is surprised and curious. Line 11 is snobbish. Line 12 is a slow proud challenge. Line 13 is a dry joke.",
       "lines": [
         {
-          "shot": 10,
-          "text": "مع السلامة… يا نِيش. ابقوا امسحوا التراب."
+          "shot": "4-2",
+          "text": "شاي؟ في بَرطَمان؟ وقدام الناس؟!"
         },
         {
-          "shot": 10,
-          "text": "سلام يا نِيش! ابقوا امسحوا التراب."
+          "shot": "4-6",
+          "text": "أنا بَرّاد يا بَرطَمان. أنا بَصُبّ… ما بَشرَبش."
+        },
+        {
+          "shot": "5-1",
+          "text": "إيد ماما! هتعمل شاي؟ أخيرًا!"
+        },
+        {
+          "shot": "5-3",
+          "text": "أنا بَرّاد ولا دُرج؟! جوايا وَصل الغاز، وروشِتّة قديمة، ومُفتاح محدش عارف بتاع إيه!"
+        },
+        {
+          "shot": "5-5",
+          "text": "هنا! أنا هنا يا ماما!"
+        },
+        {
+          "shot": "5-7",
+          "text": "بتاع النِيش… بس ما تقوليش لحد."
+        },
+        {
+          "shot": "6-1",
+          "text": "سمعتوا الصوت ده؟"
+        },
+        {
+          "shot": "6-2",
+          "text": "النِيش ما بيزَيّقش من غير سبب!"
+        },
+        {
+          "shot": "6-4",
+          "text": "حرامي! وأكيد جاي عشاني… أنا صيني أصلي!"
+        },
+        {
+          "shot": "6-7",
+          "text": "دي ماما! بتاكل إيه؟"
+        },
+        {
+          "shot": "7-2",
+          "text": "جهاز بالكهربا؟ إحنا بيت محترم!"
+        },
+        {
+          "shot": "7-5",
+          "text": "أنا هنا من سنة تسعة وتمانين من غير خَدش. وإنتي؟"
+        },
+        {
+          "shot": "7-7",
+          "text": "لأ يا بَرطَمان… دي فَصَلِت."
+        }
+      ]
+    },
+    "bartaman": {
+      "name": "برطمان",
+      "voices": [
+        "Algenib"
+      ],
+      "direction": "A tired, kind, working-class Egyptian man in his forties, a cartoon glass jar that works every day. Calm, warm, dry humour, street-smart. Natural popular Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. The lines are from four funny family stories. Line 1 is dry and proud. Line 2 is one astonished word. Line 3 is deeply touched. Line 4 is denying that he cries. Line 5 is a shy offer. Line 6 is respectful. Line 7 is calm. Line 8 is a tense whisper. Line 9 is a simple question. Line 10 is a quiet question at night.",
+      "lines": [
+        {
+          "shot": "4-1",
+          "text": "أي حاجة… دي أنا."
+        },
+        {
+          "shot": "4-3",
+          "text": "مِشمِش؟!"
+        },
+        {
+          "shot": "4-4",
+          "text": "حد افتكر المِشمِش… بعد السنين دي كلها."
+        },
+        {
+          "shot": "4-5",
+          "text": "لأ… دي مَيّة المواعين."
+        },
+        {
+          "shot": "4-6",
+          "text": "تحبي تدوقي يا هانم؟"
+        },
+        {
+          "shot": "5-4",
+          "text": "دي شايلة هَمّ البيت كله."
+        },
+        {
+          "shot": "6-2",
+          "text": "ده النِيش بيزَيّق."
+        },
+        {
+          "shot": "6-5",
+          "text": "أنا شايفه… ماشي على طراطيف صوابعه."
+        },
+        {
+          "shot": "7-3",
+          "text": "بتعملي شاي؟"
+        },
+        {
+          "shot": "7-7",
+          "text": "هي نامت؟"
+        }
+      ]
+    },
+    "cookie": {
+      "name": "كوكي",
+      "voices": [
+        "Leda"
+      ],
+      "direction": "A very excited young Egyptian girl, a cartoon biscuit tin. Fast, high, bubbly and naive. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. The lines are from four funny family stories. Line 1 is worried. Line 2 is envious. Line 3 is curious. Line 4 is a frightened whisper. Line 5 starts amazed and ends deeply offended. Line 6 is excited gossip. Line 7 is a hopeful question.",
+      "lines": [
+        {
+          "shot": "4-5",
+          "text": "إنت بتعيّط؟"
+        },
+        {
+          "shot": "5-4",
+          "text": "يا بختها! أنا جوايا زراير بس."
+        },
+        {
+          "shot": "5-7",
+          "text": "طب والمُفتاح بتاع إيه؟"
+        },
+        {
+          "shot": "6-3",
+          "text": "يا هانم… فيه حد في المطبخ!"
+        },
+        {
+          "shot": "6-8",
+          "text": "بَسكوت… ومن غيري؟!"
+        },
+        {
+          "shot": "7-1",
+          "text": "شُفت الجديدة؟ الإير فراير! بتنوّر لوحدها!"
+        },
+        {
+          "shot": "7-4",
+          "text": "طب بتخَيّطي؟"
+        }
+      ]
+    },
+    "mama": {
+      "name": "ماما",
+      "voices": [
+        "Despina"
+      ],
+      "direction": "A busy Egyptian mother in her forties, talking loudly across the house while guests are arriving. Quick, practical, affectionate. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. The lines are from four funny family stories. Line 1 is hurried. Line 2 is talking to herself. Line 3 is stressed and loud. Line 4 is relieved, then affectionate. Line 5 is a guilty whisper at night with a full mouth. Line 6 is resigned and practical.",
+      "lines": [
+        {
+          "shot": "4-1",
+          "text": "هاتوا أي حاجة نشرب فيها… إلا فناجين النِيش!"
+        },
+        {
+          "shot": "5-2",
+          "text": "أحط وَصل الغاز هنا… عشان ما يضيعش."
+        },
+        {
+          "shot": "5-5",
+          "text": "فين الوَصل؟ قلبت البيت كله!"
+        },
+        {
+          "shot": "5-6",
+          "text": "أهو! والله البَرّاد ده هو اللي لامِم البيت."
+        },
+        {
+          "shot": "6-6",
+          "text": "حِتّة واحدة بس… ومن بكرة رِجيم."
+        },
+        {
+          "shot": "7-6",
+          "text": "النور قطع! خلاص، نعمل شاي على البوتاجاز."
+        }
+      ]
+    },
+    "guest": {
+      "name": "الضيفة",
+      "model": "gemini-2.5-flash-preview-tts",
+      "voices": [
+        "Aoede"
+      ],
+      "direction": "A cheerful Egyptian aunt in her fifties visiting for tea. Loud, warm, delighted. Natural Cairo Egyptian dialect, never formal Arabic. Both lines are happy surprise.",
+      "lines": [
+        {
+          "shot": "4-3",
+          "text": "الله! الشاي ده فيه طعم مِشمِش!"
+        },
+        {
+          "shot": "4-3",
+          "text": "تسلم إيدك! الشاي ده فيه طعم مِشمِش!"
+        }
+      ]
+    },
+    "airfryer": {
+      "name": "الإير فراير",
+      "model": "gemini-2.5-flash-preview-tts",
+      "voices": [
+        "Zephyr"
+      ],
+      "direction": "A brand new kitchen machine, an Egyptian young woman's voice, flat, polished and arrogant like an advert, slightly robotic. Natural Cairo Egyptian dialect, never formal Arabic. Line 1 is showing off. Line 2 is a short hesitant no. Line 3 is an annoyed no. Line 4 is embarrassed and quiet.",
+      "lines": [
+        {
+          "shot": "7-3",
+          "text": "أنا بعمل كل حاجة… في ربع ساعة."
+        },
+        {
+          "shot": "7-3",
+          "text": "لأ."
+        },
+        {
+          "shot": "7-4",
+          "text": "لأ!"
+        },
+        {
+          "shot": "7-5",
+          "text": "أنا… ضماني سنة."
         }
       ]
     }

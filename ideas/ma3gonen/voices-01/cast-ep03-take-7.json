@@ -1,0 +1,25 @@
+{
+  "episode": 3,
+  "take": 7,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 2,
+  "characters": {
+    "sherifa": {
+      "name": "شريفة هانم",
+      "voices": [
+        "Gacrux"
+      ],
+      "direction": "An elderly aristocratic Egyptian lady from old Cairo, a proud porcelain teapot. Slow, refined, theatrical and a little fragile. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly. Every word is pronounced clearly, the word نيش starts with a clear N sound. Both lines are a brave goodbye with a dry joke at the end.",
+      "lines": [
+        {
+          "shot": 10,
+          "text": "مع السلامة… يا نِيش. ابقوا امسحوا التراب."
+        },
+        {
+          "shot": 10,
+          "text": "سلام يا نِيش! ابقوا امسحوا التراب."
+        }
+      ]
+    }
+  }
+}
