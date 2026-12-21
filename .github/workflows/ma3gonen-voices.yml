@@ -1,0 +1,45 @@
+name: معجونين — تسجيل أصوات (من غير نشر)
+
+# Owner OK 2026-12-21. Records the cartoon voices with the free Gemini voice model and puts them on the
+# branch ma3gonen-voices to listen to. No Postiz key, no schedule: it cannot publish anything.
+# Starts when cast.json changes on main, or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ideas/ma3gonen/voices-01/cast.json"]
+
+concurrency:
+  group: ma3gonen-voices
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Record
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+        run: node scripts/ma3gonen-voices.mjs ideas/ma3gonen/voices-01/cast.json "$RUNNER_TEMP/voices" 2>&1 | tee "$RUNNER_TEMP/log.txt"; exit ${PIPESTATUS[0]}
+      - name: Put the recordings on their own branch
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/voices"
+          cp "$RUNNER_TEMP/log.txt" "$RUNNER_TEMP/voices/" || true
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan ma3gonen-voices
+          git rm -rfq .
+          cp -r "$RUNNER_TEMP/voices/." .
+          git add -A
+          git commit -q -m "Voice recordings, run ${{ github.run_number }} [skip ci]"
+          git push -qf origin ma3gonen-voices
