@@ -1,45 +1,9 @@
 {
   "episode": "8-11",
-  "take": 10,
-  "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 8,
+  "take": 11,
+  "model": "gemini-2.5-pro-preview-tts",
+  "maxRequests": 6,
   "characters": {
-    "puck": {
-      "voices": [
-        "Puck"
-      ],
-      "direction": "A young lively Egyptian man with a light, high, naive cartoon voice. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting. The lines are from separate funny short cartoons. Line 1 is calling out desperately. Line 2 is a shocked gasp. Line 3 is horrified. Line 4 is curious. Line 5 is a bright idea. Line 6 is a cheeky whisper. Line 7 is a different man, a loud microbus driver shouting from a window.",
-      "lines": [
-        {
-          "shot": "8-1",
-          "text": "يا أخويا! يا فَردِتي التانية! إنت فين؟"
-        },
-        {
-          "shot": "8-3",
-          "text": "كَلِته؟!"
-        },
-        {
-          "shot": "8-4",
-          "text": "يعني أنا هبقى فوطة تلميع؟!"
-        },
-        {
-          "shot": "8-5",
-          "text": "وإنت لوحدك من إمتى؟"
-        },
-        {
-          "shot": "8-6",
-          "text": "طب ما نبقى جوز!"
-        },
-        {
-          "shot": "8-7",
-          "text": "تحت البنطلون… محدش بيشوف."
-        },
-        {
-          "shot": "11-7",
-          "text": "البنزين خِلِص يا جِدعان!"
-        }
-      ]
-    },
     "charon": {
       "voices": [
         "Charon"

@@ -33,7 +33,7 @@ export default function (K) {
   const cus = new T.Group(); sofa[0].add(cus); cus.position.set(1.42, 1.72, 0.55); cus.userData.y = 1.72; cus.userData.rz = -0.1; cus.rotation.x = -0.12;
   const TEAL = M("#2a7d78", { roughness: 0.9, sheen: 0.8 }), cg = K.pillow(3.3, 3.3, 1.75)
   put(cus, clay(cg, 0.035, 1.6), TEAL); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { put(cus, ball(0.15, 0.01), GOLD, a * 1.5, b * 1.5, 0); for (let i = -1; i < 2; i++) put(cus, pill(0.045, 0.32, 0.004), GOLD, a * 1.62 + i * 0.07, b * 1.5 - 0.28, 0, 0, 0, i * 0.2); });
-  for (let i = 0; i < 6; i++) { const a = i * 1.047; put(cus, ball(0.17, 0.01), M("#eac65e"), 0.02 + 0.3 * Math.cos(a), -0.72 + 0.3 * Math.sin(a), 0.72).scale.z = 0.4; } put(cus, ball(0.16, 0.01), M("#d9632b"), 0.02, -0.72, 0.78).scale.z = 0.5;
+  for (let i = 0; i < 6; i++) { const a = i * 1.047; put(cus, ball(0.17, 0.01), M("#eac65e"), 0.02 + 0.3 * Math.cos(a), -0.72 + 0.3 * Math.sin(a), 0.84).scale.z = 0.4; } put(cus, ball(0.16, 0.01), M("#d9632b"), 0.02, -0.72, 0.9).scale.z = 0.5;
   const ec = eyes(cus, { y: 0.35, z: 0.68, r: 0.42, skin: TEAL });
   // wall clock, stopped
   const ck = new T.Group(); wall[0].add(ck); ck.position.set(0, 0.4, -4); const WOOD = M("#8a5330"), FACE = M("#f3e7cb", { roughness: 0.6 });
