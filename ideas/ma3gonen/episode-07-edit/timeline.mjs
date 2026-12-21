@@ -2,7 +2,7 @@
 export { FPS, END_CARD, STING, NESH as WHO } from "../episode-01-edit/common.mjs";
 import { lay, COOKIE, JAR, LADY, near, END_CARD, STING } from "../episode-01-edit/common.mjs";
 export const END_TEXT = ["إيه أقدم حاجة", "لسه شغالة في بيتكم؟"];
-const FRY = { z: 1.45, x: 0.36, y: 0.52 };
+const FRY = { z: 1.45, x: 0.36, y: 0.42 };
 export const SHOTS = [
   { id: 1, parts: [[5, 0, 4.6, 1, 0, COOKIE]], sfx: [["pop", 0.02]], lines: [["01-cookie", 0.12, [["شفت الجديدة؟", 0, 0.95], ["الإير فراير!", 1.0, 2.7], ["بتنوّر لوحدها!", 2.8, 4.3]]]] },
   { id: 2, parts: [[2, 3.0, 6.1, 1]], sfx: [], lines: [["02-sherifa", 0.15, [["جهاز بالكهربا؟", 0, 1.45], ["إحنا بيت محترم!", 1.5, 2.85]]]] },

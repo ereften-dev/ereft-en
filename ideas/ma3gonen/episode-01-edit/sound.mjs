@@ -95,6 +95,10 @@ const FX = {
   off: (t) => { put(sfx, noise(0.05, (x) => 0.7 * Math.exp(-90 * x), 0.5), t); put(sfx, make(1.1, (x) => 0.22 * Math.sin(6.2832 * (300 * x - 118 * x * x)) * Math.exp(-2.2 * x) * Math.min(1, x * 60)), t + 0.03); },
   fridge: (t) => { put(sfx, noise(0.16, (x) => 0.7 * Math.exp(-26 * x), 0.12), t); put(sfx, make(1.6, (x) => 0.03 * (Math.sin(6.2832 * 100 * x) + 0.5 * Math.sin(6.2832 * 200 * x)) * Math.min(1, x * 6, (1.6 - x) * 3)), t + 0.1); },
   crinkle: (t) => { for (let k = 0; k < 16; k++) put(sfx, noise(0.045, (x) => 0.22 * Math.exp(-70 * x), 0.85, 0.35), t + k * 0.06 + rnd() * 0.03, 0.4 + 0.5 * Math.abs(rnd()), 0.5); },
+  whoosh: (t) => put(sfx, noise(0.9, (x) => 0.75 * Math.exp(-(((x - 0.42) / 0.2) ** 2)), (x) => 0.05 + 0.16 * Math.exp(-(((x - 0.4) / 0.2) ** 2))), t, 1, 0.1),
+  horn: (t) => [0, 0.2].forEach((d) => put(sfx, make(0.15, (x) => 0.1 * (Math.sign(Math.sin(6.2832 * 392 * x)) + Math.sign(Math.sin(6.2832 * 494 * x))) * Math.min(1, x * 200, (0.15 - x) * 200)), t + d, 0.6, 0.4)),
+  brake: (t) => put(sfx, make(0.6, (x) => 0.06 * Math.sin(6.2832 * (2300 * x - 700 * x * x) + 3 * Math.sin(6.2832 * 31 * x)) * Math.min(1, x * 30, (0.6 - x) * 8)), t, 1, 0.2),
+  cough: (t) => [0, 0.13, 0.24, 0.42].forEach((d, i) => put(sfx, noise(0.12, (x) => (0.9 - i * 0.15) * Math.exp(-28 * x), 0.06), t + d)),
   clink: (t) => [2900, 3650].forEach((f, i) => put(sfx, bell(f, 0.7, 0.09), t + i * 0.13, 1, 0.3 - i * 0.6)),
 };
 for (const s of SHOTS) for (const [n, t] of s.sfx) FX[n](s.start + t);
