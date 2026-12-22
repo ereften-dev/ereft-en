@@ -100,7 +100,7 @@ ${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
 RULES
 - "searches": 3 English stock-video searches, from the most exact to the simplest. 1-3 common words each (Pixabay). Name visible things ("ocean storm waves", "earth from space", "human heart animation"). Never a person's name, a brand, a date or an abstract idea.
 - Every line must show something different from the other lines. Line 1 needs the most striking picture.
-- "big": the one number or shocking phrase of the line, in Arabic, 1-3 words and at most 16 characters (e.g. "1670 كم/س", "8 دقايق"). It MUST be stated in that same line: never add a new fact or number. Empty string if the line has none. Empty for the first and the last line. If the line has a number, "big" is that number with its unit. Never cut a name or a phrase in the middle ("ثاني أكسيد" alone is wrong).
+- "big": only for the 2 to 4 strongest lines, empty for all the others. The one real number or shocking result of the line, in Arabic, 1-3 words and at most 16 characters (e.g. "1670 كم/س", "8 دقايق"). It MUST be stated in that same line: never add a new fact or number. Empty string if the line has none. Empty for the first and the last line. If the line has a number, "big" is that number with its unit. Never cut a name or a phrase in the middle ("ثاني أكسيد" alone is wrong).
 - "bigSub": up to 5 Arabic words that explain "big", also taken from the line, without repeating the words of "big". Empty if not needed.
 
 Respond ONLY with JSON: {"scenes":[{"searches":["","",""],"big":"","bigSub":""}]} with exactly ${lines.length} scenes in order.`.trim();
@@ -132,7 +132,7 @@ export function cleanScene(scene, line, noBig = false) {
   const said = (s) => numbers(s).every((n) => spoken.includes(n));
   const big = String(scene?.big || "").trim();
   const bigSub = String(scene?.bigSub || "").trim();
-  const ok = !noBig && big && big.length <= 18 && said(big);
+  const ok = !noBig && big && big.length <= 18 && !/[a-z]/i.test(big) && said(big);
   const repeats = big.split(/\s+/).filter((w) => /\p{L}/u.test(w)).some((w) => bigSub.split(/\s+/).includes(w));
   return { searches, big: ok ? big : "", bigSub: ok && !repeats && bigSub.length <= 34 && said(bigSub) ? bigSub : "" };
 }
@@ -189,7 +189,7 @@ async function candidatesFor(scene) {
 
 /** Gemini looks at the thumbnails and orders them for each line; clips that do not fit are left out. */
 async function rankByLooking({ apiKey, lines, lists }) {
-  const parts = [{ text: "For each spoken line of an Arabic facts video, look at its candidate pictures and list the ones that really show what the line talks about, best first. Leave out any picture that is unrelated, misleading, has written text, or shows a recognisable real person. Prefer dramatic, clear pictures." }];
+  const parts = [{ text: "For each spoken line of an Arabic facts video, look at its candidate pictures and list the ones that really show what the line talks about, best first. Leave out any picture that is unrelated, misleading, has written text, shows a recognisable real person, or is a close portrait of a face (big text covers the upper half; a macro shot of an eye or an organ is fine). Prefer dramatic, clear pictures." }];
   const thumbs = await Promise.all(lists.map((list) => Promise.all(list.map((c) => (c.thumb ? getWithTimeout(c.thumb, 12000).catch(() => null) : null)))));
   lists.forEach((list, li) => {
     parts.push({ text: `LINE ${li + 1}: ${lines[li]}` });

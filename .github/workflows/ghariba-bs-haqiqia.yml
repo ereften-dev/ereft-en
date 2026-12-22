@@ -65,6 +65,9 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # A run that waited behind another one must start from the topics that run has just recorded.
+          ref: main
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
