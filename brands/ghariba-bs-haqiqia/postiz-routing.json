@@ -2,7 +2,9 @@
   "brandName": "غريبة بس حقيقية",
   "videoFile": "reel-9x16.mp4",
   "expectedOrganizationName": "Ghariba Bas Haqiqia",
-  "allowedIntegrationIds": [],
+  "allowedIntegrationIds": [
+    "cmxzatrax00ydpd7djnbkw1xl"
+  ],
   "blockedAccountNamePatterns": [
     "grand",
     "pavilion",
