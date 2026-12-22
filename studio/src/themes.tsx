@@ -344,10 +344,17 @@ const BY_TYPE: Record<string, SegTheme> = {
   "kora-today": { ...KORA_NIGHT, accent: "#3DCB5E", mark: "📅", titleAlign: "right" },
   "kora-compare": { ...KORA_NIGHT, pattern: "diagonal", mark: "×", titleAlign: "center" },
   "mystery-amber": MYSTERY_AMBER,
-  "mystery-science": { ...MYSTERY_AMBER, accent: "#FF9F1C", glow: "255,159,28", spotA: "rgba(255,159,28,0.32)", spotB: "rgba(168,85,247,0.28)", pattern: "dots", mark: "؟!", titleAlign: "center", radius: 26 },
+  "mystery-whatif": { ...MYSTERY_AMBER, accent: "#FF9F1C", glow: "255,159,28", spotA: "rgba(255,159,28,0.32)", spotB: "rgba(168,85,247,0.28)", pattern: "dots", mark: "؟!", titleAlign: "center", radius: 26 },
+  "mystery-body": { ...MYSTERY_AMBER, accent: "#22D3EE", onAccent: "#06141F", glow: "34,211,238", spotA: "rgba(34,211,238,0.30)", spotB: "rgba(217,70,239,0.22)", base: ["#071120", "#10233D", "#050B16"], pattern: "dots", mark: "🧬", titleAlign: "center", radius: 24 },
   "mystery-everyday": { ...MYSTERY_AMBER, accent: "#FACC15", onAccent: "#0D081E", glow: "250,204,21", spotA: "rgba(250,204,21,0.30)", spotB: "rgba(217,70,239,0.24)", base: ["#0D081E", "#1A103C", "#080514"], pattern: "grid", mark: "🔍", titleAlign: "right", radius: 20 },
+  "mystery-scienceq": { ...MYSTERY_AMBER, accent: "#38BDF8", onAccent: "#051324", glow: "56,189,248", spotA: "rgba(56,189,248,0.32)", spotB: "rgba(255,138,0,0.22)", base: ["#071224", "#0E2242", "#040B17"], pattern: "grid", mark: "؟", titleAlign: "center", radius: 28 },
   "mystery-history": { ...MYSTERY_AMBER, accent: "#E879F9", onAccent: "#120620", glow: "232,121,249", spotA: "rgba(232,121,249,0.32)", spotB: "rgba(255,138,0,0.22)", base: ["#110620", "#210C3C", "#0A0314"], pattern: "diagonal", mark: "⏳", titleAlign: "center", radius: 16, card: "rgba(28,12,48,0.92)" },
+  "mystery-changers": { ...MYSTERY_AMBER, accent: "#F59E0B", onAccent: "#140A02", glow: "245,158,11", spotA: "rgba(245,158,11,0.32)", spotB: "rgba(139,92,246,0.22)", base: ["#120B05", "#24160A", "#0B0603"], pattern: "dots", mark: "★", titleAlign: "right", radius: 22, card: "rgba(32,20,10,0.92)" },
+  "mystery-ancient": { ...MYSTERY_AMBER, accent: "#FBBF24", onAccent: "#140D04", glow: "251,191,36", spotA: "rgba(251,191,36,0.32)", spotB: "rgba(180,83,9,0.26)", base: ["#140E06", "#261A0B", "#0C0803"], pattern: "diagonal", mark: "☥", titleAlign: "center", radius: 14, card: "rgba(34,24,10,0.92)" },
+  "mystery-fiction": { ...MYSTERY_AMBER, accent: "#C084FC", onAccent: "#120622", glow: "192,132,252", spotA: "rgba(192,132,252,0.34)", spotB: "rgba(244,114,182,0.24)", base: ["#10051E", "#1F0A3A", "#090312"], pattern: "dots", mark: "✦", titleAlign: "center", radius: 24, card: "rgba(26,10,48,0.92)" },
   "mystery-survival": { ...MYSTERY_AMBER, accent: "#FB7185", onAccent: "#18050D", glow: "251,113,133", spotA: "rgba(244,63,94,0.34)", spotB: "rgba(255,138,0,0.24)", base: ["#160612", "#280B1E", "#0E030B"], pattern: "hazard", mark: "!", titleAlign: "center", radius: 14, card: "rgba(36,10,26,0.92)" },
+  "mystery-nature": { ...MYSTERY_AMBER, accent: "#34D399", onAccent: "#03160E", glow: "52,211,153", spotA: "rgba(52,211,153,0.30)", spotB: "rgba(245,158,11,0.22)", base: ["#04150E", "#0A281C", "#020D08"], pattern: "rain", mark: "⚡", titleAlign: "center", radius: 18, card: "rgba(8,36,24,0.92)" },
+  "mystery-whattodo": { ...MYSTERY_AMBER, accent: "#EF4444", onAccent: "#FFFFFF", glow: "239,68,68", spotA: "rgba(239,68,68,0.36)", spotB: "rgba(250,204,21,0.24)", base: ["#1A0608", "#2C0B10", "#110305"], pattern: "hazard", mark: "⚠", titleAlign: "right", radius: 12, card: "rgba(40,10,14,0.94)" },
 };
 
 export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;

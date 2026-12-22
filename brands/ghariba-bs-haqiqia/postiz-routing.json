@@ -67,10 +67,17 @@
     "startHourCairo": 9,
     "minGapMinutes": 60,
     "segments": [
-      "science_whatif",
+      "whatif",
+      "human_body",
       "everyday_secret",
-      "history_mystery",
-      "survival"
+      "science_q",
+      "weird_history",
+      "world_changers",
+      "ancient_secrets",
+      "stranger_than_fiction",
+      "impossible_survival",
+      "deadly_nature",
+      "what_to_do_if"
     ]
   },
   "instagram": {
