@@ -19,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // عرفت إن؟ has its own Postiz (containers ereft-postiz*, 2026-12-06); supports all isolated Ereft En network orgs.
-const ORG_NAMES = (process.env.EREFT_ORG_NAME || "Ereft En,عرفت إن؟,Tech 3alhady,Estesmar 3alhady,Leek Felkora,Bawabet El Wazaif").split(",").map((x) => x.trim()).filter(Boolean);
+const ORG_NAMES = (process.env.EREFT_ORG_NAME || "Ereft En,عرفت إن؟,Tech 3alhady,Estesmar 3alhady,Leek Felkora,Bawabet El Wazaif,Ghariba Bas Haqiqia").split(",").map((x) => x.trim()).filter(Boolean);
 const ORG_NAME = ORG_NAMES.join(" / ");
 const BLOCKED_ORG = /grand|pavilion|جراند|بافيليون/i;
 const POSTGRES = process.env.POSTIZ_DB_CONTAINER || "ereft-postiz-postgres";
