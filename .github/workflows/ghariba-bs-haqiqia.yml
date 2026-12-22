@@ -168,6 +168,12 @@ jobs:
 
       - name: Commit updated ghariba-bs-haqiqia state to prevent duplicates
         run: |
-          bash scripts/push-state.sh "chore(ghariba-bs-haqiqia): record published item [skip ci]" \
-            brands/ghariba-bs-haqiqia/state/seen-topics.json \
-            brands/ghariba-bs-haqiqia/state/seen-longform.json
+          git config user.name "Ereft En Factory Bot"
+          git config user.email "bot@ereft-en.local"
+          git add brands/ghariba-bs-haqiqia/state
+          if git diff --cached --quiet; then
+            echo "No new topic to record."
+          else
+            git commit -q -m "chore(ghariba-bs-haqiqia): record published item [skip ci]"
+            bash scripts/push-state.sh
+          fi

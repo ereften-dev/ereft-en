@@ -21,6 +21,24 @@ export function findPauses(audioPath) {
   return starts.map((s, i) => ({ start: Math.max(0, s), end: ends[i] ?? s + 0.2 }));
 }
 
+/** Cuts a long line into two or three shots at a comma or a joining word, so no clip stays on screen too long. */
+export function splitIntoShots(lines, maxWords = 9) {
+  const JOIN = /^(و|ف|بس|لكن|عشان|بسبب|لحد|اللي|من|في|لأن|وبعد|يعني)/;
+  const cut = (line) => {
+    const words = line.split(/\s+/).filter(Boolean);
+    if (words.length <= maxWords) return [line];
+    let best = null;
+    for (let i = 4; i <= words.length - 4; i++) {
+      const pause = /[،,:؛.؟?!…]$/.test(words[i - 1]) ? 3 : JOIN.test(words[i]) ? 1 : 0;
+      const score = pause - Math.abs(i - words.length / 2) * 0.6;
+      if (!best || score > best.score) best = { i, score };
+    }
+    return best ? [...cut(words.slice(0, best.i).join(" ")), ...cut(words.slice(best.i).join(" "))] : [line];
+  };
+  // The follow request at the end stays whole.
+  return lines.flatMap((l, i) => (i === lines.length - 1 ? [l] : cut(l)));
+}
+
 /** Start and end of each line: estimated from its letters, then moved to the nearest real pause. */
 export function lineTimes(lines, durationSec, pauses = []) {
   const weights = lines.map((l) => l.replace(/\s/g, "").length + 3);

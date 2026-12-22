@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { BODY_FONT, DISPLAY_FONT, clamp } from "./NewsReel";
-import { SAFE, SafeZoneGuide } from "./safe";
+import { BODY_FONT, COVER_INTRO_FRAMES, DISPLAY_FONT, clamp } from "./NewsReel";
+import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
 import type { StoryReelProps, StoryScene, StoryWord } from "./types";
 
 /*
@@ -12,6 +12,24 @@ import type { StoryReelProps, StoryScene, StoryWord } from "./types";
 
 const BG = "#0B0719";
 const SHADOW = "0 4px 10px rgba(0,0,0,0.9), 0 0 34px rgba(0,0,0,0.75)";
+
+/** Largest size at which the text stays inside the box (one Alexandria Black letter is about 0.66 of its size). */
+const fitSize = (text: string, width: number, height: number, max: number, min: number, lineHeight: number) => {
+  const words = text.split(/\s+/).filter(Boolean);
+  for (let size = max; size > min; size -= 4) {
+    const perLine = width / (size * 0.66);
+    let lines = 1;
+    let used = 0;
+    for (const w of words) {
+      if (used && used + 1 + w.length > perLine) {
+        lines++;
+        used = w.length;
+      } else used += (used ? 1 : 0) + w.length;
+    }
+    if (words.every((w) => w.length <= perLine) && lines * size * lineHeight <= height) return size;
+  }
+  return min;
+};
 
 /** Full-screen clip or photo with a slow push-in, so nothing on screen ever stands still. */
 const SceneMedia: React.FC<{ scene: StoryScene; index: number; frames: number }> = ({ scene, index, frames }) => {
@@ -39,6 +57,7 @@ const WordCaptions: React.FC<{ words: StoryWord[]; accent: string; onAccent: str
   const group = words.filter((w) => w.group === words[cur].group);
   const s = spring({ frame: frame - Math.round(group[0].startSec * fps), fps, config: { damping: 14, stiffness: 210 } });
   const chars = group.reduce((n, w) => n + w.text.length, 0);
+  const longest = Math.max(...group.map((w) => w.text.length));
   return (
     <div
       dir="rtl"
@@ -52,10 +71,10 @@ const WordCaptions: React.FC<{ words: StoryWord[]; accent: string; onAccent: str
         justifyContent: "center",
         gap: "10px 16px",
         fontFamily: DISPLAY_FONT,
-        fontSize: chars > 26 ? 66 : 76,
+        fontSize: Math.min(chars > 26 ? 66 : 76, Math.floor((SAFE_WIDTH - 32) / (longest * 0.66))),
         fontWeight: 900,
         lineHeight: 1.45,
-        transform: `scale(${interpolate(s, [0, 1], [0.86, 1])})`,
+        transform: `scale(${interpolate(s, [0, 1], [0.86, 1], clamp)})`,
       }}
     >
       {group.map((w, i) => {
@@ -85,10 +104,9 @@ const BigFact: React.FC<{ scene: StoryScene; accent: string }> = ({ scene, accen
   const { fps } = useVideoConfig();
   if (!scene.big) return null;
   const s = spring({ frame: frame - 8, fps, config: { damping: 9, stiffness: 160 } });
-  const len = scene.big.length;
-  const size = len <= 5 ? 250 : len <= 8 ? 190 : len <= 13 ? 138 : 104;
+  const size = fitSize(scene.big, SAFE_WIDTH - 110, 380, 240, 72, 1.3);
   return (
-    <div dir="rtl" style={{ position: "absolute", top: 430, left: SAFE.side, right: SAFE.side, textAlign: "center", opacity: Math.min(1, s), transform: `scale(${interpolate(s, [0, 1], [0.4, 1])}) rotate(-2deg)` }}>
+    <div dir="rtl" style={{ position: "absolute", top: 430, left: SAFE.side, right: SAFE.side, textAlign: "center", opacity: Math.min(1, s), transform: `scale(${interpolate(s, [0, 1], [0.4, 1], clamp)}) rotate(-2deg)` }}>
       <div style={{ fontFamily: DISPLAY_FONT, fontSize: size, fontWeight: 900, lineHeight: 1.3, color: accent, textShadow: SHADOW }}>{scene.big}</div>
       {scene.bigSub ? (
         <div style={{ marginTop: 6, fontFamily: BODY_FONT, fontSize: 48, fontWeight: 700, lineHeight: 1.45, color: "#FFFFFF", textShadow: SHADOW }}>{scene.bigSub}</div>
@@ -104,7 +122,7 @@ const TruthStamp: React.FC<{ logo: string; name: string; accent: string; onAccen
   const s = spring({ frame: frame - 26, fps, config: { damping: 12, stiffness: 220 } });
   return (
     <div dir="rtl" style={{ position: "absolute", top: 860, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 22, padding: "14px 34px 14px 44px", borderRadius: 999, backgroundColor: accent, opacity: Math.min(1, s), transform: `scale(${interpolate(s, [0, 1], [2.2, 1])}) rotate(-5deg)`, boxShadow: "0 18px 50px rgba(0,0,0,0.6)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 22, padding: "14px 34px 14px 44px", borderRadius: 999, backgroundColor: accent, opacity: Math.min(1, s), transform: `scale(${interpolate(s, [0, 1], [0.5, 1], clamp)}) rotate(-4deg)`, boxShadow: "0 18px 50px rgba(0,0,0,0.6)" }}>
         {logo ? <Img src={staticFile(logo)} style={{ width: 130, height: 130, borderRadius: "50%", border: `6px solid ${onAccent}` }} /> : null}
         <div style={{ fontFamily: DISPLAY_FONT, fontSize: 56, fontWeight: 900, lineHeight: 1.5, color: onAccent }}>{name}</div>
       </div>
@@ -112,17 +130,24 @@ const TruthStamp: React.FC<{ logo: string; name: string; accent: string; onAccen
   );
 };
 
-/** Opening title: fully drawn on frame 0, because platforms use that frame as the cover. */
-const HookTitle: React.FC<{ title: string; accent: string }> = ({ title, accent }) => {
-  const words = title.split(/\s+/).filter(Boolean);
-  const size = title.length <= 18 ? 150 : title.length <= 30 ? 124 : title.length <= 44 ? 100 : 84;
+/**
+ * Opening scene and thumbnail. Every platform takes its cover from the first frames, and profile grids cut it
+ * to 3:4 (y 240-1680) or to a square (y 420-1500), so label, title and cat all sit between y 440 and y 1270 (two caption lines start at y 1290).
+ */
+const HookTitle: React.FC<{ props: StoryReelProps }> = ({ props }) => {
+  const words = props.title.split(/\s+/).filter(Boolean);
+  const size = fitSize(props.title, SAFE_WIDTH - 20, 450, 164, 64, 1.34);
   return (
-    <div dir="rtl" style={{ position: "absolute", top: 400, left: SAFE.side - 20, right: SAFE.side - 20, textAlign: "center", fontFamily: DISPLAY_FONT, fontSize: size, fontWeight: 900, lineHeight: 1.36, color: "#FFFFFF", textShadow: SHADOW }}>
-      {words.map((w, i) => (
-        <React.Fragment key={i}>
-          <span style={{ color: i >= words.length - 2 ? accent : "#FFFFFF" }}>{w}</span>{" "}
-        </React.Fragment>
-      ))}
+    <div dir="rtl" style={{ position: "absolute", top: 440, height: 830, left: SAFE.side, right: SAFE.side, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ padding: "4px 36px", borderRadius: 999, backgroundColor: props.accent, color: props.onAccent, fontFamily: DISPLAY_FONT, fontSize: 46, fontWeight: 900, lineHeight: 1.6 }}>{props.segmentLabel}</div>
+      <div style={{ width: "100%", textAlign: "center", fontFamily: DISPLAY_FONT, fontSize: size, fontWeight: 900, lineHeight: 1.34, color: "#FFFFFF", textShadow: SHADOW }}>
+        {words.map((w, i) => (
+          <React.Fragment key={i}>
+            <span style={{ color: words.length > 2 && i >= words.length - 2 ? props.accent : "#FFFFFF" }}>{w}</span>{" "}
+          </React.Fragment>
+        ))}
+      </div>
+      {props.brandLogo ? <Img src={staticFile(props.brandLogo)} style={{ width: 240, height: 240, borderRadius: "50%", border: `8px solid ${props.accent}`, boxShadow: "0 16px 44px rgba(0,0,0,0.6)" }} /> : null}
     </div>
   );
 };
@@ -144,7 +169,8 @@ const TopBar: React.FC<{ props: StoryReelProps; end: number }> = ({ props, end }
           );
         })}
       </div>
-      <div dir="rtl" style={{ marginTop: 22, display: "flex", alignItems: "center", gap: 16 }}>
+      {/* The opening scene already shows the label and the cat. */}
+      <div dir="rtl" style={{ marginTop: 22, display: t < (props.scenes[0]?.endSec ?? 0) ? "none" : "flex", alignItems: "center", gap: 16 }}>
         {props.brandLogo ? <Img src={staticFile(props.brandLogo)} style={{ width: 76, height: 76, borderRadius: "50%", border: `4px solid ${props.accent}` }} /> : null}
         <div style={{ fontFamily: DISPLAY_FONT, fontSize: 36, fontWeight: 800, lineHeight: 1.5, color: "#FFFFFF", textShadow: SHADOW }}>{props.segmentLabel}</div>
       </div>
@@ -159,16 +185,17 @@ const StoryOutro: React.FC<{ props: StoryReelProps }> = ({ props }) => {
   const s = spring({ frame, fps, config: { damping: 12, stiffness: 150 } });
   return (
     <AbsoluteFill dir="rtl" style={{ backgroundColor: `rgba(11,7,25,${0.8 * Math.min(1, s)})`, alignItems: "center" }}>
-      <div style={{ marginTop: 430, transform: `scale(${s})` }}>
+      <div style={{ marginTop: 430, transform: `scale(${Math.min(1.04, s)})` }}>
         {props.brandLogo ? <Img src={staticFile(props.brandLogo)} style={{ width: 420, height: 420, borderRadius: "50%", border: `12px solid ${props.accent}` }} /> : null}
       </div>
-      <div style={{ marginTop: 34, fontFamily: DISPLAY_FONT, fontSize: 92, fontWeight: 900, lineHeight: 1.45, color: "#FFFFFF", opacity: Math.min(1, s) }}>{props.brandName}</div>
+      <div style={{ marginTop: 34, fontFamily: DISPLAY_FONT, fontSize: 88, fontWeight: 900, lineHeight: 1.45, color: "#FFFFFF", opacity: Math.min(1, s) }}>{props.brandName}</div>
       <div style={{ marginTop: 14, padding: "8px 44px", borderRadius: 999, backgroundColor: props.accent, fontFamily: DISPLAY_FONT, fontSize: 48, fontWeight: 900, lineHeight: 1.6, color: props.onAccent, opacity: Math.min(1, s) }}>{props.outroShort}</div>
     </AbsoluteFill>
   );
 };
 
 export const StoryReel: React.FC<StoryReelProps> = (props) => {
+  const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const outroStart = durationInFrames - props.outroFrames;
   const scenes = props.scenes;
@@ -189,22 +216,22 @@ export const StoryReel: React.FC<StoryReelProps> = (props) => {
         );
       })}
       {/* Darker at the top and behind the captions, so white text reads on any clip. */}
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,3,14,0.72) 0%, rgba(5,3,14,0.28) 26%, rgba(5,3,14,0.18) 48%, rgba(5,3,14,0.72) 72%, rgba(5,3,14,0.86) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,3,14,0.55) 0%, rgba(5,3,14,0.18) 26%, rgba(5,3,14,0.06) 50%, rgba(5,3,14,0.45) 72%, rgba(5,3,14,0.62) 100%)" }} />
       <Sequence durationInFrames={outroStart}>
-        <TopBar props={props} end={outroStart / fps} />
+        {frame >= COVER_INTRO_FRAMES ? <TopBar props={props} end={outroStart / fps} /> : null}
         {scenes.map((scene, i) => {
           const start = from(i);
           const end = i === scenes.length - 1 ? outroStart : from(i + 1);
           if (end <= start) return null;
           return (
             <Sequence key={i} from={start} durationInFrames={end - start}>
-              {i === 0 ? <HookTitle title={props.title} accent={props.accent} /> : <BigFact scene={scene} accent={props.accent} />}
+              {i === 0 ? <HookTitle props={props} /> : <BigFact scene={scene} accent={props.accent} />}
               {i === revealIndex && i > 0 ? <TruthStamp logo={props.brandLogo} name={props.brandName} accent={props.accent} onAccent={props.onAccent} /> : null}
               {props.whooshFile && i > 0 ? <Audio src={staticFile(props.whooshFile)} volume={0.28} /> : null}
             </Sequence>
           );
         })}
-        <WordCaptions words={props.words} accent={props.accent} onAccent={props.onAccent} />
+        {frame >= COVER_INTRO_FRAMES ? <WordCaptions words={props.words} accent={props.accent} onAccent={props.onAccent} /> : null}
       </Sequence>
       <Sequence from={outroStart}>
         <StoryOutro props={props} />

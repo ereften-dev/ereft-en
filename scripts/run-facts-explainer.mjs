@@ -6,7 +6,7 @@ import { resolveBrand } from "./lib/brand.mjs";
 import { fixLetters } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
-import { buildWords, fetchSceneMedia, findPauses, lineTimes, planScenes } from "./lib/story.mjs";
+import { buildWords, fetchSceneMedia, findPauses, lineTimes, planScenes, splitIntoShots } from "./lib/story.mjs";
 
 /**
  * High-Retention Weird-But-True Facts, Mysteries & Survival Generator for "غريبة بس حقيقية" (ghariba-bs-haqiqia).
@@ -133,7 +133,7 @@ ${forcedTopic ? `Tell this exact verified topic/story: "${forcedTopic}"` : meta.
 2. **100% VERIFIED REALITY ("غريبة بس حقيقية"):** Every date, name, scientific mechanism, and survival rule MUST be 100% real and documented. Zero internet myths or fabricated urban legends.
 3. **Egyptian Arabic Narration:** Natural, suspenseful, crystal-clear Cairo Egyptian Arabic (عامية مصرية مشوقة وسلسة), 5 to 7 short spoken lines (7-14 words each, ~55-80 words total -> 30-45s), ending with the exact CTA line: "${brand.outroCta}".
 4. Never include any phone numbers or URLs.
-5. Each spoken line describes ONE thing that can be filmed or shown (a place, an object, a force of nature), because every line gets its own real footage. Put the real numbers in the lines.
+5. Each spoken line describes ONE thing that can be filmed or shown (a place, an object, a force of nature), because every line gets its own real footage. Put the real numbers in the lines, always as digits (1670, not words).
 6. Write socialCopy:
    * "title": Scroll-stopping YouTube Shorts Arabic title under 70 chars (curiosity gap, no emoji, no hashtags).
    * "caption": 2 gripping Egyptian Arabic lines teasing the mystery + engagement question for comments (no links).
@@ -247,15 +247,16 @@ async function main() {
   const outroFrames = Math.ceil(outroSec * fps);
   generateStudioAudio(audioPublicDir, totalSec + 3, "breaking");
 
-  // One scene per spoken line, cut on the real pauses of the voice.
-  const times = lineTimes(scriptLines, voiceResult.durationSec, findPauses(voiceResult.audioPath));
-  const plan = await planScenes({ apiKey: process.env.GEMINI_API_KEY, title: content.title, lines: scriptLines });
+  // One scene per shot (long lines are cut in two), on the real pauses of the voice.
+  const shots = splitIntoShots(scriptLines);
+  const times = lineTimes(shots, voiceResult.durationSec, findPauses(voiceResult.audioPath));
+  const plan = await planScenes({ apiKey: process.env.GEMINI_API_KEY, title: content.title, lines: shots });
   // The last clip keeps playing under the outro.
   const seconds = times.map((t, i) => (i === times.length - 1 ? totalSec : t.endSec) - t.startSec);
   const media = await fetchSceneMedia({
     apiKey: process.env.GEMINI_API_KEY,
     scenes: plan,
-    lines: scriptLines,
+    lines: shots,
     seconds,
     mediaDir: path.join(ROOT, "studio", "public", "media", "story"),
     publicPrefix: "media/story",
@@ -273,7 +274,7 @@ async function main() {
     onAccent: colors.fg || "#0B0719",
     outroShort: "تابعنا… اللي جاي أغرب",
     scenes: times.map((t, i) => ({ ...t, big: fixLetters(plan[i].big), bigSub: fixLetters(plan[i].bigSub), media: media[i] })),
-    words: buildWords(scriptLines, times),
+    words: buildWords(shots, times),
     voiceoverFile: `audio/${voiceResult.audioFilename}`,
     newsBedFile: "audio/news-bed.wav",
     whooshFile: "audio/whoosh.wav",
