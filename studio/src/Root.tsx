@@ -5,7 +5,8 @@ import { SegmentReel } from "./SegmentReel";
 import { NewsCover, SegmentCover } from "./Cover";
 import { TechLongForm, TechLongFormCover } from "./LongFormVideo";
 import { NewsLongForm, NewsLongFormCover } from "./NewsLongForm";
-import type { NewsReelProps, SegmentReelProps, LongFormVideoProps, NewsLongFormProps } from "./types";
+import { StoryReel } from "./StoryReel";
+import type { StoryReelProps, NewsReelProps, SegmentReelProps, LongFormVideoProps, NewsLongFormProps } from "./types";
 
 const defaultProps: NewsReelProps = {
   brandName: "عرفت إن؟",
@@ -56,6 +57,22 @@ const segmentDefaults: SegmentReelProps = {
   popFile: null,
   outroStingFile: null,
   captions: [],
+  durationInFrames: 300,
+  outroFrames: 72,
+};
+
+const storyDefaults: StoryReelProps = {
+  brandName: "غريبة بس حقيقية",
+  brandLogo: "brands/ghariba-bs-haqiqia-logo.jpg",
+  segmentLabel: "ماذا يحدث لو؟",
+  title: "لو الأرض وقفت فجأة؟",
+  accent: "#FF9F1C",
+  onAccent: "#0B0719",
+  outroShort: "تابعنا… اللي جاي أغرب",
+  scenes: [{ startSec: 0, endSec: 8, media: null }],
+  words: [],
+  voiceoverFile: null,
+  newsBedFile: null,
   durationInFrames: 300,
   outroFrames: 72,
 };
@@ -203,6 +220,16 @@ export const RemotionRoot: React.FC = () => {
           width: 1080,
           height: 1920,
         })}
+      />
+      <Composition
+        id="StoryReel"
+        component={StoryReel}
+        durationInFrames={storyDefaults.durationInFrames}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={storyDefaults}
+        calculateMetadata={({ props }) => ({ durationInFrames: clampFrames(props.durationInFrames) })}
       />
       <Composition
         id="EreftEnNewsReel"

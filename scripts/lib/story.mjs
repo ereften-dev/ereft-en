@@ -1,0 +1,246 @@
+/**
+ * Story videos of "غريبة بس حقيقية" (studio/src/StoryReel.tsx): one real clip per spoken line,
+ * scene times that follow the pauses in the voice, and one huge number or phrase per scene.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { fetchGeminiContent } from "./env.mjs";
+
+const jsonOf = (data) =>
+  JSON.parse((data?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+
+/* ---------- timing ---------- */
+
+/** Middle of every pause in the voice file, in seconds. */
+export function findPauses(audioPath) {
+  const r = spawnSync("ffmpeg", ["-hide_banner", "-i", audioPath, "-af", "silencedetect=noise=-35dB:d=0.16", "-f", "null", "-"], { encoding: "utf8" });
+  const log = r.stderr || "";
+  const starts = [...log.matchAll(/silence_start: (-?[\d.]+)/g)].map((m) => Number(m[1]));
+  const ends = [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  return starts.map((s, i) => ({ start: Math.max(0, s), end: ends[i] ?? s + 0.2 }));
+}
+
+/** Start and end of each line: estimated from its letters, then moved to the nearest real pause. */
+export function lineTimes(lines, durationSec, pauses = []) {
+  const weights = lines.map((l) => l.replace(/\s/g, "").length + 3);
+  const total = weights.reduce((a, b) => a + b, 0) || 1;
+  const cuts = [0];
+  let sum = 0;
+  for (let i = 0; i < lines.length - 1; i++) {
+    sum += weights[i];
+    const guess = (sum / total) * durationSec;
+    const prev = cuts[cuts.length - 1];
+    const near = pauses
+      .filter((p) => p.end > prev + 0.8 && p.end < durationSec - 0.5 && Math.abs(p.end - guess) <= 1.3)
+      // A long pause is more likely the end of a sentence than a short one.
+      .sort((a, b) => Math.abs(a.end - guess) - (a.end - a.start) * 1.5 - (Math.abs(b.end - guess) - (b.end - b.start) * 1.5))[0];
+    cuts.push(Math.max(prev + 0.6, near ? near.end - 0.06 : guess));
+  }
+  cuts.push(durationSec);
+  return lines.map((_, i) => ({ startSec: Number(cuts[i].toFixed(2)), endSec: Number(cuts[i + 1].toFixed(2)) }));
+}
+
+/** Words with their own times, in groups of up to three that never cross a line or a sentence end. */
+export function buildWords(lines, times) {
+  const out = [];
+  let group = 0;
+  lines.forEach((line, li) => {
+    const words = line.replace(/\.{2,}|…/g, " ").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+    const { startSec, endSec } = times[li];
+    const span = Math.max(0.3, endSec - startSec - 0.12);
+    const total = words.reduce((n, w) => n + w.length + 1, 0) || 1;
+    let t = startSec;
+    let inGroup = 0;
+    words.forEach((w, i) => {
+      const dur = ((w.length + 1) / total) * span;
+      out.push({ text: w.replace(/[.،,؛:]+$/, ""), startSec: Number(t.toFixed(2)), endSec: Number((t + dur).toFixed(2)), group });
+      t += dur;
+      inGroup++;
+      const left = words.length - 1 - i;
+      if ((inGroup >= 3 && left !== 1) || /[.؟?!،]$/.test(w)) {
+        group++;
+        inGroup = 0;
+      }
+    });
+    group++;
+  });
+  return out;
+}
+
+/* ---------- scene plan ---------- */
+
+/** English search words and an optional huge on-screen phrase for every spoken line. */
+export async function planScenes({ apiKey, title, lines }) {
+  const prompt = `
+You are the video editor of a short vertical Arabic facts video titled "${title}".
+For EACH spoken line below choose the stock footage shown while it is spoken, and an optional huge on-screen phrase.
+
+LINES:
+${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
+
+RULES
+- "searches": 3 English stock-video searches, from the most exact to the simplest. 1-3 common words each (Pixabay). Name visible things ("ocean storm waves", "earth from space", "human heart animation"). Never a person's name, a brand, a date or an abstract idea.
+- Every line must show something different from the other lines. Line 1 needs the most striking picture.
+- "big": the one number or shocking phrase of the line, in Arabic, 1-3 words and at most 16 characters (e.g. "1670 كم/س", "8 دقايق"). It MUST be stated in that same line: never add a new fact or number. Empty string if the line has none. Empty for the first and the last line.
+- "bigSub": up to 5 Arabic words that explain "big", also taken from the line. Empty if not needed.
+
+Respond ONLY with JSON: {"scenes":[{"searches":["","",""],"big":"","bigSub":""}]} with exactly ${lines.length} scenes in order.`.trim();
+  try {
+    const plan = jsonOf(
+      await fetchGeminiContent({
+        apiKey,
+        label: "Story scenes",
+        body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, responseMimeType: "application/json" } },
+      })
+    );
+    return lines.map((line, i) => cleanScene(plan?.scenes?.[i], line, i === 0 || i === lines.length - 1));
+  } catch (err) {
+    console.warn(`⚠️  Scene plan failed (${err.message}); using plain scenes.`);
+    return lines.map(() => ({ searches: [], big: "", bigSub: "" }));
+  }
+}
+
+const latinDigits = (s) => String(s || "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+
+/** Drops an on-screen number that the voice does not say in that line. */
+export function cleanScene(scene, line, noBig = false) {
+  const searches = (Array.isArray(scene?.searches) ? scene.searches : [])
+    .map((s) => String(s || "").replace(/[^a-z0-9\s-]/gi, " ").replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 3);
+  const numbers = (s) => latinDigits(s).match(/\d+/g) || [];
+  const spoken = numbers(line);
+  const said = (s) => numbers(s).every((n) => spoken.includes(n));
+  const big = String(scene?.big || "").trim();
+  const bigSub = String(scene?.bigSub || "").trim();
+  const ok = !noBig && big && big.length <= 18 && said(big);
+  return { searches, big: ok ? big : "", bigSub: ok && bigSub.length <= 34 && said(bigSub) ? bigSub : "" };
+}
+
+/* ---------- footage ---------- */
+
+const NOT_FOR_US = /\b(nude|naked|sexy|bikini|lingerie|erotic|beer|wine|whisky|vodka|cocktail|alcohol|casino|cigarette|smoking|weed|cannabis|flag|trump|putin|logo|subscribe|green ?screen|chroma ?key|christmas)\b/i;
+
+async function getWithTimeout(url, ms) {
+  const c = new AbortController();
+  const timer = setTimeout(() => c.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: c.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function search(kind, q) {
+  const params = new URLSearchParams({ key: process.env.PIXABAY_API_KEY, q, safesearch: "true", per_page: "15" });
+  if (kind === "image") params.set("image_type", "photo");
+  try {
+    const data = JSON.parse((await getWithTimeout(`https://pixabay.com/api/${kind === "video" ? "videos/" : ""}?${params}`, 15000)).toString("utf8"));
+    return (data.hits || []).filter((h) => !NOT_FOR_US.test(String(h.tags || "")));
+  } catch (err) {
+    // The address holds the key, so only the short reason is printed.
+    console.warn(`⚠️  Pixabay ${kind} search "${q}" failed: ${String(err.message).slice(0, 60)}`);
+    return [];
+  }
+}
+
+function toCandidate(kind, h) {
+  if (kind === "image") {
+    if (!h.largeImageURL || Math.min(h.imageWidth, h.imageHeight) < 900) return null;
+    return { key: `i${h.id}`, kind, url: h.largeImageURL, thumb: h.webformatURL, tags: h.tags };
+  }
+  const v = [h.videos?.large, h.videos?.medium].find((x) => x?.url && x.size > 0 && x.size < 60e6 && Math.min(x.width, x.height) >= 700);
+  if (!v || h.duration < 3) return null;
+  return { key: `v${h.id}`, kind, url: v.url, thumb: h.videos?.tiny?.thumbnail || h.videos?.medium?.thumbnail, tags: h.tags };
+}
+
+async function candidatesFor(scene) {
+  const found = [];
+  const add = (list) => list.forEach((c) => c && !found.some((f) => f.key === c.key) && found.push(c));
+  for (const q of scene.searches) {
+    add((await search("video", q)).map((h) => toCandidate("video", h)).filter(Boolean).slice(0, 3));
+    if (found.length >= 5) break;
+  }
+  if (found.length < 3 && scene.searches[0]) add((await search("image", scene.searches[0])).map((h) => toCandidate("image", h)).filter(Boolean).slice(0, 3));
+  return found.slice(0, 5);
+}
+
+/** Gemini looks at the thumbnails and orders them for each line; clips that do not fit are left out. */
+async function rankByLooking({ apiKey, lines, lists }) {
+  const parts = [{ text: "For each spoken line of an Arabic facts video, look at its candidate pictures and list the ones that really show what the line talks about, best first. Leave out any picture that is unrelated, misleading, has written text, or shows a recognisable real person. Prefer dramatic, clear pictures." }];
+  const thumbs = await Promise.all(lists.map((list) => Promise.all(list.map((c) => (c.thumb ? getWithTimeout(c.thumb, 12000).catch(() => null) : null)))));
+  lists.forEach((list, li) => {
+    parts.push({ text: `LINE ${li + 1}: ${lines[li]}` });
+    list.forEach((c, ci) => {
+      parts.push({ text: `line ${li + 1}, picture ${ci} (tags: ${c.tags})` });
+      if (thumbs[li][ci]) parts.push({ inlineData: { mimeType: "image/jpeg", data: thumbs[li][ci].toString("base64") } });
+    });
+  });
+  parts.push({ text: `Respond ONLY with JSON: {"picks":[[picture numbers for line 1],[...]]} with exactly ${lists.length} lists. An empty list means nothing fits.` });
+  const res = jsonOf(
+    await fetchGeminiContent({ apiKey, label: "Story clip choice", timeoutMs: 90000, attemptsPerModel: 2, body: { contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } } })
+  );
+  if (!Array.isArray(res?.picks) || res.picks.length !== lists.length) throw new Error("the answer has the wrong number of lines");
+  return lists.map((list, i) => (Array.isArray(res.picks[i]) ? res.picks[i] : []).map((n) => list[Number(n)]).filter(Boolean));
+}
+
+/** Downloads one clip or photo per scene into mediaDir; a scene with nothing fitting borrows a neighbour's clip. */
+export async function fetchSceneMedia({ apiKey, scenes, lines, seconds, mediaDir, publicPrefix }) {
+  fs.rmSync(mediaDir, { recursive: true, force: true });
+  fs.mkdirSync(mediaDir, { recursive: true });
+  if (!process.env.PIXABAY_API_KEY) {
+    console.warn("⚠️  PIXABAY_API_KEY is missing: no footage.");
+    return scenes.map(() => null);
+  }
+  const lists = await Promise.all(scenes.map(candidatesFor));
+  let ranked = lists;
+  try {
+    ranked = await rankByLooking({ apiKey, lines, lists });
+  } catch (err) {
+    console.warn(`⚠️  Could not look at the clips (${String(err.message).slice(0, 80)}); using the search order.`);
+  }
+  const used = new Set();
+  const out = [];
+  for (let i = 0; i < scenes.length; i++) {
+    let done = null;
+    for (const c of ranked[i].filter((x) => !used.has(x.key)).slice(0, 3)) {
+      const raw = path.join(mediaDir, `raw-${i}`);
+      try {
+        fs.writeFileSync(raw, await getWithTimeout(c.url, 60000));
+        const name = `scene-${i}.${c.kind === "video" ? "mp4" : "jpg"}`;
+        const fill = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920";
+        const args =
+          c.kind === "video"
+            ? ["-y", "-stream_loop", "-1", "-i", raw, "-t", String(seconds[i] + 0.6), "-an", "-vf", fill, "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", path.join(mediaDir, name)]
+            : ["-y", "-i", raw, "-vf", fill, "-frames:v", "1", "-q:v", "2", path.join(mediaDir, name)];
+        execFileSync("ffmpeg", args, { stdio: "ignore" });
+        used.add(c.key);
+        done = { kind: c.kind, file: `${publicPrefix}/${name}`, seconds: seconds[i] };
+        console.log(`   🎞️  Scene ${i + 1}: Pixabay ${c.kind} ${c.key.slice(1)} (${c.tags})`);
+        break;
+      } catch (err) {
+        console.warn(`⚠️  Scene ${i + 1}: clip ${c.key} failed (${String(err.message).slice(0, 80)})`);
+      } finally {
+        fs.rmSync(raw, { force: true });
+      }
+    }
+    if (!done) console.warn(`⚠️  Scene ${i + 1}: nothing fitting found.`);
+    out.push(done);
+  }
+  return borrowNeighbours(out, seconds);
+}
+
+/** An empty scene shows the nearest scene's picture; a video is reused only if it is long enough. */
+export function borrowNeighbours(media, seconds) {
+  return media.map((m, i) => {
+    if (m) return { kind: m.kind, file: m.file };
+    const near = media
+      .map((x, j) => ({ x, d: Math.abs(i - j) }))
+      .filter(({ x }) => x && (x.kind === "image" || x.seconds + 0.5 >= seconds[i]))
+      .sort((a, b) => a.d - b.d)[0];
+    return near ? { kind: near.x.kind, file: near.x.file } : null;
+  });
+}

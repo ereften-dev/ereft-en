@@ -4,7 +4,9 @@
   "expectedOrganizationName": "Ghariba Bas Haqiqia",
   "allowedIntegrationIds": [
     "cmxzatrax00ydpd7djnbkw1xl",
-    "cmxzaymjw00yfpd7dk72wjwun"
+    "cmxzaymjw00yfpd7dk72wjwun",
+    "cmxzbi15a00yhpd7dpf5b5sv0",
+    "cmxzbjtbj00yjpd7du8abc23c"
   ],
   "blockedAccountNamePatterns": [
     "grand",

@@ -209,3 +209,33 @@ export type NewsLongFormProps = {
   durationInFrames: number;
   outroFrames: number;
 };
+
+/** One spoken line of a story video and what is on screen while it is said (StoryReel.tsx). */
+export type StoryScene = {
+  startSec: number;
+  endSec: number;
+  big?: string;
+  bigSub?: string;
+  media?: { kind: "video" | "image"; file: string } | null;
+};
+
+export type StoryWord = { text: string; startSec: number; endSec: number; group: number };
+
+export type StoryReelProps = {
+  brandName: string;
+  brandLogo: string;
+  segmentLabel: string;
+  title: string;
+  accent: string;
+  onAccent: string;
+  outroShort: string;
+  scenes: StoryScene[];
+  words: StoryWord[];
+  voiceoverFile: string | null;
+  newsBedFile: string | null;
+  whooshFile?: string | null;
+  outroStingFile?: string | null;
+  durationInFrames: number;
+  outroFrames: number;
+  showSafeZone?: boolean;
+};
