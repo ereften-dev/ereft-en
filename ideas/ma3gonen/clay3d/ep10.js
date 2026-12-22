@@ -38,6 +38,7 @@ export default function (K) {
   const light = (k) => { lamp.intensity = 2.6 * k + 0.1; hemi.intensity = 0.9 * k + 0.13; scene.environment = k > 0.5 ? eOn : eOff; scene.environmentIntensity = k > 0.5 ? 0.85 : 0.55; bulb.emissiveIntensity = 2.2 * k; lamp.color.set(k > 0.5 ? "#fff3d6" : "#7fa8dd"); };
   const S = (o) => (t, v) => { const a = v.lemon || 0, b = v.melon || 0, big = !o.wedge; mel.visible = big && !o.alone; wed.visible = !!o.wedge; const k = typeof o.on === "function" ? o.on(t) : o.on ?? 1; light(k); slit.intensity = o.slit ? o.slit(t) : 0;
     talk(lem, a, t, { hop: 0.08 }); talk(big ? mel : wed, b, t, { hop: 0.1, sway: 0.03 }); if (o.drop) { const y = t < o.drop ? 6 * (1 - t / o.drop) ** 1 : 0, d = t - o.drop, q = d > 0 ? Math.exp(-6 * d) * Math.cos(d * 22) : 0; mel.position.y += y; mel.scale.y *= 1 - q * 0.12; lem.position.y += d > 0 ? Math.abs(Math.sin(d * 11)) * Math.exp(-5 * d) * 0.5 : 0; }
+    if (o.jolt != null) { const d = t - o.jolt, j = d > 0 ? Math.exp(-5 * d) * Math.abs(Math.sin(d * 13)) : 0; mel.position.y += j * 0.4; mel.scale.y *= 1 + j * 0.07; mel.scale.x *= 1 - j * 0.03; }
     const p = o.l(t), q = o.m(t); el.set({ ...p, lid: Math.max(p.lid ?? 0.45, blink(t, 3)), brow: (p.brow || 0) + a * 0.3 }); (big ? em : ew).set({ ...q, lid: Math.max(q.lid ?? 0.12, blink(t, 8)), brow: (q.brow || 0) + b * 0.3 }); };
   const two = { p: [0.3, 3.7, 25.5], at: [0.27, 0.9, 0], to: { p: [0.3, 3.5, 24.4], at: [0.27, 0.95, 0] } }, L = { p: [-1.7, 2.2, 12.6], at: [-1.45, 0.5, 0], to: { p: [-1.7, 2.1, 11.8], at: [-1.45, 0.55, 0] } }, Me = { p: [1.5, 3, 16.5], at: [1.1, 1.3, 0], to: { p: [1.4, 2.9, 15.6], at: [1.1, 1.35, 0] } };
   return { scene, fg, bg, camera: new T.PerspectiveCamera(26, K.W / K.H, 0.1, 100), shots: {
@@ -48,6 +49,10 @@ export default function (K) {
     5: { cam: two, act: S({ l: (t) => ({ lx: t < 2 ? 0.8 : 0, lid: 0.5, tilt: t > 2 ? 0.8 : 0 }), m: (t) => ({ lx: -0.8, ly: -0.3, lid: 0.05, brow: 0.3 }) }) },
     6: { cam: Me, act: S({ on: (t) => (t < 0.7 ? 0 : 1), slit: (t) => (t < 0.7 ? 30 * ease(t, 0.2, 0.6) : 0), l: () => ({ lx: 0.8 }), m: (t) => ({ lx: t < 0.7 ? 0 : 0.5, ly: 0.2, lid: 0, brow: 1, low: t > 0.9 ? 0.4 : 0 }) }) },
     7: { cam: two, act: S({ wedge: true, l: (t) => ({ lx: 0.8, ly: -0.1, lid: 0.45, sad: 0.5 }), m: (t) => ({ lx: t < 2.6 ? 0 : -0.7, ly: -0.3, lid: 0.35, sad: 1 }) }) },
+    9: { blur: 1.6, cam: { p: [-1.1, 3.0, 14.2], at: [-1.85, 1.0, -1.0], to: { p: [-1.1, 2.9, 13.3], at: [-1.85, 1.05, -1.0] } }, act: S({ l: (t) => (t < 2.3 ? { lx: 0.85, lid: 0.45 } : t < 4.4 ? { lx: -0.7, ly: 0.1, lid: 0.4, tilt: 0.3 } : { lx: 0.8, lid: 0.5, low: 0.35, tilt: 0.6 }), m: (t) => ({ lx: -0.75, ly: -0.15, lid: t > 2.4 ? 0.05 : 0.2, brow: 0.4 }) }) },
+    10: { cam: Me, act: S({ l: () => ({ lx: 0.8 }), m: (t) => ({ lx: -0.8, ly: t < 1.4 ? -0.4 : 0, lid: 0.1, brow: 0.6, sad: 0.8 }) }) },
+    12: { cam: L, act: S({ l: (t) => (t < 1.6 ? { lx: 0.85, lid: 0.5 } : t < 4.3 ? { lx: 0.2, ly: 0.45, lid: 0.35, low: 0.3 } : t < 6.3 ? { lx: 0.85, lid: 0.45, tilt: 0.4 } : { lx: 0.85, lid: 0.62, brow: -0.1, tilt: 0.2 }), m: () => ({ lx: -0.8, lid: 0.05, brow: 0.6, sad: 0.6 }) }) },
+    11: { cam: Me, act: S({ jolt: 0.1, l: () => ({ lx: 0.8 }), m: (t) => ({ lx: -0.55, ly: -0.3, lid: 0, brow: 1, sad: 0.2 }) }) },
     8: { cam: L, act: S({ wedge: true, on: (t) => (t < (ep.off ?? 4) ? 1 : 0), l: (t) => ({ lx: t < 1.4 ? 0.9 : 0, lid: t > (ep.off ?? 4) ? 0.1 : t < 1.4 ? 0 : 0.35, brow: t < 1.4 ? 0.9 : 0.2, low: t > 1.4 ? 0.35 : 0 }), m: () => ({ lx: -0.8, sad: 0.6 }) }) },
   } };
 }

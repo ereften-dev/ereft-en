@@ -1,18 +1,24 @@
-// Episode 11 «الإشارة والمطب». MARKS.yellow is when the light turns yellow in the last shot.
+// Episode 11 «الإشارة والمطب», longer version (owner 2026-12-22). MARKS.yellow is when the light turns yellow in the last shot.
 export { FPS, END_CARD, STING, SOLO as WHO } from "../episode-01-edit/common.mjs";
-import { lay, END_CARD, STING } from "../episode-01-edit/common.mjs";
-const EP = "11";
-export const END_TEXT = ["بتقفوا للإشارة", "ولا للمطب؟"], MARKS = { yellow: 3.4 };
+import { lay, scene, END_CARD } from "../episode-01-edit/common.mjs";
+import { STING } from "../episode-01-edit/common.mjs";
+const EP = "11", sh = scene(EP);
+export const END_TEXT = ["بتقفوا للإشارة", "ولا للمطب؟"];
+const last = sh(8, [["08a-bump", "معلش يا أستاذة."], ["08b-signal", "أنا هقلب أصفر…|من الزعل."]], { tail: 1.2 }), yellow = +last.part("08b-signal", 0).toFixed(2); last.sfx = [["key", yellow]];
 export const SHOTS = [
-  { id: 1, dur: 4.6, sfx: [["whoosh", 0.25], ["whoosh", 1.9], ["horn", 2.1]], lines: [["01-signal", 0.4, [["أحمر!", 0, 0.7], ["أحمر يا جماعة!", 0.8, 2.1], ["محدش شايفني؟!", 2.2, 3.7]]]] },
-  { id: 2, dur: 3.0, sfx: [], lines: [["02-bump", 0.4, [["ريّحي نفسك يا أستاذة.", 0, 2.2]]]] },
-  { id: 3, dur: 3.8, sfx: [], lines: [["03a-signal", 0.2, [["أنا القانون!", 0, 1.3]]], ["03b-bump", 1.8, [["وأنا المطب.", 0, 1.4]]]] },
-  { id: 4, dur: 5.2, sfx: [["brake", 0.5], ["thunk", 1.35], ["thunk", 2.35]], lines: [["04-bump", 2.8, [["شفتي؟", 0, 0.7], ["ده اسمه احترام.", 0.8, 2.2]]]] },
-  { id: 5, dur: 4.8, sfx: [], lines: [["05-signal", 0.3, [["عشر سنين واقفة…", 0, 1.7], ["ومحدش وقف لي مرة.", 1.8, 3.8]]]] },
-  { id: 6, dur: 4.2, sfx: [["brake", 0.5], ["shimmer", 1.4]], lines: [["06-signal", 1.4, [["وقف!", 0, 0.7], ["وقف عشاني!", 0.8, 2.2]]]] },
-  { id: 7, dur: 3.2, sfx: [["cough", 0.05]], lines: [["07-driver", 0.7, [["البنزين خلص يا جدعان!", 0, 1.7]]]] },
-  { id: 8, dur: 5.6, sfx: [["key", 3.4]], lines: [["08a-bump", 0.4, [["معلش يا أستاذة.", 0, 1.6]]], ["08b-signal", 2.3, [["أنا هقلب أصفر…", 0, 1.5], ["من الزعل.", 1.6, 2.8]]]] },
+  sh(1, [["01-signal", "أحمر!|أحمر يا جماعة!|محدش شايفني؟!"]], { lead: 0.4, sfx: [["whoosh", 0.25], ["whoosh", 1.9], ["horn", 2.1]] }),
+  sh(2, [["02-bump", "ريّحي نفسك يا أستاذة."]], { lead: 0.4 }),
+  sh(3, [["03a-signal", "أنا القانون!"], ["03b-bump", "وأنا المطب."]]),
+  sh(9, [["09a-signal", "أنا عندي تلات ألوان!|إنت عندك إيه؟"], ["09b-bump", "أنا عندي…|عفشة عربيتك."]]),
+  sh(4, [["04-bump", "شفتي؟|ده اسمه احترام."]], { lead: 2.8, sfx: [["brake", 0.5], ["thunk", 1.35], ["thunk", 2.35]] }),
+  sh(5, [["05-signal", "عشر سنين واقفة…|ومحدش وقف لي مرة."]]),
+  sh(10, [["10a-bump", "جرّبي تبقي مطب يومين."], ["10b-signal", "وأتداس؟!|أنا إشارة محترمة!"]]),
+  sh(6, [["06-signal", "وقف!|وقف عشاني!"]], { lead: 1.4, sfx: [["brake", 0.5], ["shimmer", 1.4]] }),
+  sh(7, [["07-driver", "البنزين خلص يا جدعان!"], ["07b-driver", "حد معاه جركن يا جماعة؟", 0.45]], { lead: 0.7, sfx: [["cough", 0.05]] }),
+  last,
 ];
-export const SCORE = [["walk", 1, 0, 4, 0], ["walk", 4, 2.7, 5, 0], ["sad", 5, 0.2, 6, 0], ["hope", 6, 1.2, 7, 0], ["sad", 7, 2.3, 8, 0], ["tender", 8, 0, 8, 5.2], ["walk", 8, 5.3, "end", 0]], NIGHTS = [[1, 8]];
-for (const s of SHOTS) s.parts = [[`ep${EP}-${s.id}`, 0, s.dur]]; // rendered by clay3d/render.mjs
 export const STORY = lay(SHOTS), TOTAL = STORY + END_CARD + STING;
+for (const s of SHOTS) s.parts = [[`ep${EP}-${s.id}`, 0, s.dur]]; // rendered by clay3d/render.mjs
+const D = (id) => SHOTS.find((s) => s.id === id).dur;
+export const MARKS = { yellow };
+export const SCORE = [["walk", 1, 0, 4, 0], ["walk", 4, 2.7, 5, 0], ["sad", 5, 0.2, 10, 0], ["walk", 10, 0, 6, 0], ["hope", 6, 1.2, 7, 0], ["sad", 7, D(7) - 1.0, 8, 0], ["tender", 8, 0, 8, D(8) - 0.4], ["walk", 8, D(8) - 0.3, "end", 0]], NIGHTS = [[1, 8]];

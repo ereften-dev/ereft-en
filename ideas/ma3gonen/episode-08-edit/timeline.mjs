@@ -1,18 +1,25 @@
-// Episode 8 «فردة شراب». Lines: [voice file, start, [[subtitle, from, to]]].
+// Episode 8 «فردة شراب», longer version (owner 2026-12-22). Lines: [voice file, start, [[subtitle, from, to]]], laid out by scene().
 export { FPS, END_CARD, STING, SOLO as WHO } from "../episode-01-edit/common.mjs";
-import { lay, END_CARD, STING } from "../episode-01-edit/common.mjs";
-const EP = "08";
-export const END_TEXT = ["عندكم كام فردة شراب", "من غير أختها؟"], MARKS = {};
+import { lay, scene, END_CARD } from "../episode-01-edit/common.mjs";
+import { STING } from "../episode-01-edit/common.mjs";
+const EP = "08", sh = scene(EP);
+export const END_TEXT = ["عندكم كام فردة شراب", "من غير أختها؟"];
 export const SHOTS = [
-  { id: 1, dur: 4.5, sfx: [["creak", 0.1]], lines: [["01-striped", 0.4, [["يا أخويا!", 0, 0.9], ["يا فردتي التانية!", 1.0, 2.6], ["إنت فين؟", 2.7, 3.7]]]] },
-  { id: 2, dur: 3.6, sfx: [], lines: [["02-black", 0.3, [["ما تتعبش نفسك…", 0, 1.4], ["الغسالة كلته.", 1.5, 3.0]]]] },
-  { id: 3, dur: 4.8, sfx: [["fall", 0.0]], lines: [["03a-striped", 0.2, [["كلته؟!", 0, 0.8]]], ["03b-black", 1.2, [["دي عادتها.", 0, 1.0], ["تاخد اتنين…", 1.1, 2.1], ["وترجّع واحد.", 2.2, 3.3]]]] },
-  { id: 4, dur: 3.9, sfx: [], lines: [["04a-striped", 0.2, [["يعني أنا هبقى فوطة تلميع؟!", 0, 1.9]]], ["04b-black", 2.3, [["لو حظك حلو.", 0, 1.3]]]] },
-  { id: 5, dur: 4.2, sfx: [], lines: [["05a-striped", 0.2, [["وإنت لوحدك من إمتى؟", 0, 1.7]]], ["05b-black", 2.1, [["من العيد الكبير.", 0, 1.6]]]] },
-  { id: 6, dur: 4.5, sfx: [["pop", 0.05]], lines: [["06a-striped", 0.2, [["طب ما نبقى جوز!", 0, 1.5]]], ["06b-black", 1.9, [["إنت مخطط،", 0, 1.0], ["وأنا سادة!", 1.1, 2.3]]]] },
-  { id: 7, dur: 3.2, sfx: [], lines: [["07-striped", 0.25, [["تحت البنطلون…", 0, 1.1], ["محدش بيشوف.", 1.15, 2.5]]]] },
-  { id: 8, dur: 4.2, sfx: [["thunk", 0.02]], lines: [["08-black", 0.9, [["بس ما تقولش لحد", 0, 1.3], ["إني لابس ألوان.", 1.35, 2.7]]]] },
+  sh(1, [["01-striped", "يا أخويا!|يا فردتي التانية!|إنت فين؟"]], { lead: 0.4, sfx: [["creak", 0.1]] }),
+  sh(2, [["02-black", "ما تتعبش نفسك…|الغسالة كلته."]]),
+  sh(3, [["03a-striped", "كلته؟!"], ["03b-black", "دي عادتها.|تاخد اتنين…|وترجّع واحد."]], { sfx: [["fall", 0]] }),
+  sh(4, [["04a-striped", "يعني أنا هبقى فوطة تلميع؟!"], ["04b-black", "لو حظك حلو."]]),
+  sh(9, [["09a-black", "أنا شفت فرد قبلك…|واحدة بقت جوانتي للمطبخ…|وواحدة لبسوها لرجل الكرسي."], ["09b-striped", "يا نهار أبيض!", 0.3]], { sfx: (T) => [["fall", T("09b-striped") - 0.05]] }),
+  sh(5, [["05a-striped", "وإنت لوحدك من إمتى؟"], ["05b-black", "من العيد الكبير.", 0.45]]),
+  sh(6, [["06a-striped", "طب ما نبقى جوز!"], ["06b-black", "إنت مخطط، وأنا سادة!"]], { sfx: [["pop", 0.05]] }),
+  sh(11, [["11a-black", "وكمان مقاسك أصغر مني."], ["11b-striped", "هشد نفسي…|شوية."]], { tail: 0.9 }),
+  sh(7, [["07-striped", "تحت البنطلون…|محدش بيشوف."]]),
+  sh(10, [["10a-black", "استنى!|المشبك بيفك!"], ["10b-striped", "امسك فيّا!", 0.45]], { lead: 1.1, tail: 1.3, sfx: (T, E) => [["whoosh", 0.4], ["whoosh", E("10a-black") - 0.2], ["pop", E("10a-black") + 0.08]] }),
+  sh(8, [["08-black", "بس ما تقولش لحد|إني لابس ألوان."]], { lead: 0.9, tail: 0.9, sfx: [["thunk", 0.02]] }),
 ];
-export const SCORE = [["sad", 1, 0.2, 2, 0], ["walk", 2, 0, 4, 0], ["sad", 4, 0.2, 5, 0], ["tender", 5, 0, 6, 0], ["walk", 6, 0, 7, 2.9], ["tender", 8, 0.1, 8, 3.8], ["walk", 8, 3.9, "end", 0]], NIGHTS = [];
-for (const s of SHOTS) s.parts = [[`ep${EP}-${s.id}`, 0, s.dur]]; // rendered by clay3d/render.mjs
 export const STORY = lay(SHOTS), TOTAL = STORY + END_CARD + STING;
+for (const s of SHOTS) s.parts = [[`ep${EP}-${s.id}`, 0, s.dur]]; // rendered by clay3d/render.mjs
+const D = (id) => SHOTS.find((s) => s.id === id).dur;
+const S_ = (id) => SHOTS.find((s) => s.id === id);
+export const MARKS = { gust: 0.5, pop: +(S_(10).E("10a-black") + 0.08).toFixed(2), gasp: S_(9).T("09b-striped"), stretch: S_(11).T("11b-striped") };
+export const SCORE = [["sad", 1, 0.2, 2, 0], ["walk", 2, 0, 9, 0], ["sad", 9, 0.2, 6, 0], ["tender", 6, 0, 7, 0], ["walk", 7, 0, 10, 0.3], ["tender", 8, 0.1, 8, D(8) - 0.4], ["walk", 8, D(8) - 0.3, "end", 0]], NIGHTS = [];

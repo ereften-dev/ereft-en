@@ -54,6 +54,10 @@ export default function (K) {
     5: { cam: two, act: S((t) => ({ lx: t < 1.1 ? 0.7 : 0, ly: t < 1.1 ? 0 : 0.1, lid: 0.5, tilt: 0.4 }), (t) => ({ lx: -0.8, lid: t > 2.2 ? 0 : 0.2, brow: t > 2.2 ? 1 : 0 })) },
     6: { cam: two, act: S((t) => ({ lx: 0, ly: 0.6, lid: 0, brow: 0.7 }), () => ({ ly: 0.6, lid: 0, brow: 0.6 })) },
     7: { cam: Rm, act: S((t) => ({ on: true, lx: Math.sin(t * 2.4) * 0.4, ly: 0.2, lid: 0, brow: 1, low: 0.35 }), () => ({ lx: -0.8, lid: 0 })) },
+    9: { cam: two, act: S((t) => (t < 2.2 ? { lx: 0.75, lid: 0.35, sad: 0.4 } : t < 4.2 ? { lx: 0.7, lid: 0.42, tilt: 0.5, brow: 0.2 } : { lx: 0.6, ly: 0.15, lid: 0.3, low: 0.4, brow: 0.6, tilt: 0.4 }), (t) => ({ lx: -0.8, sad: t < 2.2 ? 0.6 : 0.3, lid: t > 4.6 ? 0 : 0.12, brow: t > 4.6 ? 0.8 : 0.2 })) },
+    10: { cam: Rm, act: S((t) => ({ lx: 0.35 * Math.sin(t * 0.9), ly: 0.45, lid: 0.3, low: 0.45, brow: 0.35, tilt: 0.2 * Math.sin(t * 0.7) }), () => ({ lx: -0.8, lid: 0.2 })), blur: 4 },
+    11: { cam: two, act: S((t) => (t < 1.8 ? { lx: 0.75, lid: 0.3 } : t < 3.0 ? { lx: 0.2, ly: -0.5, lid: 0.55, sad: 0.9 } : { lx: 0.7, lid: 0.35, tilt: 0.6, low: 0.3, brow: 0.4 }), (t) => ({ lx: -0.85, lid: t > 3.4 ? 0 : 0.15, brow: t > 3.4 ? 0.9 : 0.3 })) },
+    12: { cam: two, act: S((t) => (t < 1.4 ? { lx: 0.75, lid: 0.3 } : t < 2.4 ? { lx: -0.2, ly: 0.75, lid: 0.2, brow: 0.5 } : { lx: 0.6, ly: -0.1, lid: 0.55, tilt: 0.7, brow: 0.2 }), (t) => (t < 1.3 ? { lx: -0.3, ly: 0.75, lid: 0.1, brow: 0.4 } : { lx: -0.8, lid: t > 3.6 ? 0.05 : 0.2, brow: t > 3.6 ? 0.7 : 0.2, sad: 0.3 })) },
     8: { blur: 3, cam: { p: [0, 0.2, 13], at: [0, -0.35, -4], to: { p: [0, 0.2, 11.4], at: [0, -0.25, -4] } }, act: (t, v) => { on(false); const a = v.clock || 0; ck.rotation.z = Math.sin(t * 1.2) * 0.04; sec.rotation.z = 2.2 + (Math.floor(t * 1.5) % 2) * 0.09; const d = 0.62 + 0.3 * Math.sin(t * 1.4 + 1.2); ek.set({ lx: Math.sin(t) * 0.3, ly: -0.3, lid: Math.min(0.98, d - a * 0.3), low: 0.3, sad: 0.7, brow: -0.1 + a * 0.4 }); } },
   } };
 
