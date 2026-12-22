@@ -100,8 +100,8 @@ ${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
 RULES
 - "searches": 3 English stock-video searches, from the most exact to the simplest. 1-3 common words each (Pixabay). Name visible things ("ocean storm waves", "earth from space", "human heart animation"). Never a person's name, a brand, a date or an abstract idea.
 - Every line must show something different from the other lines. Line 1 needs the most striking picture.
-- "big": the one number or shocking phrase of the line, in Arabic, 1-3 words and at most 16 characters (e.g. "1670 كم/س", "8 دقايق"). It MUST be stated in that same line: never add a new fact or number. Empty string if the line has none. Empty for the first and the last line.
-- "bigSub": up to 5 Arabic words that explain "big", also taken from the line. Empty if not needed.
+- "big": the one number or shocking phrase of the line, in Arabic, 1-3 words and at most 16 characters (e.g. "1670 كم/س", "8 دقايق"). It MUST be stated in that same line: never add a new fact or number. Empty string if the line has none. Empty for the first and the last line. If the line has a number, "big" is that number with its unit. Never cut a name or a phrase in the middle ("ثاني أكسيد" alone is wrong).
+- "bigSub": up to 5 Arabic words that explain "big", also taken from the line, without repeating the words of "big". Empty if not needed.
 
 Respond ONLY with JSON: {"scenes":[{"searches":["","",""],"big":"","bigSub":""}]} with exactly ${lines.length} scenes in order.`.trim();
   try {
@@ -133,12 +133,13 @@ export function cleanScene(scene, line, noBig = false) {
   const big = String(scene?.big || "").trim();
   const bigSub = String(scene?.bigSub || "").trim();
   const ok = !noBig && big && big.length <= 18 && said(big);
-  return { searches, big: ok ? big : "", bigSub: ok && bigSub.length <= 34 && said(bigSub) ? bigSub : "" };
+  const repeats = big.split(/\s+/).filter((w) => /\p{L}/u.test(w)).some((w) => bigSub.split(/\s+/).includes(w));
+  return { searches, big: ok ? big : "", bigSub: ok && !repeats && bigSub.length <= 34 && said(bigSub) ? bigSub : "" };
 }
 
 /* ---------- footage ---------- */
 
-const NOT_FOR_US = /\b(nude|naked|sexy|bikini|lingerie|erotic|beer|wine|whisky|vodka|cocktail|alcohol|casino|cigarette|smoking|weed|cannabis|flag|trump|putin|logo|subscribe|green ?screen|chroma ?key|christmas)\b/i;
+const NOT_FOR_US = /\b(nude|naked|sexy|bikini|lingerie|erotic|beer|wine|whisky|vodka|cocktail|alcohol|casino|cigarette|smoking|weed|cannabis|flag|trump|putin|logo|subscribe|green ?screen|ai[- ]generated|midjourney|chroma ?key|christmas)\b/i;
 
 async function getWithTimeout(url, ms) {
   const c = new AbortController();
@@ -172,7 +173,7 @@ function toCandidate(kind, h) {
   }
   const v = [h.videos?.large, h.videos?.medium].find((x) => x?.url && x.size > 0 && x.size < 60e6 && Math.min(x.width, x.height) >= 700);
   if (!v || h.duration < 3) return null;
-  return { key: `v${h.id}`, kind, url: v.url, thumb: h.videos?.tiny?.thumbnail || h.videos?.medium?.thumbnail, tags: h.tags };
+  return { key: `v${h.id}`, kind, url: v.url, thumb: h.videos?.tiny?.thumbnail || h.videos?.medium?.thumbnail, tags: h.tags, duration: h.duration };
 }
 
 async function candidatesFor(scene) {
@@ -220,19 +221,24 @@ export async function fetchSceneMedia({ apiKey, scenes, lines, seconds, mediaDir
   } catch (err) {
     console.warn(`⚠️  Could not look at the clips (${String(err.message).slice(0, 80)}); using the search order.`);
   }
+  // Clips Gemini liked for other lines: a line with nothing of its own takes the nearest spare one.
+  const spare = (i) => ranked.map((list, j) => ({ list: list.slice(1), d: Math.abs(i - j) })).filter((x) => x.d > 0).sort((a, b) => a.d - b.d).flatMap((x) => x.list);
   const used = new Set();
   const out = [];
   for (let i = 0; i < scenes.length; i++) {
     let done = null;
-    for (const c of ranked[i].filter((x) => !used.has(x.key)).slice(0, 3)) {
+    for (const c of [...ranked[i], ...(ranked === lists ? [] : spare(i))].filter((x) => !used.has(x.key)).slice(0, 4)) {
       const raw = path.join(mediaDir, `raw-${i}`);
       try {
         fs.writeFileSync(raw, await getWithTimeout(c.url, 60000));
         const name = `scene-${i}.${c.kind === "video" ? "mp4" : "jpg"}`;
         const fill = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920";
+        // Many stock clips fade in from black and out to black, so the first and last moments are not used.
+        const need = seconds[i] + 0.6;
+        const skip = c.kind === "video" ? Math.min(1.5, Math.max(0.5, (c.duration - need) / 2)) : 0;
         const args =
           c.kind === "video"
-            ? ["-y", "-stream_loop", "-1", "-i", raw, "-t", String(seconds[i] + 0.6), "-an", "-vf", fill, "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", path.join(mediaDir, name)]
+            ? ["-y", "-stream_loop", "-1", "-ss", String(skip), "-i", raw, "-t", String(need), "-an", "-vf", fill, "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", path.join(mediaDir, name)]
             : ["-y", "-i", raw, "-vf", fill, "-frames:v", "1", "-q:v", "2", path.join(mediaDir, name)];
         execFileSync("ffmpeg", args, { stdio: "ignore" });
         used.add(c.key);
