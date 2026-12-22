@@ -1,0 +1,316 @@
+{
+  "episode": "12-15",
+  "take": 13,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 10,
+  "characters": {
+    "kanaka": {
+      "voices": [
+        "Erinome"
+      ],
+      "direction": "A gossipy Egyptian neighbour auntie: a brass Turkish coffee pot who knows every piece of news in the building. Fast, excited, nosy, warm. Line 4 is pitying. Line 6 is a whisper. Line 7 is comforting and plotting. Line 8 is proud, exaggerating. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "12-01",
+          "text": "عرفت آخر خبر؟ بنت الدور التالت اتخطبت!"
+        },
+        {
+          "shot": "12-03",
+          "text": "ما إنت لو حد بيكلمك كنت عرفت."
+        },
+        {
+          "shot": "12-05",
+          "text": "وكانت مين؟"
+        },
+        {
+          "shot": "12-07",
+          "text": "يا حرام!"
+        },
+        {
+          "shot": "12-09",
+          "text": "ردّوا بسرعة! أكيد خبر جامد!"
+        },
+        {
+          "shot": "12-13",
+          "text": "شركة المحمول… عاملين عرض."
+        },
+        {
+          "shot": "12-15",
+          "text": "ولا يهمك… أنا هقول للبيت كله إن حد كلّمك."
+        },
+        {
+          "shot": "12-17",
+          "text": "مهم؟ ده كان من برّه!"
+        }
+      ]
+    },
+    "kanaka2": {
+      "voices": [
+        "Erinome"
+      ],
+      "direction": "The same gossipy coffee-pot auntie at breakfast, teasing a nervous loaf of bread. Amused, a bit wicked, motherly. Line 6 is whispered straight to the audience, shaking her head. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "15-02",
+          "text": "فول وطعمية… يعني إنت أول واحد هيتقطّع."
+        },
+        {
+          "shot": "15-04",
+          "text": "يا حبيبي دي عادة البيت… محدش بياكل الفول بالشوكة."
+        },
+        {
+          "shot": "15-06",
+          "text": "وبعدين يمسحوا الطبق بإيه؟"
+        },
+        {
+          "shot": "15-08",
+          "text": "ناشف؟! ده إنت كده هتروح للفراخ!"
+        },
+        {
+          "shot": "15-10",
+          "text": "أو يحمّصوك… ويقرمشوك قدام التليفزيون."
+        },
+        {
+          "shot": "15-14",
+          "text": "أنا قلت له… بس هو ما بيسمعش الكلام."
+        }
+      ]
+    },
+    "phone": {
+      "voices": [
+        "Rasalgethi"
+      ],
+      "direction": "An old rotary home telephone: a proud, lonely grandfather of the house that nobody calls any more. Deep, slow, a bit dramatic and hurt. Line 5 is suddenly ecstatic. Line 6 is a tense whisper. Line 9 is deeply sad. Line 10 is quiet. Line 11 is overjoyed and moved. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "12-02",
+          "text": "لأ… محدش بيقولي حاجة."
+        },
+        {
+          "shot": "12-04",
+          "text": "آخر مكالمة جت لي… من سنة ونص."
+        },
+        {
+          "shot": "12-06",
+          "text": "واحد بيسأل: مش ده الفرن؟"
+        },
+        {
+          "shot": "12-08",
+          "text": "بيرن! أنا اللي برن!"
+        },
+        {
+          "shot": "12-10",
+          "text": "بالراحة… وطّوا صوتكم… عشان أسمع."
+        },
+        {
+          "shot": "12-12",
+          "text": "كانوا مين؟"
+        },
+        {
+          "shot": "12-14",
+          "text": "حتى العروض… بتيجي لي غلط؟"
+        },
+        {
+          "shot": "12-16",
+          "text": "…وقولي إنه كان مهم."
+        },
+        {
+          "shot": "12-18",
+          "text": "أنا… بيكلّموني من برّه!"
+        }
+      ]
+    },
+    "fan": {
+      "voices": [
+        "Achernar"
+      ],
+      "direction": "An old desk fan at night: an out-of-breath, tired lady who has been spinning for hours. Breathy, complaining, proud. Line 4 is alarmed. Line 5 is challenging. Line 6 is stunned and dizzy. Line 7 is very dizzy and confused. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "13-01",
+          "text": "أنا بلف… من الساعة تسعة… ومحدش قال لي شكرًا."
+        },
+        {
+          "shot": "13-03",
+          "text": "ده شغلي أنا! أنا اللي بطيّرها!"
+        },
+        {
+          "shot": "13-05",
+          "text": "إنت؟ ده إنت بتنام تحت السرير!"
+        },
+        {
+          "shot": "13-07",
+          "text": "هي هنا! على الحيطة!"
+        },
+        {
+          "shot": "13-08",
+          "text": "طب وريني يا بطل."
+        },
+        {
+          "shot": "13-10",
+          "text": "…دي… أنا."
+        },
+        {
+          "shot": "13-11",
+          "text": "أنا اللي بلف… ولا الأوضة اللي بتلف؟"
+        }
+      ]
+    },
+    "shibshib": {
+      "voices": [
+        "Fenrir"
+      ],
+      "direction": "A cocky plastic slipper, mum's secret weapon against mosquitoes, at night in a dark bedroom. Low, cool, action-hero voice, mostly quiet so as not to wake anyone. Line 4 is counting slowly, aiming. Line 5 is embarrassed and quick. Line 6 is a guilty whisper. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "13-02",
+          "text": "سامعة؟ ناموسة. شغلي بدأ."
+        },
+        {
+          "shot": "13-04",
+          "text": "إنتي بتطيّريها… أنا بخلّص عليها."
+        },
+        {
+          "shot": "13-06",
+          "text": "ده كمين… مش نوم."
+        },
+        {
+          "shot": "13-09",
+          "text": "واحد… اتنين…"
+        },
+        {
+          "shot": "13-12",
+          "text": "مكانتش قصدي… كانت جنبك!"
+        },
+        {
+          "shot": "13-14",
+          "text": "الناموسة."
+        }
+      ]
+    },
+    "fanous": {
+      "voices": [
+        "Enceladus"
+      ],
+      "direction": "A Ramadan lantern who comes out once a year and acts like a film star. Showy, grand, vain, funny. Line 5 is offended. Line 6 is proudly glowing. Line 7 is small, alone and hopeful. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "14-01",
+          "text": "أنا رجعت! وسّعوا للنجم!"
+        },
+        {
+          "shot": "14-03",
+          "text": "فوق الدولاب. ده مكان النجوم."
+        },
+        {
+          "shot": "14-05",
+          "text": "ده اسمه شغل… مش نجومية."
+        },
+        {
+          "shot": "14-06",
+          "text": "الناس بتتصور معايا! بيحطوني في الستوري!"
+        },
+        {
+          "shot": "14-09",
+          "text": "دي حجارة مستوردة!"
+        },
+        {
+          "shot": "14-10",
+          "text": "شُفت؟ أنا بنوّر!"
+        },
+        {
+          "shot": "14-13",
+          "text": "…طب حد يصوّرني؟"
+        }
+      ]
+    },
+    "bread": {
+      "voices": [
+        "Achird"
+      ],
+      "direction": "A round Egyptian baladi bread loaf: kind, humble, a little tired, dry humour. Line 4 is sly teasing. Line 5 is calm and wise, the punchline. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "14-02",
+          "text": "أهلًا… إنت كنت فين السنة دي كلها؟"
+        },
+        {
+          "shot": "14-04",
+          "text": "وأنا هنا كل يوم… فطار وغدا وعشا."
+        },
+        {
+          "shot": "14-07",
+          "text": "وأنا بيحطوني في الشنطة… جنب الطعمية."
+        },
+        {
+          "shot": "14-08",
+          "text": "نجومية إيه… وإنت شغال بالحجارة؟"
+        },
+        {
+          "shot": "14-12",
+          "text": "شُفت؟ النجم الحقيقي… هو اللي بيتاكل."
+        }
+      ]
+    },
+    "bread2": {
+      "voices": [
+        "Achird"
+      ],
+      "direction": "The same kind baladi bread loaf at breakfast, nervous and dramatic about being torn by hand. Line 1 is worried. Line 2 is upset. Line 4 is scheming. Line 5 is horrified. Line 6 is panicking. Line 7 is weak and late. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "15-01",
+          "text": "هو النهارده فول؟"
+        },
+        {
+          "shot": "15-03",
+          "text": "بكره الحركة دي! يقطّعوني بإيدهم… من غير ما يستأذنوا!"
+        },
+        {
+          "shot": "15-05",
+          "text": "طب ما ياكلوه بالمعلقة!"
+        },
+        {
+          "shot": "15-07",
+          "text": "عندي فكرة… هعمل نفسي ناشف."
+        },
+        {
+          "shot": "15-09",
+          "text": "الفراخ؟! اللي فوق السطوح؟"
+        },
+        {
+          "shot": "15-11",
+          "text": "لأ لأ! خلاص… قطّعوني!"
+        },
+        {
+          "shot": "15-13",
+          "text": "…أنا لسه بفكّر!"
+        }
+      ]
+    },
+    "mama": {
+      "voices": [
+        "Despina"
+      ],
+      "direction": "A busy Egyptian mother in her forties, heard from another room. The lines are from four separate funny stories. Line 1 is on the phone: bored, says no to a sales call and hangs up. Line 2 is woken up at 3 at night, sleepy and angry. Line 3 is loud and hurried at sunset in Ramadan. Line 4 is annoyed, practical. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "12-11",
+          "text": "ألو؟… لأ… مش عايزين. شكرًا."
+        },
+        {
+          "shot": "13-13",
+          "text": "مين اللي ضرب المروحة الساعة تلاتة؟!"
+        },
+        {
+          "shot": "14-11",
+          "text": "المدفع ضرب! فين العيش؟!"
+        },
+        {
+          "shot": "15-12",
+          "text": "مين ساب العيش بره الكيس؟ نِشِف!"
+        }
+      ]
+    }
+  }
+}

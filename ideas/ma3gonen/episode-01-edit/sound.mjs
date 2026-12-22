@@ -99,6 +99,12 @@ const FX = {
   horn: (t) => [0, 0.2].forEach((d) => put(sfx, make(0.15, (x) => 0.1 * (Math.sign(Math.sin(6.2832 * 392 * x)) + Math.sign(Math.sin(6.2832 * 494 * x))) * Math.min(1, x * 200, (0.15 - x) * 200)), t + d, 0.6, 0.4)),
   brake: (t) => put(sfx, make(0.6, (x) => 0.06 * Math.sin(6.2832 * (2300 * x - 700 * x * x) + 3 * Math.sin(6.2832 * 31 * x)) * Math.min(1, x * 30, (0.6 - x) * 8)), t, 1, 0.2),
   cough: (t) => [0, 0.13, 0.24, 0.42].forEach((d, i) => put(sfx, noise(0.12, (x) => (0.9 - i * 0.15) * Math.exp(-28 * x), 0.06), t + d)),
+  // episodes 12-15: an old phone bell (a burst of 1.25 s), a mosquito, a slipper slap, the iftar cannon, a soft dust puff
+  ring: (t) => put(sfx, make(1.25, (x) => { const s = Math.exp(-((x % 0.045) * 38)); return 0.11 * s * Math.min(1, (1.25 - x) * 20) * (Math.sin(6.2832 * 1180 * x) + 0.7 * Math.sin(6.2832 * 1490 * x) + 0.25 * Math.sin(6.2832 * 2950 * x)); }), t, 1, 0.25),
+  buzz: (t) => { let ph = 0; put(sfx, make(1.7, (x) => { ph += (610 + 45 * Math.sin(6.2832 * 6.5 * x) + 30 * Math.sin(6.2832 * 1.3 * x)) / SR; return 0.045 * ((ph % 1) * 2 - 1) * Math.min(1, x * 5, (1.7 - x) * 5) * (0.6 + 0.4 * Math.sin(6.2832 * 0.8 * x)); }), t, 1, -0.4); },
+  whack: (t) => { put(sfx, noise(0.1, (x) => 1.1 * Math.exp(-55 * x), 0.6, 0.2), t); put(sfx, make(0.25, (x) => 0.5 * Math.sin(6.2832 * (140 - 80 * x) * x) * Math.exp(-20 * x)), t); },
+  boom: (t) => { put(sfx, make(2.2, (x) => 0.75 * Math.sin(6.2832 * (52 - 14 * x) * x) * Math.exp(-2.2 * x) * Math.min(1, x * 200)), t); put(sfx, noise(1.8, (x) => 0.55 * Math.exp(-2.6 * x), 0.03), t); },
+  dust: (t) => put(sfx, noise(0.5, (x) => 0.18 * Math.exp(-7 * x) * Math.min(1, x * 40), 0.08), t, 1, 0.1),
   clink: (t) => [2900, 3650].forEach((f, i) => put(sfx, bell(f, 0.7, 0.09), t + i * 0.13, 1, 0.3 - i * 0.6)),
 };
 for (const s of SHOTS) for (const [n, t] of s.sfx) FX[n](s.start + t);

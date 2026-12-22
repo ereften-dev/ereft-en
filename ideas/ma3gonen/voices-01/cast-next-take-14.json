@@ -1,0 +1,88 @@
+{
+  "episode": "12-15",
+  "take": 14,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 4,
+  "characters": {
+    "phone": {
+      "voices": [
+        "Rasalgethi"
+      ],
+      "direction": "An old rotary home telephone: a proud, lonely grandfather of the house that nobody calls any more. Deep, slow, a bit dramatic and hurt. Line 5 is suddenly ecstatic. Line 6 is a tense whisper. Line 9 is deeply sad. Line 10 is quiet. Line 11 is overjoyed and moved. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "12-02",
+          "text": "لأ… محدش بيقولي حاجة."
+        },
+        {
+          "shot": "12-04",
+          "text": "آخر مكالمة جت لي… من سنة ونص."
+        },
+        {
+          "shot": "12-06",
+          "text": "واحد بيسأل: مش ده الفرن؟"
+        },
+        {
+          "shot": "12-08",
+          "text": "بيرن! أنا اللي برن!"
+        },
+        {
+          "shot": "12-10",
+          "text": "بالراحة… وطّوا صوتكم… عشان أسمع."
+        },
+        {
+          "shot": "12-12",
+          "text": "كانوا مين؟"
+        },
+        {
+          "shot": "12-14",
+          "text": "حتى العروض… بتيجي لي غلط؟"
+        },
+        {
+          "shot": "12-16",
+          "text": "…وقولي إنه كان مهم."
+        },
+        {
+          "shot": "12-18",
+          "text": "أنا… بيكلّموني من برّه!"
+        }
+      ]
+    },
+    "fanous": {
+      "voices": [
+        "Enceladus"
+      ],
+      "direction": "A Ramadan lantern who comes out once a year and acts like a film star. Showy, grand, vain, funny. Line 5 is offended. Line 6 is proudly glowing. Line 7 is small, alone and hopeful. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "14-01",
+          "text": "أنا رجعت! وسّعوا للنجم!"
+        },
+        {
+          "shot": "14-03",
+          "text": "فوق الدولاب. ده مكان النجوم."
+        },
+        {
+          "shot": "14-05",
+          "text": "ده اسمه شغل… مش نجومية."
+        },
+        {
+          "shot": "14-06",
+          "text": "الناس بتتصور معايا! بيحطوني في الستوري!"
+        },
+        {
+          "shot": "14-09",
+          "text": "دي حجارة مستوردة!"
+        },
+        {
+          "shot": "14-10",
+          "text": "شُفت؟ أنا بنوّر!"
+        },
+        {
+          "shot": "14-13",
+          "text": "…طب حد يصوّرني؟"
+        }
+      ]
+    }
+  }
+}
