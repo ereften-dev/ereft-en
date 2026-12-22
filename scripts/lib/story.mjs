@@ -98,7 +98,7 @@ LINES:
 ${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
 
 RULES
-- "searches": 3 English stock-video searches, from the most exact to the simplest. 1-3 common words each (Pixabay). Name visible things ("ocean storm waves", "earth from space", "human heart animation"). Never a person's name, a brand, a date or an abstract idea.
+- "searches": 3 English stock-video searches, from the most exact to the simplest. 1-3 common words each (Pixabay). Name visible things ("ocean storm waves", "earth from space", "human heart animation"). Never a person's name, a brand, a date or an abstract idea. Every search must belong to the place and mood of THIS story (for a girl alone in the Amazon: "rainforest aerial", "jungle river", never a chair in a house). When a line is abstract, search for the place of the story.
 - Every line must show something different from the other lines. Line 1 needs the most striking picture.
 - "big": only for the 2 to 4 strongest lines, empty for all the others. The one real number or shocking result of the line, in Arabic, 1-3 words and at most 16 characters (e.g. "1670 كم/س", "8 دقايق"). It MUST be stated in that same line: never add a new fact or number. Empty string if the line has none. Empty for the first and the last line. If the line has a number, "big" is that number with its unit. Never cut a name or a phrase in the middle ("ثاني أكسيد" alone is wrong).
 - "bigSub": up to 5 Arabic words that explain "big", also taken from the line, without repeating the words of "big". Empty if not needed.
@@ -139,7 +139,7 @@ export function cleanScene(scene, line, noBig = false) {
 
 /* ---------- footage ---------- */
 
-const NOT_FOR_US = /\b(nude|naked|sexy|bikini|lingerie|erotic|beer|wine|whisky|vodka|cocktail|alcohol|casino|cigarette|smoking|weed|cannabis|flag|trump|putin|logo|subscribe|green ?screen|ai[- ]generated|midjourney|chroma ?key|christmas)\b/i;
+const NOT_FOR_US = /\b(nude|naked|sexy|bikini|lingerie|erotic|beer|wine|whisky|vodka|cocktail|alcohol|casino|cigarette|smoking|weed|cannabis|flag|trump|putin|logo|subscribe|green ?screen|ai[- ]generated|midjourney|cartoon|zombie|mascot|emoji|funny|comic|toy|toys|halloween|chroma ?key|christmas)\b/i;
 
 async function getWithTimeout(url, ms) {
   const c = new AbortController();
@@ -187,39 +187,64 @@ async function candidatesFor(scene) {
   return found.slice(0, 5);
 }
 
-/** Gemini looks at the thumbnails and orders them for each line; clips that do not fit are left out. */
-async function rankByLooking({ apiKey, lines, lists }) {
-  const parts = [{ text: "For each spoken line of an Arabic facts video, look at its candidate pictures and list the ones that really show what the line talks about, best first. Leave out any picture that is unrelated, misleading, has written text, shows a recognisable real person, or is a close portrait of a face (big text covers the upper half; a macro shot of an eye or an organ is fine). Prefer dramatic, clear pictures." }];
+/**
+ * Gemini looks at the thumbnails and orders them for each line; clips that do not fit are left out.
+ * Three lines per question: with eleven lines and fifty pictures in one question the answer lost count
+ * (2026-12-23: a cartoon zombie came out in a true survival story).
+ */
+async function rankByLooking({ apiKey, title, lines, lists }) {
   const thumbs = await Promise.all(lists.map((list) => Promise.all(list.map((c) => (c.thumb ? getWithTimeout(c.thumb, 12000).catch(() => null) : null)))));
-  lists.forEach((list, li) => {
-    parts.push({ text: `LINE ${li + 1}: ${lines[li]}` });
-    list.forEach((c, ci) => {
-      parts.push({ text: `line ${li + 1}, picture ${ci} (tags: ${c.tags})` });
-      if (thumbs[li][ci]) parts.push({ inlineData: { mimeType: "image/jpeg", data: thumbs[li][ci].toString("base64") } });
-    });
-  });
-  parts.push({ text: `Respond ONLY with JSON: {"picks":[[picture numbers for line 1],[...]]} with exactly ${lists.length} lists. An empty list means nothing fits.` });
-  const res = jsonOf(
-    await fetchGeminiContent({ apiKey, label: "Story clip choice", timeoutMs: 90000, attemptsPerModel: 2, body: { contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } } })
+  const askAbout = async (ids) => {
+    const parts = [{ text: `You choose the footage of a TRUE, serious short documentary in Arabic titled "${title}".
+The whole story: ${lines.join(" ")}
+
+For each line below, list the candidate pictures that fit BOTH the line and the place and mood of this story, best first.
+Leave out a picture that: is a cartoon, a toy or a funny character; shows another place or situation than the story (a living room in a jungle story); is unrelated or misleading; has written text; shows a recognisable real person; is a close portrait of a face (big text covers it; a macro shot of an eye or an organ is fine).
+Prefer dramatic, clear pictures. It is normal that nothing fits.` }];
+    for (const li of ids) {
+      parts.push({ text: `LINE ${li + 1}: ${lines[li]}` });
+      lists[li].forEach((c, ci) => {
+        parts.push({ text: `line ${li + 1}, picture ${ci} (tags: ${c.tags})` });
+        if (thumbs[li][ci]) parts.push({ inlineData: { mimeType: "image/jpeg", data: thumbs[li][ci].toString("base64") } });
+      });
+    }
+    parts.push({ text: `Respond ONLY with JSON, one key per line number: {${ids.map((li) => `"${li + 1}":[picture numbers]`).join(",")}}` });
+    const res = jsonOf(
+      await fetchGeminiContent({ apiKey, label: "Story clip choice", timeoutMs: 60000, attemptsPerModel: 2, body: { contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } } })
+    );
+    if (!ids.some((li) => Array.isArray(res?.[li + 1]))) throw new Error("no usable answer");
+    return ids.map((li) => (Array.isArray(res[li + 1]) ? res[li + 1] : []).map((n) => lists[li][Number(n)]).filter(Boolean));
+  };
+  const groups = [];
+  for (let i = 0; i < lists.length; i += 3) groups.push(lists.map((_, j) => j).slice(i, i + 3));
+  const answers = await Promise.all(
+    groups.map((ids) =>
+      askAbout(ids).catch(() => askAbout(ids)).catch((err) => {
+        // A clip nobody looked at is not used: these lines take a spare clip that was approved.
+        console.warn(`⚠️  Could not look at the clips of lines ${ids.map((i) => i + 1).join(", ")} (${String(err.message).slice(0, 80)}).`);
+        return ids.map(() => []);
+      })
+    )
   );
-  if (!Array.isArray(res?.picks) || res.picks.length !== lists.length) throw new Error("the answer has the wrong number of lines");
-  return lists.map((list, i) => (Array.isArray(res.picks[i]) ? res.picks[i] : []).map((n) => list[Number(n)]).filter(Boolean));
+  return answers.flat();
 }
 
 /** Downloads one clip or photo per scene into mediaDir; a scene with nothing fitting borrows a neighbour's clip. */
-export async function fetchSceneMedia({ apiKey, scenes, lines, seconds, mediaDir, publicPrefix }) {
+export async function fetchSceneMedia({ apiKey, title, scenes, lines, seconds, mediaDir, publicPrefix }) {
   fs.rmSync(mediaDir, { recursive: true, force: true });
   fs.mkdirSync(mediaDir, { recursive: true });
   if (!process.env.PIXABAY_API_KEY) {
     console.warn("⚠️  PIXABAY_API_KEY is missing: no footage.");
     return scenes.map(() => null);
   }
-  const lists = await Promise.all(scenes.map(candidatesFor));
-  let ranked = lists;
-  try {
-    ranked = await rankByLooking({ apiKey, lines, lists });
-  } catch (err) {
-    console.warn(`⚠️  Could not look at the clips (${String(err.message).slice(0, 80)}); using the search order.`);
+  // The last line only asks to follow: it goes back to the opening clip, so the video loops smoothly.
+  const last = scenes.length - 1;
+  const loops = last > 0;
+  const lists = await Promise.all(scenes.map((s, i) => (loops && i === last ? [] : candidatesFor(s))));
+  const ranked = await rankByLooking({ apiKey, title, lines: loops ? lines.slice(0, last) : lines, lists: loops ? lists.slice(0, last) : lists });
+  if (loops) {
+    ranked.push([]);
+    seconds = seconds.map((s, i) => (i === 0 ? Math.max(s, seconds[last]) : s));
   }
   // Clips Gemini liked for other lines: a line with nothing of its own takes the nearest spare one.
   const spare = (i) => ranked.map((list, j) => ({ list: list.slice(1), d: Math.abs(i - j) })).filter((x) => x.d > 0).sort((a, b) => a.d - b.d).flatMap((x) => x.list);
@@ -227,7 +252,7 @@ export async function fetchSceneMedia({ apiKey, scenes, lines, seconds, mediaDir
   const out = [];
   for (let i = 0; i < scenes.length; i++) {
     let done = null;
-    for (const c of [...ranked[i], ...(ranked === lists ? [] : spare(i))].filter((x) => !used.has(x.key)).slice(0, 4)) {
+    for (const c of (loops && i === last ? [] : [...ranked[i], ...spare(i)]).filter((x) => !used.has(x.key)).slice(0, 4)) {
       const raw = path.join(mediaDir, `raw-${i}`);
       try {
         fs.writeFileSync(raw, await getWithTimeout(c.url, 60000));
@@ -251,6 +276,7 @@ export async function fetchSceneMedia({ apiKey, scenes, lines, seconds, mediaDir
         fs.rmSync(raw, { force: true });
       }
     }
+    if (!done && loops && i === last && out[0]) done = { ...out[0] };
     if (!done) console.warn(`⚠️  Scene ${i + 1}: nothing fitting found.`);
     out.push(done);
   }

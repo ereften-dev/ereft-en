@@ -133,7 +133,7 @@ ${forcedTopic ? `Tell this exact verified topic/story: "${forcedTopic}"` : meta.
 2. **100% VERIFIED REALITY ("غريبة بس حقيقية"):** Every date, name, scientific mechanism, and survival rule MUST be 100% real and documented. Zero internet myths or fabricated urban legends.
 3. **Egyptian Arabic Narration:** Natural, suspenseful, crystal-clear Cairo Egyptian Arabic (عامية مصرية مشوقة وسلسة), 5 to 7 short spoken lines (7-14 words each, ~55-80 words total -> 30-45s), ending with the exact CTA line: "${brand.outroCta}".
 4. Never include any phone numbers or URLs.
-5. Each spoken line describes ONE thing that can be filmed or shown (a place, an object, a force of nature), because every line gets its own real footage. Put the real numbers in the lines, always as digits (1670, not words). Never write a foreign word or Latin letters, in the lines or in the title: say it in simple Egyptian words. Check the spelling, and never claim more than the sources say (no "in seconds" or "every second" unless it is documented).
+5. Each spoken line describes ONE thing that can be filmed or shown (a place, an object, a force of nature), because every line gets its own real footage. Put the real numbers in the lines, always as digits (1670, not words). Every line is spoken Cairo Egyptian, never formal Arabic ("بنت عندها 17 سنة صحيت لوحدها", not "فتاة عمرها 17 سنة تستيقظ وحدها"). Never write a foreign word or Latin letters, in the lines or in the title: say it in simple Egyptian words. Check the spelling, and never claim more than the sources say (no "in seconds" or "every second" unless it is documented).
 6. Write socialCopy:
    * "title": Scroll-stopping YouTube Shorts Arabic title under 70 chars (curiosity gap, no emoji, no hashtags).
    * "caption": 2 gripping Egyptian Arabic lines teasing the mystery + engagement question for comments (no links).
@@ -179,6 +179,7 @@ Respond ONLY with valid JSON:
     const checkPrompt = `
 Verify this Egyptian Arabic "Weird But True" ("غريبة بس حقيقية") script for 100% scientific, historical, and factual accuracy.
 Reject urban legends, fake dates, or dangerous survival myths.
+When you fix a line, keep it in the same spoken Cairo Egyptian dialect and about the same length; change only what is wrong.
 If everything is 100% true and documented, return {"ok": true}.
 If any detail is exaggerated or inaccurate, return {"ok": false, "fixed": <the corrected full JSON object with the exact same schema>}.
 JSON:
@@ -255,6 +256,7 @@ async function main() {
   const seconds = times.map((t, i) => (i === times.length - 1 ? totalSec : t.endSec) - t.startSec);
   const media = await fetchSceneMedia({
     apiKey: process.env.GEMINI_API_KEY,
+    title: content.title,
     scenes: plan,
     lines: shots,
     seconds,

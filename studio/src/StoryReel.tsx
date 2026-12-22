@@ -1,5 +1,5 @@
-import React from "react";
-import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { BODY_FONT, COVER_INTRO_FRAMES, DISPLAY_FONT, clamp } from "./NewsReel";
 import { SAFE, SAFE_WIDTH, SafeZoneGuide } from "./safe";
 import type { StoryReelProps, StoryScene, StoryWord } from "./types";
@@ -13,22 +13,34 @@ import type { StoryReelProps, StoryScene, StoryWord } from "./types";
 const BG = "#0B0719";
 const SHADOW = "0 4px 10px rgba(0,0,0,0.9), 0 0 34px rgba(0,0,0,0.75)";
 
-/** Largest size at which the text stays inside the box (one Alexandria Black letter is about 0.66 of its size). */
-const fitSize = (text: string, width: number, height: number, max: number, min: number, lineHeight: number) => {
-  const words = text.split(/\s+/).filter(Boolean);
-  for (let size = max; size > min; size -= 4) {
-    const perLine = width / (size * 0.66);
-    let lines = 1;
-    let used = 0;
-    for (const w of words) {
-      if (used && used + 1 + w.length > perLine) {
-        lines++;
-        used = w.length;
-      } else used += (used ? 1 : 0) + w.length;
-    }
-    if (words.every((w) => w.length <= perLine) && lines * size * lineHeight <= height) return size;
-  }
-  return min;
+/** Text at the largest size that really fits its box: measured in the browser once the font is there. */
+const FitText: React.FC<{ text: string; height: number; max: number; min: number; style: React.CSSProperties; children?: React.ReactNode }> = ({ text, height, max, min, style, children }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState(max);
+  useLayoutEffect(() => {
+    const wait = delayRender("Fitting text");
+    document.fonts
+      .load(`900 ${max}px ${DISPLAY_FONT}`, text)
+      .catch(() => [])
+      .then(() => {
+        const el = ref.current;
+        let s = max;
+        if (el) {
+          el.style.fontSize = `${s}px`;
+          while (s > min && (el.scrollHeight > height || el.scrollWidth > el.clientWidth)) {
+            s -= 4;
+            el.style.fontSize = `${s}px`;
+          }
+        }
+        setSize(s);
+        continueRender(wait);
+      });
+  }, [text, height, max, min]);
+  return (
+    <div ref={ref} style={{ ...style, fontFamily: DISPLAY_FONT, fontWeight: 900, fontSize: size }}>
+      {children ?? text}
+    </div>
+  );
 };
 
 /** Full-screen clip or photo with a slow push-in, so nothing on screen ever stands still. */
@@ -71,7 +83,7 @@ const WordCaptions: React.FC<{ words: StoryWord[]; accent: string; onAccent: str
         justifyContent: "center",
         gap: "10px 16px",
         fontFamily: DISPLAY_FONT,
-        fontSize: Math.min(chars > 26 ? 66 : 76, Math.floor((SAFE_WIDTH - 32) / (longest * 0.66))),
+        fontSize: Math.min(chars > 26 ? 66 : 76, Math.floor((SAFE_WIDTH - 32) / (longest * 0.8))),
         fontWeight: 900,
         lineHeight: 1.45,
         transform: `scale(${interpolate(s, [0, 1], [0.86, 1], clamp)})`,
@@ -104,10 +116,9 @@ const BigFact: React.FC<{ scene: StoryScene; accent: string }> = ({ scene, accen
   const { fps } = useVideoConfig();
   if (!scene.big) return null;
   const s = spring({ frame: frame - 8, fps, config: { damping: 9, stiffness: 160 } });
-  const size = fitSize(scene.big, SAFE_WIDTH - 110, 380, 240, 72, 1.3);
   return (
     <div dir="rtl" style={{ position: "absolute", top: 430, left: SAFE.side, right: SAFE.side, textAlign: "center", opacity: Math.min(1, s), transform: `scale(${interpolate(s, [0, 1], [0.4, 1], clamp)}) rotate(-2deg)` }}>
-      <div style={{ fontFamily: DISPLAY_FONT, fontSize: size, fontWeight: 900, lineHeight: 1.3, color: accent, textShadow: SHADOW }}>{scene.big}</div>
+      <FitText text={scene.big} height={330} max={230} min={64} style={{ margin: "0 50px", lineHeight: 1.3, color: accent, textShadow: SHADOW }} />
       {scene.bigSub ? (
         <div style={{ marginTop: 6, fontFamily: BODY_FONT, fontSize: 48, fontWeight: 700, lineHeight: 1.45, color: "#FFFFFF", textShadow: SHADOW }}>{scene.bigSub}</div>
       ) : null}
@@ -136,17 +147,16 @@ const TruthStamp: React.FC<{ logo: string; name: string; accent: string; onAccen
  */
 const HookTitle: React.FC<{ props: StoryReelProps }> = ({ props }) => {
   const words = props.title.split(/\s+/).filter(Boolean);
-  const size = fitSize(props.title, SAFE_WIDTH - 20, 450, 164, 64, 1.34);
   return (
     <div dir="rtl" style={{ position: "absolute", top: 440, height: 830, left: SAFE.side, right: SAFE.side, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between" }}>
       <div style={{ padding: "4px 36px", borderRadius: 999, backgroundColor: props.accent, color: props.onAccent, fontFamily: DISPLAY_FONT, fontSize: 46, fontWeight: 900, lineHeight: 1.6 }}>{props.segmentLabel}</div>
-      <div style={{ width: "100%", textAlign: "center", fontFamily: DISPLAY_FONT, fontSize: size, fontWeight: 900, lineHeight: 1.34, color: "#FFFFFF", textShadow: SHADOW }}>
+      <FitText text={props.title} height={440} max={164} min={60} style={{ width: "100%", boxSizing: "border-box", padding: "0 18px", textAlign: "center", lineHeight: 1.34, color: "#FFFFFF", textShadow: SHADOW }}>
         {words.map((w, i) => (
           <React.Fragment key={i}>
             <span style={{ color: words.length > 2 && i >= words.length - 2 ? props.accent : "#FFFFFF" }}>{w}</span>{" "}
           </React.Fragment>
         ))}
-      </div>
+      </FitText>
       {props.brandLogo ? <Img src={staticFile(props.brandLogo)} style={{ width: 240, height: 240, borderRadius: "50%", border: `8px solid ${props.accent}`, boxShadow: "0 16px 44px rgba(0,0,0,0.6)" }} /> : null}
     </div>
   );
