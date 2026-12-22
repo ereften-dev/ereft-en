@@ -1,0 +1,16 @@
+✅ kanaka-Erinome 23.88s, 5/8 lines word for word
+✅ kanaka2-Erinome 23.08s, 0/6 lines word for word
+⚠️  phone Rasalgethi: no audio (SAFETY)
+⚠️  phone Rasalgethi: 429 {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. 
+✅ fan-Achernar 25.96s, 3/7 lines word for word
+✅ shibshib-Fenrir 33.68s, 0/6 lines word for word
+⚠️  fanous Enceladus: 429 {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. 
+✅ bread-Achird 21.36s, 5/5 lines word for word
+✅ bread2-Achird 22.44s, 6/7 lines word for word
+✅ mama-Despina 12.24s, 3/4 lines word for word
