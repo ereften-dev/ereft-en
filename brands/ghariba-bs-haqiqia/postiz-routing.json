@@ -1,0 +1,97 @@
+{
+  "brandName": "غريبة بس حقيقية",
+  "videoFile": "reel-9x16.mp4",
+  "expectedOrganizationName": "Ghariba Bas Haqiqia",
+  "allowedIntegrationIds": [],
+  "blockedAccountNamePatterns": [
+    "grand",
+    "pavilion",
+    "pavilions",
+    "جراند",
+    "بافيليون",
+    "gp ",
+    "عرفت إن",
+    "ereft",
+    "تكنولوجيا على الهادي",
+    "tech3alhady",
+    "استثمار على الهادي",
+    "estesmar3alhady",
+    "ليك في الكورة",
+    "leekfelkora",
+    "بوابة الوظائف",
+    "bawabtelwazaif"
+  ],
+  "allowedAccountNamePatterns": [],
+  "extraHashtags": [
+    "#غريبة_بس_حقيقية",
+    "#معلومات_غريبة",
+    "#حقائق_علمية",
+    "#ألغاز_التاريخ",
+    "#قصص_نجاة",
+    "#ماذا_لو",
+    "#هل_تعلم",
+    "#قصص_حقيقية",
+    "#جسم_الإنسان",
+    "#حضارات_قديمة",
+    "#معلومات_عامة",
+    "#غرائب_وعجائب"
+  ],
+  "channels": {
+    "tiktok": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "tiktok"
+    },
+    "instagram_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "instagram"
+    },
+    "facebook_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "facebook"
+    },
+    "youtube_shorts": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "youtube"
+    },
+    "threads": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "threads"
+    }
+  },
+  "tiktok": {
+    "disabled": true
+  },
+  "lateMaxWaitMinutes": 60,
+  "youtube": {
+    "maxPer24h": 9,
+    "startHourCairo": 9,
+    "minGapMinutes": 60,
+    "segments": [
+      "science_whatif",
+      "everyday_secret",
+      "history_mystery",
+      "survival"
+    ]
+  },
+  "instagram": {
+    "maxPer24h": 9,
+    "startHourCairo": 9,
+    "minGapMinutes": 60
+  },
+  "threads": {
+    "maxPer24h": 9,
+    "startHourCairo": 9,
+    "minGapMinutes": 60
+  },
+  "facebook": {
+    "disabled": false,
+    "startHourCairo": 9,
+    "maxPer24h": 9,
+    "maxStoriesPer24h": 0,
+    "minGapMinutes": 60,
+    "errorCooldownMinutes": 1440,
+    "disableStories": true,
+    "allVideosAsStories": false
+  },
+  "stories": {}
+}

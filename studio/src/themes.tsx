@@ -208,6 +208,21 @@ const JOBS_NAVY: SegTheme = {
   card: "rgba(7,28,64,0.95)",
 };
 
+// "غريبة بس حقيقية": midnight mystery indigo + electric amber & magenta (owner 2026-12-22).
+const MYSTERY_AMBER: SegTheme = {
+  accent: "#FF8A00",
+  onAccent: "#0B0719",
+  glow: "255,138,0",
+  spotA: "rgba(255,138,0,0.30)",
+  spotB: "rgba(217,70,239,0.28)",
+  base: ["#0B0719", "#160D33", "#070412"],
+  pattern: "dots",
+  mark: "؟!",
+  titleAlign: "right",
+  radius: 22,
+  card: "rgba(21,13,46,0.92)",
+};
+
 /** Segment type (config/segments.json key) -> look. Unknown types keep the brand gold. */
 const BY_TYPE: Record<string, SegTheme> = {
   prices: MONEY,
@@ -328,19 +343,26 @@ const BY_TYPE: Record<string, SegTheme> = {
   "kora-rules": { ...KORA_NIGHT, accent: "#FFFFFF", glow: "255,255,255", mark: "!", radius: 8 },
   "kora-today": { ...KORA_NIGHT, accent: "#3DCB5E", mark: "📅", titleAlign: "right" },
   "kora-compare": { ...KORA_NIGHT, pattern: "diagonal", mark: "×", titleAlign: "center" },
+  "mystery-amber": MYSTERY_AMBER,
+  "mystery-science": { ...MYSTERY_AMBER, accent: "#FF9F1C", glow: "255,159,28", spotA: "rgba(255,159,28,0.32)", spotB: "rgba(168,85,247,0.28)", pattern: "dots", mark: "؟!", titleAlign: "center", radius: 26 },
+  "mystery-everyday": { ...MYSTERY_AMBER, accent: "#FACC15", onAccent: "#0D081E", glow: "250,204,21", spotA: "rgba(250,204,21,0.30)", spotB: "rgba(217,70,239,0.24)", base: ["#0D081E", "#1A103C", "#080514"], pattern: "grid", mark: "🔍", titleAlign: "right", radius: 20 },
+  "mystery-history": { ...MYSTERY_AMBER, accent: "#E879F9", onAccent: "#120620", glow: "232,121,249", spotA: "rgba(232,121,249,0.32)", spotB: "rgba(255,138,0,0.22)", base: ["#110620", "#210C3C", "#0A0314"], pattern: "diagonal", mark: "⏳", titleAlign: "center", radius: 16, card: "rgba(28,12,48,0.92)" },
+  "mystery-survival": { ...MYSTERY_AMBER, accent: "#FB7185", onAccent: "#18050D", glow: "251,113,133", spotA: "rgba(244,63,94,0.34)", spotB: "rgba(255,138,0,0.24)", base: ["#160612", "#280B1E", "#0E030B"], pattern: "hazard", mark: "!", titleAlign: "center", radius: 14, card: "rgba(36,10,26,0.92)" },
 };
 
 export const themeFor = (type?: string): SegTheme => BY_TYPE[String(type || "")] || GOLD;
 export const brandThemeFor = (style?: string): SegTheme =>
-  style === "cyber-tech" ? CYBER_TECH : style === "emerald-wealth" ? EMERALD_WEALTH : style === "kora-night" ? KORA_NIGHT : style === "jobs-navy" ? JOBS_NAVY : GOLD;
+  style === "cyber-tech" ? CYBER_TECH : style === "emerald-wealth" ? EMERALD_WEALTH : style === "kora-night" ? KORA_NIGHT : style === "jobs-navy" ? JOBS_NAVY : style === "mystery-amber" ? MYSTERY_AMBER : GOLD;
 
 /** Shared template colours (captions, question card, shadows) for a brand; the other brands keep the defaults. */
 export const brandVars = (style?: string): React.CSSProperties =>
   style === "kora-night"
     ? ({ "--brand-gold": "#3DCB5E", "--brand-gold-rgb": "61,203,94", "--brand-bg": "#062812", "--brand-bg-rgb": "6,40,18", "--brand-card-rgb": "8,46,22" } as React.CSSProperties)
+    : style === "mystery-amber"
+      ? ({ "--brand-gold": "#FF8A00", "--brand-gold-rgb": "255,138,0", "--brand-bg": "#0B0719", "--brand-bg-rgb": "11,7,25", "--brand-card-rgb": "21,13,46" } as React.CSSProperties)
     : {};
 
 export const SegThemeContext = React.createContext<SegTheme>(GOLD);
 export const useSegTheme = () => React.useContext(SegThemeContext);
 export const BRAND_THEME = GOLD;
-export { CYBER_TECH, EMERALD_WEALTH, KORA_NIGHT, JOBS_NAVY };
+export { CYBER_TECH, EMERALD_WEALTH, KORA_NIGHT, JOBS_NAVY, MYSTERY_AMBER };

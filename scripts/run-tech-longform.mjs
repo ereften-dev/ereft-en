@@ -207,11 +207,13 @@ async function generateLongFormContent(brand, seenTopics, forcedTopic = "") {
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const primaryTag = brand.primaryHashtag || "#تكنولوجيا_على_الهادي";
   const isFinance = brand.niche === "finance";
+  const isFacts = brand.niche === "facts";
+  const isLongDoc = isFinance || isFacts;
 
   // Step 1: Fast, compact Episode Outline + On-Screen Cards JSON (prevents giant-JSON parse/timeout errors)
   const outlinePrompt = `
-You are the Lead ${isFinance ? "Personal Finance & Investing" : "Tech"} Educator & High-Retention YouTube Producer for "${brand.name}" (${brand.englishName}).
-Design the outline & on-screen cards for a **${isFinance ? "8 to 10+ minute" : "6 to 8 minute"} (16:9 YouTube) Deep-Dive Explainer Video** in natural Cairo Egyptian Arabic.
+You are the Lead ${isFacts ? "Weird-But-True Science, History & Survival Documentary" : isFinance ? "Personal Finance & Investing" : "Tech"} Educator & High-Retention YouTube Producer for "${brand.name}" (${brand.englishName}).
+Design the outline & on-screen cards for a **${isLongDoc ? "8 to 10+ minute" : "6 to 8 minute"} (16:9 YouTube) Deep-Dive Explainer Video** in natural Cairo Egyptian Arabic.
 
 === ALREADY COVERED DEEP-DIVE TOPICS (DO NOT REPEAT) ===
 ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(None yet)"}
@@ -220,9 +222,11 @@ ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(
 ${
   forcedTopic
     ? `Create a 5-chapter deep-dive outline about: "${forcedTopic}"`
-    : isFinance
-      ? `Pick ONE practical, high-demand Egyptian/Arab investing or personal finance deep-dive topic (e.g. صناديق الاستثمار في الدهب في مصر, أذون الخزانة للمبتدئين خطوة بخطوة, إزاي تبدأ في البورصة المصرية بـ 1000 جنيه, مقارنة الدهب vs الشهادات البنكية, خطة بناء صندوق الطوارئ من الصفر, قاعدة توزيع المرتب والادخار الذكي, شراء السبائك الذهبية بدون خسارة المصنعية). Never invent fake bank rates or promise guaranteed returns.`
-      : `Pick ONE real, genuinely popular, verified AI tool or new technology that Egyptian/Arab students, freelancers, or tech-curious viewers will love learning in depth (e.g. Google NotebookLM, Perplexity AI, Cursor AI, Gamma App, Notion AI, Claude Projects, n8n Automation, Obsidian, Local LLMs with Ollama, Napkin AI). Never invent a fake tool or fake URL.`
+    : isFacts
+      ? `Pick ONE unforgettable, 100% documented Weird-But-True documentary topic from: (1) Deep "What If?" science (ماذا يحدث لو اختفت الجاذبية أو توقفت الأرض عن الدوران أو اختفى القمر؟), (2) Real impossible survival stories (مثل رحلة إرنست شاكلتون في القطب الجنوبي، أو نجاة جوليان كوبكي في الأمازون، أو 438 يوم تائهاً في المحيط), (3) Bizarre documented historical mysteries & ancient civilization engineering secrets, OR (4) Mind-blowing secrets of the human brain & body. Every fact must be 100% real and verified. Set toolUrl to "" and toolName to a 2-3 word Arabic/English badge for the topic.`
+      : isFinance
+        ? `Pick ONE practical, high-demand Egyptian/Arab investing or personal finance deep-dive topic (e.g. صناديق الاستثمار في الدهب في مصر, أذون الخزانة للمبتدئين خطوة بخطوة, إزاي تبدأ في البورصة المصرية بـ 1000 جنيه, مقارنة الدهب vs الشهادات البنكية, خطة بناء صندوق الطوارئ من الصفر, قاعدة توزيع المرتب والادخار الذكي, شراء السبائك الذهبية بدون خسارة المصنعية). Never invent fake bank rates or promise guaranteed returns.`
+        : `Pick ONE real, genuinely popular, verified AI tool or new technology that Egyptian/Arab students, freelancers, or tech-curious viewers will love learning in depth (e.g. Google NotebookLM, Perplexity AI, Cursor AI, Gamma App, Notion AI, Claude Projects, n8n Automation, Obsidian, Local LLMs with Ollama, Napkin AI). Never invent a fake tool or fake URL.`
 }
 
 === STRICT REQUIREMENTS ===
@@ -286,7 +290,7 @@ Write the spoken narration for Chapter ${i + 1} of ${chapters.length}:
 
 Rules:
 - Natural, engaging Cairo Egyptian Arabic (عامية مصرية رايقة وسلسة ومثقفة).
-- Target **${isFinance ? "210 to 270 Arabic words" : "155 to 190 Arabic words"}** split into **${isFinance ? "12 to 16" : "9 to 12"} punchy spoken sentences** in "scriptLines" (go deeper with real numbers, practical Egyptian examples, and clear comparisons whenever the topic needs it).
+- Target **${isLongDoc ? "210 to 270 Arabic words" : "155 to 190 Arabic words"}** split into **${isLongDoc ? "12 to 16" : "9 to 12"} punchy spoken sentences** in "scriptLines" (go deeper with real numbers, vivid scenes, and clear explanations whenever the topic needs it).
 - 100% factually accurate — never invent features, fake bank rates, or guaranteed profits.
 - ${roleHint}
 

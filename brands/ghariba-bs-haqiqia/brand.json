@@ -1,0 +1,95 @@
+{
+  "name": "غريبة بس حقيقية",
+  "englishName": "Ghariba Bas Haqiqia",
+  "slug": "ghariba-bs-haqiqia",
+  "niche": "facts",
+  "stylePreset": "mystery-amber",
+  "mark": "؟!",
+  "logo": "brands/ghariba-bs-haqiqia-logo.jpg",
+  "primaryHashtag": "#غريبة_بس_حقيقية",
+  "tagline": "حقائق علمية، ألغاز التاريخ، وقصص نجاة أغرب من الخيال",
+  "outroCta": "لو المعلومة صدمتك… تابع غريبة بس حقيقية عشان اللي جاي أغرب",
+  "regionFocus": "العلوم، جسم الإنسان، قصص الأشياء اليومية، ألغاز التاريخ والحضارات، وقصص النجاة الحقيقية (للجمهور المصري والعربي)",
+  "links": {
+    "youtube": "https://www.youtube.com/@gharibabshaqiqia",
+    "facebook": "https://www.facebook.com/gharibabshaqiqia/",
+    "instagram": "https://www.instagram.com/gharibabshaqiqia",
+    "threads": "https://www.threads.com/@gharibabshaqiqia",
+    "tiktok": "https://www.tiktok.com/@gharibabshaqiqia"
+  },
+  "colors": {
+    "bgDark": "#0B0719",
+    "bgCard": "#150D2E",
+    "accentRed": "#D946EF",
+    "accentGold": "#FF8A00",
+    "textPrimary": "#F8FAFC",
+    "textMuted": "#CBD5E1"
+  },
+  "categories": {
+    "علوم وجسم الإنسان": {
+      "bg": "#FF8A00",
+      "fg": "#0B0719"
+    },
+    "ماذا يحدث لو؟": {
+      "bg": "#D946EF",
+      "fg": "#FFFFFF"
+    },
+    "سر كل يوم": {
+      "bg": "#FFB800",
+      "fg": "#0B0719"
+    },
+    "ألغاز التاريخ": {
+      "bg": "#A855F7",
+      "fg": "#FFFFFF"
+    },
+    "نجاة ومستحيل": {
+      "bg": "#F43F5E",
+      "fg": "#FFFFFF"
+    }
+  },
+  "voice": {
+    "engine": "gemini",
+    "model": "gemini-3.8-flash-lite-tts",
+    "voices": [
+      "Fenrir",
+      "Autonoe",
+      "Charon",
+      "Gacrux",
+      "Orus"
+    ],
+    "defaultVoice": "Charon",
+    "edgeFallbackVoice": "ar-EG-ShakirNeural",
+    "speed": 1.12,
+    "voiceModels": {
+      "Fenrir": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts"
+      ],
+      "Autonoe": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts"
+      ],
+      "Charon": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts"
+      ],
+      "Gacrux": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-3.1-flash-tts-preview"
+      ],
+      "Orus": [
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts"
+      ]
+    }
+  },
+  "video": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "minDurationSec": 18,
+    "maxDurationSec": 58,
+    "outroSec": 2.4
+  }
+}

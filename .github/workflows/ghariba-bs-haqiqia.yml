@@ -1,0 +1,165 @@
+name: غريبة بس حقيقية — Weird But True Facts Factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to generate"
+        required: true
+        default: "science_whatif"
+        type: choice
+        options:
+          - science_whatif
+          - everyday_secret
+          - history_mystery
+          - survival
+          - deepdive
+      custom_topic:
+        description: "Optional custom weird-but-true topic or story"
+        required: false
+        default: ""
+        type: string
+      voice:
+        description: "Voice override (auto alternates 5 brand voices)"
+        required: false
+        default: "auto"
+        type: string
+      publish_mode:
+        description: "Postiz publishing mode (none = render only until pages are connected)"
+        required: true
+        default: "none"
+        type: choice
+        options:
+          - none
+          - draft
+          - now
+
+concurrency:
+  group: ghariba-bs-haqiqia-factory
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ghariba-bs-haqiqia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Resolve run mode
+        id: cfg
+        run: |
+          MODE="${{ inputs.mode }}"
+          PUB="${{ inputs.publish_mode }}"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "publish_mode=$PUB" >> "$GITHUB_OUTPUT"
+          echo "🏮 Ghariba Bas Haqiqia run: mode=$MODE publish_mode=$PUB"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache studio dependencies & Remotion browser
+        id: cache-studio
+        uses: actions/cache@v4
+        with:
+          path: |
+            studio/node_modules
+            ~/.cache/remotion
+          key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
+
+      - name: Install studio dependencies
+        if: steps.cache-studio.outputs.cache-hit != 'true'
+        working-directory: studio
+        run: npm install --no-audit --no-fund
+
+      - name: Install ffmpeg & Remotion headless browser deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          pip3 install --break-system-packages -q edge-tts || true
+
+      - name: Run Short Weird-But-True Story (9:16)
+        if: steps.cfg.outputs.mode != 'deepdive'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_GHARIBA || secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          TOPIC: ${{ inputs.custom_topic }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          ARGS=("--brand=ghariba-bs-haqiqia" "--type=${{ steps.cfg.outputs.mode }}" "--concurrency=2")
+          if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
+          if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
+          node scripts/run-facts-explainer.mjs "${ARGS[@]}"
+
+      - name: Run Long-Form 16:9 Documentary (8-10+ min)
+        if: steps.cfg.outputs.mode == 'deepdive'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_GHARIBA || secrets.GEMINI_API_KEY_LONGFORM || secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
+          TOPIC: ${{ inputs.custom_topic }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          ARGS=("--brand=ghariba-bs-haqiqia" "--concurrency=2")
+          if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
+          if [ -n "$VOICE" ] && [ "$VOICE" != "auto" ]; then ARGS+=("--voice=$VOICE"); fi
+          node scripts/run-tech-longform.mjs "${ARGS[@]}"
+
+      - name: Auto-Publish to Postiz (Ghariba Bas Haqiqia Org Only)
+        if: steps.cfg.outputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_GHARIBA }}
+          POSTIZ_MODE: ${{ steps.cfg.outputs.publish_mode }}
+          POSTIZ_MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+          YOUTUBE_PRIVACY: public
+          TIKTOK_PRIVACY_LEVEL: ${{ vars.TIKTOK_PRIVACY_LEVEL || 'SELF_ONLY' }}
+        run: |
+          if [ -f outputs/.latest-job-ghariba-bs-haqiqia ]; then
+            JOB_DIR=$(cat outputs/.latest-job-ghariba-bs-haqiqia)
+            node scripts/publish-postiz.mjs "$JOB_DIR" --brand=ghariba-bs-haqiqia
+          else
+            echo "ℹ️ No rendered ghariba-bs-haqiqia video job found — skipping Postiz."
+          fi
+
+      - name: Verify All Platforms & Safe Delayed Retry (Long-Form Auto-Cleanup)
+        if: steps.cfg.outputs.mode == 'deepdive' && steps.cfg.outputs.publish_mode == 'now'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_GHARIBA }}
+        run: |
+          if [ -f outputs/.latest-job-ghariba-bs-haqiqia ]; then
+            JOB_DIR=$(cat outputs/.latest-job-ghariba-bs-haqiqia)
+            node scripts/verify-and-retry-postiz.mjs "$JOB_DIR" --wait-sec=180 --retry-delay-min=45 --cleanup-on-success
+          fi
+
+      - name: Upload Video as Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghariba-bs-haqiqia-${{ steps.cfg.outputs.mode }}-${{ github.run_number }}
+          path: |
+            outputs/ghariba-bs-haqiqia-*/reel-9x16.mp4
+            outputs/ghariba-bs-haqiqia-*/cover.png
+            outputs/ghariba-bs-haqiqia-*/video-16x9.mp4
+            outputs/ghariba-bs-haqiqia-*/thumbnail-16x9.png
+            outputs/ghariba-bs-haqiqia-*/youtube-chapters.txt
+            outputs/ghariba-bs-haqiqia-*/social-copy.md
+            outputs/ghariba-bs-haqiqia-*/social-copy.json
+            outputs/ghariba-bs-haqiqia-*/postiz-verify.json
+          retention-days: 2
+          if-no-files-found: ignore
+
+      - name: Commit updated ghariba-bs-haqiqia state to prevent duplicates
+        run: |
+          bash scripts/push-state.sh "chore(ghariba-bs-haqiqia): record published item [skip ci]" \
+            brands/ghariba-bs-haqiqia/state/seen-topics.json \
+            brands/ghariba-bs-haqiqia/state/seen-longform.json

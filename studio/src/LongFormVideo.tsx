@@ -34,11 +34,12 @@ const PARTICLES = [
 ];
 
 /** Living animated Cyber/Emerald canvas with drifting bokeh orbs, perspective grid, and floating particles */
-const CyberCanvas: React.FC<{ accent: string; secondary?: string; glow: string; isEmerald?: boolean }> = ({
+const CyberCanvas: React.FC<{ accent: string; secondary?: string; glow: string; isEmerald?: boolean; isMystery?: boolean }> = ({
   accent,
   secondary = "#8B5CF6",
   glow,
   isEmerald = false,
+  isMystery = false,
 }) => {
   const frame = useCurrentFrame();
   const orb1X = 80 + Math.sin(frame / 90) * 8;
@@ -48,7 +49,9 @@ const CyberCanvas: React.FC<{ accent: string; secondary?: string; glow: string; 
   const sweepX = ((frame * 6) % 2600) - 400;
   const bgGradient = isEmerald
     ? `radial-gradient(circle at ${orb1X}% ${orb1Y}%, rgba(${glow},0.26), transparent 44%), radial-gradient(circle at ${orb2X}% ${orb2Y}%, rgba(16,185,129,0.24), transparent 46%), linear-gradient(155deg, #030D0A 0%, #082018 52%, #020907 100%)`
-    : `radial-gradient(circle at ${orb1X}% ${orb1Y}%, rgba(${glow},0.26), transparent 44%), radial-gradient(circle at ${orb2X}% ${orb2Y}%, rgba(139,92,246,0.24), transparent 46%), linear-gradient(155deg, #040712 0%, #091128 52%, #030610 100%)`;
+    : isMystery
+      ? `radial-gradient(circle at ${orb1X}% ${orb1Y}%, rgba(${glow},0.28), transparent 44%), radial-gradient(circle at ${orb2X}% ${orb2Y}%, rgba(217,70,239,0.25), transparent 46%), linear-gradient(155deg, #080514 0%, #160D33 52%, #06030F 100%)`
+      : `radial-gradient(circle at ${orb1X}% ${orb1Y}%, rgba(${glow},0.26), transparent 44%), radial-gradient(circle at ${orb2X}% ${orb2Y}%, rgba(139,92,246,0.24), transparent 46%), linear-gradient(155deg, #040712 0%, #091128 52%, #030610 100%)`;
 
   return (
     <AbsoluteFill
@@ -1034,10 +1037,13 @@ export const TechLongForm: React.FC<LongFormVideoProps> = (props) => {
   );
   const activeChapter = chapters[activeIndex] || chapters[chapters.length - 1];
   const isEmerald = props.brandStyle === "emerald-wealth";
+  const isMystery = props.brandStyle === "mystery-amber";
   const rawTheme = CHAPTER_ACCENTS[activeChapter?.layout || "overview"];
   const theme = isEmerald
     ? { ...rawTheme, accent: "#F5C451", secondary: "#10B981", glow: "245,196,81" }
-    : rawTheme;
+    : isMystery
+      ? { ...rawTheme, accent: "#FF8A00", secondary: "#D946EF", glow: "255,138,0" }
+      : rawTheme;
   const chapterStartFrame = activeChapter ? Math.round(activeChapter.startSec * fps) : 0;
   const chapterEndFrame = activeChapter ? Math.round(activeChapter.endSec * fps) : outroStart;
   const chapterAge = Math.max(0, frame - chapterStartFrame);
@@ -1089,7 +1095,7 @@ export const TechLongForm: React.FC<LongFormVideoProps> = (props) => {
         </Sequence>
       ) : null}
 
-      <CyberCanvas accent={theme.accent} secondary={theme.secondary} glow={theme.glow} isEmerald={isEmerald} />
+      <CyberCanvas accent={theme.accent} secondary={theme.secondary} glow={theme.glow} isEmerald={isEmerald} isMystery={isMystery} />
 
       {inHookIntro ? (
         <HookIntro
@@ -1167,14 +1173,15 @@ export const TechLongForm: React.FC<LongFormVideoProps> = (props) => {
 /** 16:9 (1920x1080) Scroll-Stopping YouTube Thumbnail */
 export const TechLongFormCover: React.FC<LongFormVideoProps> = (props) => {
   const isEmerald = props.brandStyle === "emerald-wealth";
-  const primary = isEmerald ? "#F5C451" : "#00E5FF";
-  const secondary = isEmerald ? "#10B981" : "#A855F7";
-  const glow = isEmerald ? "245,196,81" : "0,229,255";
-  const badgeBg = isEmerald ? "rgba(16,185,129,0.28)" : "rgba(139,92,246,0.28)";
-  const cardBg = isEmerald ? "rgba(7,24,18,0.82)" : "rgba(10,16,36,0.78)";
+  const isMystery = props.brandStyle === "mystery-amber";
+  const primary = isEmerald ? "#F5C451" : isMystery ? "#FF8A00" : "#00E5FF";
+  const secondary = isEmerald ? "#10B981" : isMystery ? "#D946EF" : "#A855F7";
+  const glow = isEmerald ? "245,196,81" : isMystery ? "255,138,0" : "0,229,255";
+  const badgeBg = isEmerald ? "rgba(16,185,129,0.28)" : isMystery ? "rgba(217,70,239,0.28)" : "rgba(139,92,246,0.28)";
+  const cardBg = isEmerald ? "rgba(7,24,18,0.82)" : isMystery ? "rgba(18,10,40,0.84)" : "rgba(10,16,36,0.78)";
   return (
   <AbsoluteFill style={{ direction: "rtl", fontFamily: BODY_FONT, color: C.white, overflow: "hidden" }}>
-    <CyberCanvas accent={primary} secondary={secondary} glow={glow} isEmerald={isEmerald} />
+    <CyberCanvas accent={primary} secondary={secondary} glow={glow} isEmerald={isEmerald} isMystery={isMystery} />
     <div
       style={{
         position: "absolute",
