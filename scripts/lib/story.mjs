@@ -146,7 +146,7 @@ export function cleanScene(scene, line, noBig = false) {
 
 /* ---------- footage ---------- */
 
-const NOT_FOR_US = /\b(nude|naked|sexy|bikini|lingerie|erotic|beer|wine|whisky|vodka|cocktail|alcohol|casino|cigarette|smoking|weed|cannabis|flag|trump|putin|logo|subscribe|green ?screen|ai[- ]generated|midjourney|cartoon|zombie|mascot|emoji|funny|comic|toy|toys|halloween|chroma ?key|christmas)\b/i;
+const NOT_FOR_US = /hypno|psychedelic|optical.?illusion|strobe|kaleidoscope|\b(nude|naked|sexy|bikini|lingerie|erotic|beer|wine|whisky|vodka|cocktail|alcohol|casino|cigarette|smoking|weed|cannabis|flag|trump|putin|logo|subscribe|green ?screen|ai[- ]generated|midjourney|cartoon|zombie|mascot|emoji|funny|comic|toy|toys|halloween|chroma ?key|christmas)\b/i;
 
 async function getWithTimeout(url, ms) {
   const c = new AbortController();
