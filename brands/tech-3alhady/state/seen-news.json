@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:androidauthority-rss:https://www.androidauthority.com/claude-saved-logins-feature-3749521/",
     "rss:techcrunch-rss:https://techcrunch.com/?p=3202558",
     "rss:theverge-rss:https://www.theverge.com/?p=1060907",
     "rss:androidauthority-rss:https://www.androidauthority.com/phone-passkey-sign-in-cars-google-built-in-3749019/",
@@ -24,6 +25,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "مساعد كلود الذكي يحفظ كلمات السر ويسجل دخولك تلقائياً",
     "مساعد ديفين البرمجي الذكي متاح الآن على أجهزة آيفون وآيباد",
     "جوجل تعترف: بحث الذكاء الاصطناعي يقلل زيارات المواقع",
     "جوجل تتيح تسجيل الدخول لحسابك في السيارات عبر هاتفك",
@@ -47,5 +49,5 @@
     "ميتا تطلق نماذج Muse الجديدة لإنشاء فيديوهات بالذكاء الاصطناعي",
     "جوجل تتيح للمستخدمين جعل مساعد جيميناي التجربة الافتراضية بالموبايل"
   ],
-  "lastRunAt": "2026-12-22T17:03:22.506Z"
+  "lastRunAt": "2026-12-23T09:20:32.928Z"
 }
