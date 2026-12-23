@@ -202,6 +202,11 @@ async function main() {
 
   const topicState = readJson(brandCtx.seenTopicsFile, { seenTopics: [], lastRunAt: null });
   const content = await generateFootballContent(args.type, brand, topicState.seenTopics || [], args.topic);
+  if (!content) {
+    // "on this day" with no football event: a day without this video, not an error.
+    console.log("ℹ️  No video for this segment today.");
+    return;
+  }
 
   const scriptLines = (content.scriptLines || []).map((l) => fixLetters(l)).filter(Boolean);
   const jobId = `${brandCtx.slug}-${args.type}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;

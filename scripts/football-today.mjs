@@ -52,6 +52,33 @@ export async function footballEventsOfDay(month, day, thisYear) {
   return unique.sort((a, b) => born(a) - born(b) || rank(a) - rank(b) || b.year - a.year).slice(0, 10).map((e, index) => ({ index, ...e, yearsAgo: thisYear - e.year }));
 }
 
+const latinDigits = (s) => String(s ?? "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+/** Keeps the picks we can trust. When none is left, "problem" says why (for the log and the next try). */
+export function readPicks(raw, events) {
+  const answer = JSON.parse(String(raw).trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+  const list = Array.isArray(answer) ? answer : answer?.picks || [];
+  if (!list.length) return { picks: [], problem: "it had no picks" };
+  const used = new Set();
+  const problems = [];
+  const picks = [];
+  for (const p of list) {
+    const index = /^\d+$/.test(latinDigits(p?.index)) ? Number(latinDigits(p.index)) : -1;
+    const event = events[index];
+    if (!event || used.has(index)) { problems.push(`index ${p?.index} is not in the list or is repeated`); continue; }
+    const title = fixLetters(latinDigits(p.title)).trim();
+    const line = fixLetters(latinDigits(p.line)).trim();
+    // The sentence must carry the right year and the right "years ago".
+    if (!title || !line.includes(String(event.year)) || !line.includes(String(event.yearsAgo))) {
+      problems.push(`the line of event ${index} must have a title, the year ${event.year} and the number ${event.yearsAgo}`);
+      continue;
+    }
+    used.add(index);
+    picks.push({ ...event, title, line });
+  }
+  return { picks: picks.slice(0, 3), problem: problems.join("; ").slice(0, 300) };
+}
+
 /** Gemini rewrites up to 3 of the events in Egyptian Arabic. Returns the same shape as the other football types. */
 export async function buildFootballToday(brand, dateISO) {
   const [y, mo, d] = dateISO.split("-").map(Number);
@@ -75,29 +102,27 @@ ${JSON.stringify(events, null, 2)}
 Respond ONLY with JSON: {"picks": [{"index": 0, "title": "...", "line": "..."}]}
 `.trim();
 
+  // One bad answer is not the end of the segment (2026-12-23: the only try came back unusable and the run failed).
   let picks = [];
-  try {
-    const data = await fetchGeminiContent({
-      apiKey: process.env.GEMINI_API_KEY,
-      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-      label: "Football on-this-day",
-      body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3, responseMimeType: "application/json" } },
-    });
-    const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-    const used = new Set();
-    picks = (JSON.parse(raw).picks || [])
-      .filter((p) => Number.isInteger(p.index) && events[p.index] && !used.has(p.index) && used.add(p.index))
-      .map((p) => ({ ...events[p.index], title: fixLetters(String(p.title || "")).trim(), line: fixLetters(String(p.line || "")).trim() }))
-      // The sentence must carry the right year and the right "years ago".
-      .filter((p) => p.title && p.line.includes(String(p.year)) && p.line.includes(String(p.yearsAgo)))
-      .slice(0, 3);
-  } catch (err) {
-    console.warn(`⚠️  Gemini football on-this-day failed (${err.message}).`);
+  let problem = "";
+  for (let tryNo = 1; tryNo <= 3 && !picks.length; tryNo++) {
+    const again = problem ? `\n\nYour last answer could not be used: ${problem}. Pick at least 1 event (birthdays are fine when there is nothing else) and follow the "line" format exactly.` : "";
+    try {
+      const data = await fetchGeminiContent({
+        apiKey: process.env.GEMINI_API_KEY,
+        model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+        label: "Football on-this-day",
+        body: { contents: [{ parts: [{ text: prompt + again }] }], generationConfig: { temperature: 0.3, responseMimeType: "application/json" } },
+      });
+      const read = readPicks(data?.candidates?.[0]?.content?.parts?.[0]?.text || "", events);
+      picks = read.picks;
+      problem = read.problem;
+    } catch (err) {
+      problem = String(err.message).slice(0, 160);
+    }
+    if (!picks.length) console.warn(`⚠️  Football on-this-day, try ${tryNo}/3: ${problem}`);
   }
-  if (!picks.length) {
-    console.log("ℹ️  Gemini gave nothing usable. No video.");
-    return null;
-  }
+  if (!picks.length) throw new Error(`no usable answer for "on this day" after 3 tries (${problem})`);
   picks.sort((a, b) => b.year - a.year);
   const tag = brand.primaryHashtag || "#ليك_في_الكورة";
   const dateLabel = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long" }).format(new Date(`${dateISO}T12:00:00Z`));
