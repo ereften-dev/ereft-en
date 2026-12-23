@@ -112,7 +112,14 @@ Respond ONLY with JSON: {"scenes":[{"searches":["","",""],"big":"","bigSub":""}]
         body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, responseMimeType: "application/json" } },
       })
     );
-    return lines.map((line, i) => cleanScene(plan?.scenes?.[i], line, i === 0 || i === lines.length - 1));
+    const list = Array.isArray(plan) ? plan : plan?.scenes || Object.values(plan || {}).find(Array.isArray) || [];
+    const scenes = lines.map((line, i) => cleanScene(list[i], line, i === 0 || i === lines.length - 1));
+    // A line without a search of its own looks for what the line before it (or the opening) shows.
+    const first = scenes.find((s) => s.searches.length);
+    if (!first) throw new Error("no searches in the answer");
+    let prev = first.searches;
+    for (const s of scenes) prev = s.searches.length ? s.searches : (s.searches = prev);
+    return scenes;
   } catch (err) {
     console.warn(`⚠️  Scene plan failed (${err.message}); using plain scenes.`);
     return lines.map(() => ({ searches: [], big: "", bigSub: "" }));
@@ -198,9 +205,10 @@ async function rankByLooking({ apiKey, title, lines, lists }) {
     const parts = [{ text: `You choose the footage of a TRUE, serious short documentary in Arabic titled "${title}".
 The whole story: ${lines.join(" ")}
 
-For each line below, list the candidate pictures that fit BOTH the line and the place and mood of this story, best first.
-Leave out a picture that: is a cartoon, a toy or a funny character; shows another place or situation than the story (a living room in a jungle story); is unrelated or misleading; has written text; shows a recognisable real person; is a close portrait of a face (big text covers it; a macro shot of an eye or an organ is fine).
-Prefer dramatic, clear pictures. It is normal that nothing fits.` }];
+This is stock footage: it never shows the real event, it only has to give the right place, object or mood.
+Give every candidate picture a score from 0 to 10 for its line:
+9-10 shows exactly what the line talks about; 6-8 the right place, object or mood of this story; 3-5 weak but not wrong; 0-2 wrong.
+Always 0: a cartoon, a toy or a funny character; another place or situation than the story (a living room in a jungle story); big written text; a famous person. At most 5: a close portrait of a face (big text covers it; a macro shot of an eye or an organ is fine).` }];
     for (const li of ids) {
       parts.push({ text: `LINE ${li + 1}: ${lines[li]}` });
       lists[li].forEach((c, ci) => {
@@ -208,12 +216,16 @@ Prefer dramatic, clear pictures. It is normal that nothing fits.` }];
         if (thumbs[li][ci]) parts.push({ inlineData: { mimeType: "image/jpeg", data: thumbs[li][ci].toString("base64") } });
       });
     }
-    parts.push({ text: `Respond ONLY with JSON, one key per line number: {${ids.map((li) => `"${li + 1}":[picture numbers]`).join(",")}}` });
+    parts.push({ text: `Respond ONLY with JSON, one key per line number, one score per picture in order: {${ids.map((li) => `"${li + 1}":[${lists[li].map(() => "score").join(",")}]`).join(",")}}` });
     const res = jsonOf(
       await fetchGeminiContent({ apiKey, label: "Story clip choice", timeoutMs: 60000, attemptsPerModel: 2, body: { contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } } })
     );
     if (!ids.some((li) => Array.isArray(res?.[li + 1]))) throw new Error("no usable answer");
-    return ids.map((li) => (Array.isArray(res[li + 1]) ? res[li + 1] : []).map((n) => lists[li][Number(n)]).filter(Boolean));
+    return ids.map((li) => {
+      const scores = Array.isArray(res[li + 1]) ? res[li + 1].map(Number) : [];
+      console.log(`   🔎 Line ${li + 1}: ${lists[li].map((c, ci) => `${c.key}=${scores[ci] ?? "?"}`).join(" ") || "no clips found"}`);
+      return lists[li].map((c, ci) => ({ ...c, score: scores[ci] || 0 })).filter((c) => c.score >= 3).sort((a, b) => b.score - a.score);
+    });
   };
   const groups = [];
   for (let i = 0; i < lists.length; i += 3) groups.push(lists.map((_, j) => j).slice(i, i + 3));
@@ -240,6 +252,7 @@ export async function fetchSceneMedia({ apiKey, title, scenes, lines, seconds, m
   // The last line only asks to follow: it goes back to the opening clip, so the video loops smoothly.
   const last = scenes.length - 1;
   const loops = last > 0;
+  scenes.forEach((s, i) => console.log(`   🔎 Search ${i + 1}: ${s.searches.join(" | ")}`));
   const lists = await Promise.all(scenes.map((s, i) => (loops && i === last ? [] : candidatesFor(s))));
   const ranked = await rankByLooking({ apiKey, title, lines: loops ? lines.slice(0, last) : lines, lists: loops ? lists.slice(0, last) : lists });
   if (loops) {
@@ -247,12 +260,14 @@ export async function fetchSceneMedia({ apiKey, title, scenes, lines, seconds, m
     seconds = seconds.map((s, i) => (i === 0 ? Math.max(s, seconds[last]) : s));
   }
   // Clips Gemini liked for other lines: a line with nothing of its own takes the nearest spare one.
-  const spare = (i) => ranked.map((list, j) => ({ list: list.slice(1), d: Math.abs(i - j) })).filter((x) => x.d > 0).sort((a, b) => a.d - b.d).flatMap((x) => x.list);
+  const spare = (i) => ranked.map((list, j) => ({ list: list.slice(1).filter((c) => c.score >= 6), d: Math.abs(i - j) })).filter((x) => x.d > 0).sort((a, b) => a.d - b.d).flatMap((x) => x.list);
+  // Good clips of the line, then good spare ones, then the line's own weak ones.
+  const choices = (i) => [...ranked[i].filter((c) => c.score >= 6), ...spare(i), ...ranked[i].filter((c) => c.score < 6)];
   const used = new Set();
   const out = [];
   for (let i = 0; i < scenes.length; i++) {
     let done = null;
-    for (const c of (loops && i === last ? [] : [...ranked[i], ...spare(i)]).filter((x) => !used.has(x.key)).slice(0, 4)) {
+    for (const c of (loops && i === last ? [] : choices(i)).filter((x) => !used.has(x.key)).slice(0, 4)) {
       const raw = path.join(mediaDir, `raw-${i}`);
       try {
         fs.writeFileSync(raw, await getWithTimeout(c.url, 60000));
