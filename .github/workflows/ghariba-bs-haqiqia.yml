@@ -49,6 +49,16 @@ on:
           - none
           - draft
           - now
+      publish_run_id:
+        description: "Or: number of an earlier run, to publish its finished video as it is"
+        required: false
+        default: ""
+        type: string
+      publish_delay_minutes:
+        description: "With publish_run_id and mode now: minutes to wait before it goes out (0 = at once)"
+        required: false
+        default: "0"
+        type: string
 
 concurrency:
   group: ghariba-bs-haqiqia-factory
@@ -56,9 +66,48 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
+  publish-finished:
+    if: inputs.publish_run_id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.publish_run_id }}
+          github-token: ${{ github.token }}
+          pattern: ghariba-bs-haqiqia-*
+          path: outputs/republish
+          merge-multiple: true
+      - name: Publish with Postiz
+        if: inputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_GHARIBA }}
+          PUBLISH_MODE: ${{ inputs.publish_mode }}
+          POSTIZ_DELAY_MINUTES: ${{ inputs.publish_delay_minutes }}
+          POSTIZ_MANUAL_RUN: "true"
+          YOUTUBE_PRIVACY: public
+        run: |
+          mapfile -t FILES < <(find outputs/republish -name social-copy.json)
+          if [ "${#FILES[@]}" -ne 1 ]; then
+            echo "Expected exactly one video, found ${#FILES[@]}."
+            exit 1
+          fi
+          export POSTIZ_MODE="$PUBLISH_MODE"
+          if [ "$PUBLISH_MODE" = "now" ] && [ "${POSTIZ_DELAY_MINUTES:-0}" -gt 0 ]; then POSTIZ_MODE=schedule; fi
+          node scripts/publish-postiz.mjs "$(dirname "${FILES[0]}")" --brand=ghariba-bs-haqiqia
+
   ghariba-bs-haqiqia:
+    if: inputs.publish_run_id == '' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 

@@ -9,6 +9,7 @@
  *   POSTIZ_MODE                     "draft" (default), "schedule" (+5m) or "now"
  *   POSTIZ_ALLOWED_INTEGRATION_IDS  REQUIRED: comma-separated Postiz integration IDs of the عرفت إن؟ channels
  *   POSTIZ_ONLY_CHANNEL             optional: post to this one channel only (e.g. youtube), no stories (republish.yml)
+ *   POSTIZ_DELAY_MINUTES            optional, with "schedule": how many minutes from now (default 5)
  *   POSTIZ_MANUAL_RUN               optional: "true" = run started by hand: ignores our limits and start hours, and is not counted in them
  *
  * Safety (owner 2026-12-06: "نتاكد ان الفيديوهات هتتنشر على قنوات عرفت ان بس"):
@@ -491,7 +492,8 @@ async function main() {
   }
 
   const postType = mode === "draft" ? "draft" : mode === "schedule" ? "schedule" : "now";
-  const publishDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+  const delayMinutes = Math.max(5, Number(process.env.POSTIZ_DELAY_MINUTES) || 5);
+  const publishDate = new Date(Date.now() + delayMinutes * 60 * 1000).toISOString();
 
   let youtubeSkip = "";
   let facebookSkip = "";
