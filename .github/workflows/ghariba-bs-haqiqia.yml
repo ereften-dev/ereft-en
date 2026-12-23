@@ -1,13 +1,15 @@
 name: غريبة بس حقيقية — Weird But True Facts Factory
 
 on:
-  # NOT ON YET: waits for the owner's OK and the secret POSTIZ_API_KEY_GHARIBA (2026-12-23).
-  # 4 videos a day, published live, 11:20, 14:20, 18:45 and 21:45 Cairo (UTC+2 in winter); the 11 kinds take turns.
-  # schedule:
-  #   - cron: "20 9 * * *"
-  #   - cron: "20 12 * * *"
-  #   - cron: "45 16 * * *"
-  #   - cron: "45 19 * * *"
+  schedule:
+    # 6 videos a day, published live (owner 2026-12-23: "6 في اليوم"). Times in UTC (Cairo = UTC+2 in winter):
+    # 10:45, 13:10, 15:20, 17:45, 20:20, 22:40 Cairo. The 11 kinds take turns.
+    - cron: "45 8 * * *"
+    - cron: "10 11 * * *"
+    - cron: "20 13 * * *"
+    - cron: "45 15 * * *"
+    - cron: "20 18 * * *"
+    - cron: "40 20 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -69,13 +71,15 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ]; then
             KINDS=(whatif impossible_survival human_body weird_history everyday_secret deadly_nature stranger_than_fiction science_q ancient_secrets what_to_do_if world_changers)
             case "${{ github.event.schedule }}" in
-              "20 9 * * *") SLOT=0 ;;
-              "20 12 * * *") SLOT=1 ;;
-              "45 16 * * *") SLOT=2 ;;
-              *) SLOT=3 ;;
+              "45 8 * * *") SLOT=0 ;;
+              "10 11 * * *") SLOT=1 ;;
+              "20 13 * * *") SLOT=2 ;;
+              "45 15 * * *") SLOT=3 ;;
+              "20 18 * * *") SLOT=4 ;;
+              *) SLOT=5 ;;
             esac
             DAY=$(( $(date -u +%s) / 86400 ))
-            MODE=${KINDS[$(( (DAY * 4 + SLOT) % ${#KINDS[@]} ))]}
+            MODE=${KINDS[$(( (DAY * 6 + SLOT) % ${#KINDS[@]} ))]}
             PUB=now
           fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
