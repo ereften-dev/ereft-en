@@ -143,14 +143,14 @@ const TruthStamp: React.FC<{ logo: string; name: string; accent: string; onAccen
 
 /**
  * Opening scene and thumbnail. Every platform takes its cover from the first frames, and profile grids cut it
- * to 3:4 (y 240-1680) or to a square (y 420-1500), so label, title and cat all sit between y 440 and y 1270 (two caption lines start at y 1290).
+ * to 3:4 (y 240-1680) or to a square (y 420-1500), so label, title and cat all sit between y 440 and y 1245 (two caption lines start at y 1290).
  */
 const HookTitle: React.FC<{ props: StoryReelProps }> = ({ props }) => {
   const words = props.title.split(/\s+/).filter(Boolean);
   return (
-    <div dir="rtl" style={{ position: "absolute", top: 440, height: 830, left: SAFE.side, right: SAFE.side, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between" }}>
+    <div dir="rtl" style={{ position: "absolute", top: 440, height: 805, left: SAFE.side, right: SAFE.side, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between" }}>
       <div style={{ padding: "4px 36px", borderRadius: 999, backgroundColor: props.accent, color: props.onAccent, fontFamily: DISPLAY_FONT, fontSize: 46, fontWeight: 900, lineHeight: 1.6 }}>{props.segmentLabel}</div>
-      <FitText text={props.title} height={440} max={164} min={60} style={{ width: "100%", boxSizing: "border-box", padding: "0 18px", textAlign: "center", lineHeight: 1.34, color: "#FFFFFF", textShadow: SHADOW }}>
+      <FitText text={props.title} height={425} max={164} min={60} style={{ width: "100%", boxSizing: "border-box", padding: "0 18px", textAlign: "center", lineHeight: 1.34, color: "#FFFFFF", textShadow: SHADOW }}>
         {words.map((w, i) => (
           <React.Fragment key={i}>
             <span style={{ color: words.length > 2 && i >= words.length - 2 ? props.accent : "#FFFFFF" }}>{w}</span>{" "}

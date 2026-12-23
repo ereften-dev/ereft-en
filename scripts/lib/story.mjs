@@ -99,7 +99,7 @@ ${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
 
 RULES
 - "searches": 3 English stock-video searches, from the most exact to the simplest. 1-3 common words each (Pixabay). Name visible things ("ocean storm waves", "earth from space", "human heart animation"). Never a person's name, a brand, a date or an abstract idea. Every search must belong to the place and mood of THIS story (for a girl alone in the Amazon: "rainforest aerial", "jungle river", never a chair in a house). When a line is abstract, search for the place of the story.
-- Every line must show something different from the other lines. Line 1 needs the most striking picture.
+- Every line must show something different from the other lines. Line 1 is also the thumbnail: search for the main subject of the title itself (the moon, a plane, a pen), bright and striking.
 - "big": only for the 2 to 4 strongest lines, empty for all the others. The one real number or shocking result of the line, in Arabic, 1-3 words and at most 16 characters (e.g. "1670 كم/س", "8 دقايق"). It MUST be stated in that same line: never add a new fact or number. Empty string if the line has none. Empty for the first and the last line. If the line has a number, "big" is that number with its unit. Never cut a name or a phrase in the middle ("ثاني أكسيد" alone is wrong).
 - "bigSub": up to 5 Arabic words that explain "big", also taken from the line, without repeating the words of "big". Empty if not needed.
 
@@ -241,6 +241,13 @@ Always 0: a cartoon, a toy or a funny character; another place or situation than
   return answers.flat();
 }
 
+/** Average light of a clip or photo: 16 is black, 235 is white. */
+export function brightness(file) {
+  const r = spawnSync("ffmpeg", ["-hide_banner", "-i", file, "-vf", "fps=2,scale=160:-2,format=yuv420p,signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-f", "null", "-"], { encoding: "utf8" });
+  const v = [...(r.stderr || "").matchAll(/YAVG=([\d.]+)/g)].map((m) => Number(m[1]));
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 128;
+}
+
 /** Downloads one clip or photo per scene into mediaDir; a scene with nothing fitting borrows a neighbour's clip. */
 export async function fetchSceneMedia({ apiKey, title, scenes, lines, seconds, mediaDir, publicPrefix }) {
   fs.rmSync(mediaDir, { recursive: true, force: true });
@@ -267,7 +274,8 @@ export async function fetchSceneMedia({ apiKey, title, scenes, lines, seconds, m
   const out = [];
   for (let i = 0; i < scenes.length; i++) {
     let done = null;
-    for (const c of (loops && i === last ? [] : choices(i)).filter((x) => !used.has(x.key)).slice(0, 4)) {
+    let dark = null;
+    for (const c of (loops && i === last ? [] : choices(i)).filter((x) => !used.has(x.key)).slice(0, 6)) {
       const raw = path.join(mediaDir, `raw-${i}`);
       try {
         fs.writeFileSync(raw, await getWithTimeout(c.url, 60000));
@@ -281,6 +289,17 @@ export async function fetchSceneMedia({ apiKey, title, scenes, lines, seconds, m
             ? ["-y", "-stream_loop", "-1", "-ss", String(skip), "-i", raw, "-t", String(need), "-an", "-vf", fill, "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", path.join(mediaDir, name)]
             : ["-y", "-i", raw, "-vf", fill, "-frames:v", "1", "-q:v", "2", path.join(mediaDir, name)];
         execFileSync("ffmpeg", args, { stdio: "ignore" });
+        // The opening clip is also the thumbnail, so it has to be brighter than the others.
+        const light = brightness(path.join(mediaDir, name));
+        if (light < (i === 0 ? 62 : 44)) {
+          console.log(`   🌑 Scene ${i + 1}: ${c.key} is too dark (${Math.round(light)}).`);
+          const kept = `dark-${name}`;
+          if (!dark || light > dark.light) {
+            fs.renameSync(path.join(mediaDir, name), path.join(mediaDir, kept));
+            dark = { light, key: c.key, media: { kind: c.kind, file: `${publicPrefix}/${kept}`, seconds: seconds[i] } };
+          }
+          continue;
+        }
         used.add(c.key);
         done = { kind: c.kind, file: `${publicPrefix}/${name}`, seconds: seconds[i] };
         console.log(`   🎞️  Scene ${i + 1}: Pixabay ${c.kind} ${c.key.slice(1)} (${c.tags})`);
@@ -290,6 +309,10 @@ export async function fetchSceneMedia({ apiKey, title, scenes, lines, seconds, m
       } finally {
         fs.rmSync(raw, { force: true });
       }
+    }
+    if (!done && dark) {
+      used.add(dark.key);
+      done = dark.media;
     }
     if (!done && loops && i === last && out[0]) done = { ...out[0] };
     if (!done) console.warn(`⚠️  Scene ${i + 1}: nothing fitting found.`);
