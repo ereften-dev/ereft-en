@@ -418,11 +418,14 @@ async function main() {
   }
   const longFormPath = path.join(outputDir, "video-16x9.mp4");
   const isLongForm = fs.existsSync(longFormPath);
-  const videoPath = isLongForm ? longFormPath : path.join(outputDir, routing.videoFile || "reel-9x16.mp4");
+  // A picture post (تهييس دوت كوم, owner 2026-12-24): the folder holds post-4x5.png and no video.
+  const picturePath = path.join(outputDir, "post-4x5.png");
+  const isPicture = !isLongForm && fs.existsSync(picturePath);
+  const videoPath = isLongForm ? longFormPath : isPicture ? picturePath : path.join(outputDir, routing.videoFile || "reel-9x16.mp4");
   const thumbPath = path.join(outputDir, "thumbnail-16x9.png");
 
   if (!fs.existsSync(videoPath)) {
-    throw new Error(`Rendered video not found at ${videoPath}`);
+    throw new Error(`Rendered file not found at ${videoPath}`);
   }
 
   console.log("📡 Connecting to Postiz...");
@@ -484,7 +487,7 @@ async function main() {
   );
 
   console.log(`⬆️  Uploading ${path.basename(videoPath)} to Postiz...`);
-  const mediaObj = await uploadMediaToPostiz(baseUrl, apiKey, videoPath, "video/mp4");
+  const mediaObj = await uploadMediaToPostiz(baseUrl, apiKey, videoPath, isPicture ? "image/png" : "video/mp4");
   let thumbObj = null;
   if (isLongForm && fs.existsSync(thumbPath)) {
     try {
@@ -562,6 +565,10 @@ async function main() {
       console.log(`   ⏭️  ${channelKey} skipped: paused in config (postiz-routing.json)`);
       continue;
     }
+    if (isPicture && /^(youtube|tiktok)/.test(route.postizIntegration)) {
+      console.log(`   ⏭️  ${channelKey} skipped: a picture post, and this channel takes videos.`);
+      continue;
+    }
     const matching = integrations.filter((i) => {
       const id = (i.identifier || "").toLowerCase();
       return id === route.postizIntegration || id.startsWith(`${route.postizIntegration}-`);
@@ -596,10 +603,7 @@ async function main() {
       posts: matching.map((integ) => {
         const providerId = (integ.identifier || "").toLowerCase();
         const supportsCoverTimestamp =
-          providerId === "instagram" ||
-          providerId === "instagram-standalone" ||
-          providerId === "tiktok" ||
-          providerId === "tiktok-business";
+          !isPicture && ["instagram", "instagram-standalone", "tiktok", "tiktok-business"].includes(providerId);
         // Frames 0..4 (~0..167ms at 30fps) contain the 9:16 branded cover, so 50ms lands cleanly on it.
         const mediaItem = supportsCoverTimestamp
           ? { id: mediaObj.id, path: mediaObj.path, thumbnailTimestamp: 50 }
@@ -639,7 +643,7 @@ async function main() {
   // on the allowed channels whose Postiz provider can post stories (Facebook Page, Instagram).
   // A failed story only logs a warning; it never fails the run.
   const storyOk = wantsStory(outputDir, routing.storiesFor);
-  for (const [storyKey, route] of Object.entries(onlyChannel ? {} : routing.stories || {})) {
+  for (const [storyKey, route] of Object.entries(onlyChannel || isPicture ? {} : routing.stories || {})) {
     if (route.disabled || routing[route.postizIntegration]?.disabled) {
       console.log(`   ⏭️  ${storyKey} skipped: paused in config (postiz-routing.json)`);
       continue;

@@ -1,0 +1,168 @@
+name: تهييس دوت كوم — Comedy Page Factory
+
+on:
+  # 6 posts a day, 3 reels + 3 pictures (owner 2026-12-24). OFF until the page is connected in Postiz and the owner
+  # says yes to the samples: then remove the "#" of these lines. Times in UTC (Cairo = UTC+2 in winter):
+  # 10:00, 12:40, 15:10, 17:20, 19:40, 22:10 Cairo. The 30 segments go in turn (brands/tahyees-dotcom/state/rotation.json).
+  # schedule:
+  #   - cron: "0 8 * * *"
+  #   - cron: "40 10 * * *"
+  #   - cron: "10 13 * * *"
+  #   - cron: "20 15 * * *"
+  #   - cron: "40 17 * * *"
+  #   - cron: "10 20 * * *"
+  workflow_dispatch:
+    inputs:
+      segment:
+        description: "Which segment (auto = the next one in turn)"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - duo
+          - hot_question
+          - news
+          - expect_reality
+          - chat
+          - pick_one
+          - types
+          - dictionary
+          - if_egyptian
+          - eyes_closed
+          - talking_things
+          - receipt
+          - court
+          - then_now
+          - interview
+          - law
+          - call_center
+          - notify
+          - mama
+          - poll
+          - commentator
+          - fake_ad
+          - expert
+          - complete
+          - documentary
+          - certificate
+          - how_to_fail
+          - says_means
+          - trip
+          - invention
+      topic:
+        description: "Optional topic for the joke"
+        required: false
+        default: ""
+        type: string
+      saved_sample:
+        description: "Use the saved joke of this segment (brands/tahyees-dotcom/samples.json)"
+        required: false
+        default: false
+        type: boolean
+      publish_mode:
+        description: "Postiz publishing mode (none = make it only)"
+        required: true
+        default: "none"
+        type: choice
+        options:
+          - none
+          - draft
+          - now
+
+concurrency:
+  group: tahyees-dotcom-factory-${{ inputs.publish_mode == 'none' && github.run_id || 'publish' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  tahyees-dotcom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PUB: ${{ github.event_name == 'schedule' && 'now' || inputs.publish_mode }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # A run that waited behind another one must start from the turn that run has just recorded.
+          ref: main
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache studio dependencies & Remotion browser
+        id: cache-studio
+        uses: actions/cache@v4
+        with:
+          path: |
+            studio/node_modules
+            ~/.cache/remotion
+          key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
+
+      - name: Install studio dependencies
+        if: steps.cache-studio.outputs.cache-hit != 'true'
+        working-directory: studio
+        run: npm install --no-audit --no-fund
+
+      - name: Install ffmpeg & Remotion headless browser deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          pip3 install --break-system-packages -q edge-tts || true
+
+      - name: Make the next reel or picture
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_TAHYEES || secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          SEGMENT: ${{ inputs.segment || 'auto' }}
+          TOPIC: ${{ inputs.topic }}
+          SAVED: ${{ inputs.saved_sample }}
+        run: |
+          ARGS=("--type=$SEGMENT" "--concurrency=4")
+          if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
+          if [ "$SAVED" = "true" ]; then ARGS+=("--samples"); fi
+          node scripts/run-tahyees.mjs "${ARGS[@]}"
+
+      - name: Publish to Postiz (Tahyees Dotcom organization only)
+        if: env.PUB != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TAHYEES }}
+          POSTIZ_MODE: ${{ env.PUB }}
+          POSTIZ_MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+        run: node scripts/publish-postiz.mjs "$(cat outputs/.latest-job-tahyees-dotcom)" --brand=tahyees-dotcom
+
+      - name: Upload the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tahyees-dotcom-${{ github.run_number }}
+          path: |
+            outputs/tahyees-dotcom-*/reel-9x16.mp4
+            outputs/tahyees-dotcom-*/post-4x5.png
+            outputs/tahyees-dotcom-*/cover.png
+            outputs/tahyees-dotcom-*/social-copy.md
+            outputs/tahyees-dotcom-*/social-copy.json
+          retention-days: 2
+          if-no-files-found: ignore
+
+      - name: Record the turn
+        # A test run changes nothing: the turn moves only when something was sent to Postiz.
+        if: env.PUB != 'none'
+        run: |
+          git config user.name "Ereft En Factory Bot"
+          git config user.email "bot@ereft-en.local"
+          git add brands/tahyees-dotcom/state
+          if git diff --cached --quiet; then
+            echo "Nothing to record."
+          else
+            git commit -q -m "chore(tahyees-dotcom): record published item [skip ci]"
+            bash scripts/push-state.sh
+          fi

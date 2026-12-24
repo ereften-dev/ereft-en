@@ -1,0 +1,56 @@
+{
+  "_note": "The page is not in Postiz yet: allowedIntegrationIds is empty, so publish-postiz.mjs refuses to publish. Add the Facebook integration id after the page is connected.",
+  "brandName": "تهييس دوت كوم",
+  "videoFile": "reel-9x16.mp4",
+  "expectedOrganizationName": "Tahyees Dotcom",
+  "allowedIntegrationIds": [],
+  "blockedAccountNamePatterns": [
+    "grand",
+    "pavilion",
+    "pavilions",
+    "جراند",
+    "بافيليون",
+    "gp ",
+    "عرفت إن",
+    "ereft",
+    "تكنولوجيا على الهادي",
+    "tech3alhady",
+    "استثمار على الهادي",
+    "estesmar3alhady",
+    "ليك في الكورة",
+    "leekfelkora",
+    "بوابة الوظائف",
+    "bawabtelwazaif",
+    "غريبة بس حقيقية",
+    "ghariba"
+  ],
+  "allowedAccountNamePatterns": [],
+  "extraHashtags": [
+    "#تهييس_دوت_كوم",
+    "#تهييس",
+    "#ضحك",
+    "#كوميديا",
+    "#هزار",
+    "#هايص_وهيصة",
+    "#مصر"
+  ],
+  "channels": {
+    "facebook_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "facebook"
+    }
+  },
+  "_limitsNote": "Owner 2026-12-24: 6 posts a day (3 reels + 3 pictures), at least 60 minutes apart. The cap is 7 because it counts a rolling 24h and GitHub starts runs a little early or late.",
+  "lateMaxWaitMinutes": 60,
+  "facebook": {
+    "disabled": false,
+    "startHourCairo": 9,
+    "maxPer24h": 7,
+    "maxStoriesPer24h": 0,
+    "minGapMinutes": 60,
+    "errorCooldownMinutes": 1440,
+    "disableStories": true,
+    "allVideosAsStories": false
+  },
+  "stories": {}
+}

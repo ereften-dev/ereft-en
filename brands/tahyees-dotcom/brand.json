@@ -1,0 +1,23 @@
+{
+  "name": "تهييس دوت كوم",
+  "englishName": "Tahyees Dotcom",
+  "slug": "tahyees-dotcom",
+  "niche": "comedy",
+  "logo": "brands/tahyees-dotcom-logo.jpg",
+  "primaryHashtag": "#تهييس_دوت_كوم",
+  "tagline": "ضحك وهزار كل يوم مع هايص وهيصة",
+  "outroShort": "تهييسة جديدة كل يوم",
+  "links": { "facebook": "https://www.facebook.com/tahyeesdotcom" },
+  "voice": {
+    "engine": "gemini",
+    "models": ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"],
+    "pairs": [
+      { "hayes": "Fenrir", "heesa": "Leda" },
+      { "hayes": "Puck", "heesa": "Autonoe" },
+      { "hayes": "Orus", "heesa": "Zephyr" }
+    ],
+    "edge": { "hayes": "ar-EG-ShakirNeural", "heesa": "ar-EG-SalmaNeural" },
+    "speed": 1.08
+  },
+  "video": { "fps": 30, "width": 1080, "height": 1920, "outroSec": 2.2 }
+}
