@@ -10,7 +10,7 @@
   "links": { "facebook": "https://www.facebook.com/tahyeesdotcom" },
   "voice": {
     "engine": "gemini",
-    "models": ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"],
+    "models": ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"],
     "_pairs": "A character always has the same voice: the first pair. The second is only a backup.",
     "pairs": [
       { "hayes": "Charon", "heesa": "Leda" },
