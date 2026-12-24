@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import { fetchGeminiContent } from "./env.mjs";
 import { diacritizeForEgyptianEdgeTTS, prepareTextForEgyptianTTS, shortenPauses } from "../generate-voiceover.mjs";
 
 const require = createRequire(import.meta.url);
@@ -156,6 +157,35 @@ export function spreadWords(text, startSec, endSec) {
   });
 }
 
+/**
+ * Gemini hears every line as its own clip, without the text, and says man or woman.
+ * Returns the numbers of the lines said by the wrong voice, or null when there is no usable answer.
+ */
+export async function wrongVoices(lines, pcm, times) {
+  const clip = (t) => pcm.subarray(Math.floor(t.startSec * SR) * 2, Math.floor(t.endSec * SR) * 2);
+  try {
+    const data = await fetchGeminiContent({
+      apiKey: process.env.GEMINI_API_KEY,
+      label: "Voice check",
+      timeoutMs: 60000,
+      body: {
+        contents: [{ role: "user", parts: [
+          ...times.flatMap((t, i) => [{ text: `Clip ${i + 1}:` }, { inlineData: { mimeType: "audio/wav", data: wav(clip(t)).toString("base64") } }]),
+          { text: `These are ${times.length} short clips of comedy acting by one man and one woman. For each clip say who speaks. Judge only the sound of the voice, not the words: a man may shout in a high voice. Use "both" if two people are heard. Answer only with JSON: {"clips":["man"|"woman"|"both", one per clip]}` },
+        ] }],
+        generationConfig: { temperature: 0, responseMimeType: "application/json" },
+      },
+    });
+    const clips = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, "")).clips;
+    if (!Array.isArray(clips) || clips.length !== lines.length || !clips.every((c) => /^(man|woman|both)$/.test(c))) throw new Error("answer does not fit the lines");
+    console.log(`   Voice check: ${lines.map((l, i) => `${l.who}=${clips[i]}`).join(" ")}`);
+    return clips.flatMap((c, i) => (c === (lines[i].who === "hayes" ? "man" : "woman") ? [] : [i + 1]));
+  } catch (err) {
+    console.warn(`⚠️  Voice check skipped (${String(err.message).slice(0, 200)}).`);
+    return null;
+  }
+}
+
 /* ---------- voices ---------- */
 
 /** How a line is said. Goes in speechMetadata.style, which the voice follows and never reads aloud. */
@@ -230,6 +260,9 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
             const found = alignLines(lines, pcm);
             if (!found) throw new Error("the voice has fewer pauses than lines");
             console.log(`   Voices ${voices.hayes} + ${voices.heesa} on ${model}; pitch ${found.voices ? `${Math.round(found.voices.low)}/${Math.round(found.voices.high)} Hz` : "one voice"}, speaker match ${Math.round(found.match * 100)}%`);
+            // One unsure line is let through; more means the voices were mixed up or the lines were cut wrong.
+            const wrong = await wrongVoices(lines, pcm, found.times);
+            if (wrong && wrong.length > 1) throw new Error(`wrong voice in lines ${wrong.join(", ")}`);
             return { pcm, times: found.times, engine: `gemini:${model}:${voices.hayes}+${voices.heesa}` };
           } catch (err) {
             const msg = String(err.message || "");
