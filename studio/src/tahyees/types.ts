@@ -12,6 +12,8 @@ export type TahyeesLine = {
   react?: Mood;
   emoji?: string;
   card?: { title: string; emoji: string } | null;
+  /** News desk: a stock clip on the screen instead of the emoji. */
+  clipFile?: string;
   startSec: number;
   endSec: number;
   words: TahyeesWord[];

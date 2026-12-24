@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { COVER_INTRO_FRAMES, DISPLAY_FONT, clamp } from "../NewsReel";
 import { SAFE, SafeZoneGuide } from "../safe";
 import { Character, type Who } from "./Character";
@@ -167,11 +167,16 @@ const Prop: React.FC<{ e: string; at: number; y: number; size?: number }> = ({ e
   return <div style={{ position: "absolute", left: 0, right: 0, top: y, textAlign: "center", opacity: pop.opacity, transform: `scale(${pop.scale}) rotate(${Math.sin(frame / 11) * 6}deg)` }}><Emoji e={e} size={size} /></div>;
 };
 
+const Clip: React.FC<{ file: string; at: number }> = ({ file, at }) => {
+  const { fps } = useVideoConfig();
+  return <Sequence from={Math.round(at * fps)}><OffthreadVideo muted src={staticFile(file)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></Sequence>;
+};
+
 const News: React.FC<View> = (v) => (
   <>
     {/* the screen behind the desk */}
-    <div style={{ ...box("#CDEFF7", 36), position: "absolute", left: 370, width: 340, top: 890, height: 300, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <Prop e={v.line.emoji || v.p.titleEmoji} at={v.line.startSec} y={48} size={160} />
+    <div style={{ ...box("#CDEFF7", 36), position: "absolute", left: 370, width: 340, top: 890, height: 300, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+      {v.line.clipFile ? <Clip file={v.line.clipFile} at={v.line.startSec} /> : <Prop e={v.line.emoji || v.p.titleEmoji} at={v.line.startSec} y={48} size={160} />}
     </div>
     <Actor who="hayes" line={v.line} t={v.t} x={SIDE_X.hayes - 30} y={900} width={390} />
     <Actor who="heesa" line={v.line} t={v.t} x={SIDE_X.heesa + 30} y={900} width={390} />

@@ -1,8 +1,9 @@
 /**
  * «تهييس دوت كوم» (owner 2026-12-24): one reel or one picture for the next segment in turn.
- *   node scripts/run-tahyees.mjs [--type=auto|<segment id>] [--topic="..."] [--samples] [--fresh] [--edge]
+ *   node scripts/run-tahyees.mjs [--type=auto|<segment id>] [--topic="..."] [--samples] [--fresh] [--edge] [--text]
  * The joke saved by hand in brands/tahyees-dotcom/saved-jokes.json goes out first (30, one per segment); after that
  * Gemini writes new ones, with the saved ones as its examples. --samples = the saved joke, whatever was published.
+ * --text = write the joke and stop (a cheap test: no voice, no picture, nothing recorded).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +14,8 @@ import { resolveBrand } from "./lib/brand.mjs";
 import { forbiddenIn } from "./lib/clean-comedy.mjs";
 import { fixLetters } from "./select-and-script.mjs";
 import { comedySounds, dialogueVoice } from "./lib/dialogue.mjs";
+import { fetchIdeas, ideasPrompt, pickIdeas } from "./lib/comedy-ideas.mjs";
+import { addClips } from "./lib/comedy-clips.mjs";
 
 const MOODS = ["happy", "shock", "angry", "smug", "sad", "think"];
 const POSES = ["idle", "wave", "point", "shrug", "hips", "cheer"];
@@ -53,7 +56,7 @@ const RULES = `
 const REEL_SHAPE = (seg) => `
 شكل كل حلقة (reel من 20 ل35 ثانية):
 {"topicKey":"الموضوع في 3-6 كلمات","title":"عنوان الغلاف من 2 ل5 كلمات يشد من غير ما يحرق القفلة","titleEmoji":"إيموجي واحد"${seg.things ? ',"chatNames":{"hayes":{"name":"اسم الحاجة الأولى","avatar":"إيموجي شكلها بالظبط"},"heesa":{"name":"اسم الحاجة التانية","avatar":"إيموجي شكلها بالظبط"}}' : ""},
-"lines":[{"who":"hayes|heesa","text":"...","mood":"${MOODS.join("|")}","pose":"${POSES.join("|")}","react":"وش التاني وهو بيسمع (نفس قيم mood)","emoji":"إيموجي واحد للحاجة اللي في الجملة أو فاضي"${seg.format === "list" ? ',"card":{"title":"اسم الكارت 1-3 كلمات","emoji":"إيموجي"} أو null' : ""}}],
+"lines":[{"who":"hayes|heesa","text":"...","mood":"${MOODS.join("|")}","pose":"${POSES.join("|")}","react":"وش التاني وهو بيسمع (نفس قيم mood)","emoji":"إيموجي واحد للحاجة اللي في الجملة أو فاضي"${seg.format === "news" ? ',"clip":"كلمة أو كلمتين بالإنجليزي لحيوان أو حاجة تتصور ورا المذيعين (cat, fridge, sofa)، أو فاضي. ممنوع أشخاص. في 3 جمل بالكتير"' : ""}${seg.format === "list" ? ',"card":{"title":"اسم الكارت 1-3 كلمات","emoji":"إيموجي"} أو null' : ""}}],
 "caption":"كابشن فيسبوك: سطر مضحك من نفس الموضوع، وبعده سؤال بسيط الناس ترد عليه","hashtags":["#...","#...","#..."]}
 - عدد الجمل من 6 ل9، وكل جملة من كلمة ل14 كلمة، ومجموع الكلام كله من 50 ل80 كلمة.
 - الجملة الأولى بتتقال والغلاف على الشاشة: قصيرة (لحد 10 كلمات) وبتدخل في الموقف على طول. ممنوع سلام أو «أهلًا بيكم».
@@ -136,13 +139,13 @@ export function normalise(seg, j) {
   o.sides = (j.sides || []).map((x) => ({ label: tidy(x.label), text: tidy(x.text), emoji: emojiOnly(x.emoji) || "🙂" }));
   o.lines = (j.lines || []).map((l) => ({
     who: l.who, text: tidy(l.text), mood: pick(l.mood, MOODS, "happy"), pose: pick(l.pose, POSES, "idle"), react: pick(l.react, MOODS, "happy"),
-    emoji: emojiOnly(l.emoji), card: seg.format === "list" && l.card?.title ? { title: tidy(l.card.title), emoji: emojiOnly(l.card.emoji) || "👀" } : null,
+    emoji: emojiOnly(l.emoji), clip: seg.format === "news" ? String(l.clip || "").slice(0, 40) : "", card: seg.format === "list" && l.card?.title ? { title: tidy(l.card.title), emoji: emojiOnly(l.card.emoji) || "👀" } : null,
   }));
   return o;
 }
 
 /** Four tries at the joke, then a stricter model picks the funniest one and sharpens it. */
-async function writeJoke(seg, seen, topic, examples) {
+async function writeJoke(seg, seen, topic, examples, ideas = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const shape = seg.kind === "reel" ? REEL_SHAPE(seg) : IMAGE_SHAPE(seg);
@@ -158,7 +161,7 @@ async function writeJoke(seg, seen, topic, examples) {
         label: `Jokes (${seg.id}) ${round}`,
         timeoutMs: 120000,
         body: {
-          contents: [{ parts: [{ text: `إنت كاتب كوميدي مصري شاطر جدًا.\n${about}\n\n${RULES}\n\n${shape}\n\n${taste}\n${topic ? `الموضوع المطلوب: ${topic}\n` : ""}${seen.length ? `مواضيع اتعملت قبل كده، ممنوع أي حاجة شبهها:\n- ${seen.join("\n- ")}\n` : ""}${notes}\nاكتب 4 محاولات مختلفة تمامًا في الموضوع والزاوية. رد بـJSON فقط: {"items":[...4...]}` }] }],
+          contents: [{ parts: [{ text: `إنت كاتب كوميدي مصري شاطر جدًا.\n${about}\n\n${RULES}\n\n${shape}\n\n${taste}\n${topic ? "" : ideasPrompt(ideas)}${topic ? `الموضوع المطلوب: ${topic}\n` : ""}${seen.length ? `مواضيع اتعملت قبل كده، ممنوع أي حاجة شبهها:\n- ${seen.join("\n- ")}\n` : ""}${notes}\nاكتب 4 محاولات مختلفة تمامًا في الموضوع والزاوية. رد بـJSON فقط: {"items":[...4...]}` }] }],
           generationConfig: { temperature: 1.1, responseMimeType: "application/json" },
         },
       })
@@ -179,7 +182,7 @@ async function writeJoke(seg, seen, topic, examples) {
           label: `Joke judge (${seg.id})`,
           timeoutMs: 120000,
           body: {
-            contents: [{ parts: [{ text: `إنت رئيس تحرير صفحة كوميديا مصرية وذوقك صعب.\n${about}\n\n${RULES}\n\n${taste}\nدي ${usable.length} محاولات:\n${JSON.stringify(usable)}\n\n1) ادي كل محاولة درجة من 10 على: هل تضحك مصري عادي بصوت؟ هل القفلة مفاجئة ومفهومة من أول مرة؟ هل العامية طبيعية؟\n2) اختار الأحسن وحسّنها: قفلة أقوى وأقصر، كلمة أدق، وشيل أي حشو، ومتقللش عدد الجمل عن 6. نفس شكل الـJSON بالظبط ونفس الحدود:\n${shape}\n3) safe تبقى false لو فيها أي حاجة من الممنوعات حتى بالتلميح.\nرد بـJSON فقط: {"scores":[...],"score":درجة النسخة النهائية,"safe":true,"best":{...}}` }] }],
+            contents: [{ parts: [{ text: `إنت رئيس تحرير صفحة كوميديا مصرية وذوقك صعب.\n${about}\n\n${RULES}\n\n${taste}\nدي ${usable.length} محاولات:\n${JSON.stringify(usable)}\n\n1) ادي كل محاولة درجة من 10 على: هل تضحك مصري عادي بصوت؟ هل القفلة مفاجئة ومفهومة من أول مرة؟ هل العامية طبيعية؟\n2) اختار الأحسن وحسّنها: قفلة أقوى وأقصر، كلمة أدق، وشيل أي حشو، ومتقللش عدد الجمل عن 6. نفس شكل الـJSON بالظبط ونفس الحدود (وسيب idea زي ما هي):\n${shape}\n3) safe تبقى false لو فيها أي حاجة من الممنوعات حتى بالتلميح، أو اسم شخص حقيقي، أو كلام ممكن يتفهم إنه خبر حقيقي.\nرد بـJSON فقط: {"scores":[...],"score":درجة النسخة النهائية,"safe":true,"best":{...}}` }] }],
             generationConfig: { temperature: 0.7, responseMimeType: "application/json" },
           },
         })
@@ -228,6 +231,7 @@ async function main() {
   const mine = saved[seg.id];
   const useSaved = mine && (flag("samples") || (!flag("fresh") && !arg("topic") && !(state.seen[seg.id] || []).includes(mine.topicKey)));
   let joke;
+  let usedIdea = "";
   if (useSaved) {
     console.log("   ✍️  The saved joke of this segment.");
     joke = normalise(seg, mine);
@@ -238,7 +242,18 @@ async function main() {
     const near = SEGMENTS.filter((s) => s.kind === seg.kind && s.id !== seg.id && saved[s.id]);
     const at = Number(process.env.GITHUB_RUN_NUMBER) || state.next;
     const examples = [mine, near[at % near.length] && saved[near[at % near.length].id], near[(at + 5) % near.length] && saved[near[(at + 5) % near.length].id]].filter(Boolean);
-    joke = await writeJoke(seg, [...(state.seen[seg.id] || []).slice(0, 80), ...others, ...examples.map((e) => e.topicKey)], arg("topic"), examples);
+    // Followers' ideas first, then odd news, trends and world days for the segments that live on them.
+    const fromPage = arg("topic") ? null : (readJson(path.join(ctx.baseDir, "audience-ideas.json"), {}).ideas || []).find((i) => [seg.id, "any"].includes(i.segment) && !(state.ideas || []).includes(i.idea));
+    const sources = readJson(path.join(ctx.baseDir, "idea-sources.json"), {});
+    const ideas = arg("topic") || fromPage || !sources.segments?.includes(seg.id) ? [] : pickIdeas(await fetchIdeas(sources, state.ideas), at);
+    if (fromPage) console.log(`   💬 From the page's own followers: ${fromPage.idea}`);
+    joke = await writeJoke(seg, [...(state.seen[seg.id] || []).slice(0, 80), ...others, ...examples.map((e) => e.topicKey)], arg("topic") || fromPage?.idea, examples, ideas);
+    usedIdea = fromPage?.idea || ideas[Number(joke.idea) - 1]?.text || "";
+    if (usedIdea && !fromPage) console.log(`   💡 Built on: ${usedIdea}`);
+  }
+  if (flag("text")) {
+    console.log(JSON.stringify({ ...joke, options: joke.options.length ? joke.options : undefined, sides: joke.sides.length ? joke.sides : undefined, lines: joke.lines.map((l) => `${l.who}: ${l.text}${l.clip ? ` [${l.clip}]` : ""}`) }, null, 1));
+    return;
   }
 
   const jobId = `${ctx.slug}-${seg.id}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
@@ -257,6 +272,7 @@ async function main() {
     const fps = 30;
     const outroSec = brand.video.outroSec;
     const total = talk.durationSec + 0.9 + outroSec;
+    if (seg.format === "news") await addClips(talk.lines, joke.lines.map((l) => l.clip), path.join(ROOT, "studio", "public", "media", "tahyees"), "media/tahyees");
     const audio = path.join(ROOT, "studio", "public", "audio", "tahyees");
     comedySounds(audio, total + 0.5);
     fs.copyFileSync(talk.audioPath, path.join(audio, "voiceover.wav"));
@@ -284,6 +300,7 @@ async function main() {
     // A segment asked for by hand does not move the turn.
     if (type === "auto") state.next = (state.next + 1) % SEGMENTS.length;
     state.seen[seg.id] = [joke.topicKey, ...(state.seen[seg.id] || []).filter((t) => t !== joke.topicKey)].slice(0, 200);
+    if (usedIdea) state.ideas = [usedIdea, ...(state.ideas || [])].slice(0, 200);
     state.lastRunAt = new Date().toISOString();
     writeJson(stateFile, state);
   }

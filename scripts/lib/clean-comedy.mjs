@@ -17,12 +17,17 @@ const LIST = new Map(Object.entries(WORDS).flatMap(([topic, w]) => w.split(" ").
 const FINE = new Set(["نبيع", "موتور", "جامعه", "لجنه", "عمره", "النار"].map(norm));
 
 /** First forbidden word of a text, or "". */
-export function forbiddenIn(text) {
+export const forbiddenIn = (text) => hits(text)[0] || "";
+/** Every forbidden topic a text touches (used on headlines, where a dog is only a dog). */
+export const forbiddenTopics = (text) => [...new Set(hits(text).map((h) => h.split(":")[0]))];
+
+function hits(text) {
+  const found = [];
   for (const raw of norm(text).split(/[^\p{L}]+/u)) {
     if (!raw || FINE.has(raw)) continue;
     const forms = [raw, raw.replace(/^[وفبلك](?=\p{L}{3})/u, ""), raw.replace(/^[وف]?(ال|بال|لل)(?=\p{L}{3})/u, "")];
-    for (const f of forms) if (LIST.has(f)) return `${LIST.get(f)}: ${raw}`;
+    for (const f of forms) if (LIST.has(f)) { found.push(`${LIST.get(f)}: ${raw}`); break; }
   }
-  if (/https?:|www\.|\.com|(?:\+?\d[\s-]?){8,}/i.test(text)) return "link or phone number";
-  return "";
+  if (/https?:|www\.|\.com|(?:\+?\d[\s-]?){8,}/i.test(text)) found.push("link or phone number");
+  return found;
 }
