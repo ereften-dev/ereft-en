@@ -224,13 +224,15 @@ async function findLines(lines, pcm) {
       body: {
         contents: [{ role: "user", parts: [
           ...pieces.flatMap((p, i) => [{ text: `Clip ${i + 1}:` }, { inlineData: { mimeType: "audio/wav", data: wav(pcm.subarray(at(p.startSec - 0.04), at(p.endSec + 0.06))).toString("base64") } }]),
-          { text: `Write down exactly what is said in each of these ${pieces.length} Egyptian Arabic clips, numbers in words. A clip can be a single word. Answer only with JSON: {"clips":["text of clip 1", ...]}` },
+          { text: `Write down exactly what is said in each of these ${pieces.length} Egyptian Arabic clips, numbers in words. A clip can be a single word. Answer only with JSON, one entry per clip number: {"1":"text of clip 1","2":"text of clip 2", ...}` },
         ] }],
         generationConfig: { temperature: 0, responseMimeType: "application/json" },
       },
     });
-    heard = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, "")).clips.map(String);
-    if (heard.length !== pieces.length) throw new Error("answer does not fit the clips");
+    const answer = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, ""));
+    heard = pieces.map((_, i) => String(answer[i + 1] ?? ""));
+    const empty = heard.filter((t) => !t).length;
+    if (empty > pieces.length * 0.3) throw new Error(`${empty} of ${pieces.length} clips without text: ${JSON.stringify(answer).slice(0, 300)}`);
   } catch (err) {
     console.warn(`⚠️  Clip check skipped (${String(err.message).slice(0, 200)}). Lines cut by their pauses.`);
     const found = alignLines(lines, pcm);
@@ -246,15 +248,8 @@ async function findLines(lines, pcm) {
 
 /* ---------- voices ---------- */
 
-/** How a line is said. Goes in speechMetadata.style, which the voice follows and never reads aloud. */
-const STYLE = {
-  happy: "cheerful and lively, Egyptian comedy sketch",
-  shock: "shocked and exaggerated, Egyptian comedy sketch",
-  angry: "comically annoyed, Egyptian comedy sketch",
-  smug: "dry, deadpan and very confident, Egyptian comedy sketch",
-  sad: "comically sad and dramatic, Egyptian comedy sketch",
-  think: "curious and suspicious, Egyptian comedy sketch",
-};
+/** How a line is said (speechMetadata.style, never read aloud). Short: a long style changes the voice itself (Google's guide, 2026-12-24). */
+const STYLE = { happy: "cheerful", shock: "shocked", angry: "annoyed", smug: "deadpan", sad: "sad", think: "curious" };
 
 /** All lines of one character in one call with one voice: with two voices in one call Gemini mixed them up (2026-12-24). */
 async function geminiLines(lines, voice, model, outputDir) {
@@ -291,6 +286,33 @@ function level(clips) {
   }
   const gain = Math.min(3300 / Math.sqrt(sum / n || 1), 30000 / peak);
   return clips.map((c) => { const o = Buffer.alloc(c.length & ~1); for (let i = 0; i < o.length; i += 2) o.writeInt16LE(Math.round(c.readInt16LE(i) * gain), i); return o; });
+}
+
+/** Middle pitch of a character over all his lines, in Hz. */
+function middlePitch(clips) {
+  const v = clips.flatMap((c) => analyse(c).pitch).filter(Boolean).sort((a, b) => a - b);
+  return v.length > 20 ? v[v.length >> 1] : 0;
+}
+
+/** Higher (factor > 1) or lower voice at the same speed. */
+function shift(clips, factor, outputDir) {
+  if (Math.abs(factor - 1) < 0.02) return clips;
+  const file = path.join(outputDir, "voice-shift.wav");
+  const out = clips.map((c) => { fs.writeFileSync(file, wav(c)); return decode(file, `asetrate=${Math.round(SR * factor)},aresample=${SR},atempo=${(1 / factor).toFixed(4)}`); });
+  fs.rmSync(file, { force: true });
+  return out;
+}
+
+/** Heesa must sound clearly higher than Hayes: when acting brings the two close, her voice goes up and his a little down. */
+export function apart(hayes, heesa, outputDir) {
+  const a = middlePitch(hayes), b = middlePitch(heesa);
+  if (!a || !b) return { hayes, heesa };
+  const missing = 1.45 / (b / a);
+  const up = missing > 1 ? Math.min(1.26, missing ** 0.7) : 1;
+  const down = missing > 1 ? Math.max(0.9, 1 / missing ** 0.3) : 1;
+  const out = { hayes: shift(hayes, down, outputDir), heesa: shift(heesa, up, outputDir) };
+  console.log(`   Pitch hayes ${Math.round(a)} Hz, heesa ${Math.round(b)} Hz → ${Math.round(middlePitch(out.hayes))} / ${Math.round(middlePitch(out.heesa))} Hz`);
+  return out;
 }
 
 /** The lines one after the other with a short pause: every start time is exact. */
@@ -361,6 +383,10 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
         if (!said[who]) break;
       }
       if (cast.every((who) => said[who])) {
+        if (cast.length === 2) {
+          const both = apart(said.hayes.clips, said.heesa.clips, outputDir);
+          for (const who of cast) said[who].clips = both[who];
+        }
         const next = Object.fromEntries(cast.map((who) => [who, 0]));
         return { ...join(lines.map((l) => said[l.who].clips[next[l.who]++])), engine: `gemini:${cast.map((who) => said[who].name).join("+")}` };
       }

@@ -11,9 +11,9 @@
   "voice": {
     "engine": "gemini",
     "models": ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview"],
+    "_pairs": "A character always has the same voice: the first pair. The second is only a backup.",
     "pairs": [
-      { "hayes": "Fenrir", "heesa": "Leda" },
-      { "hayes": "Puck", "heesa": "Autonoe" },
+      { "hayes": "Charon", "heesa": "Leda" },
       { "hayes": "Orus", "heesa": "Zephyr" }
     ],
     "edge": { "hayes": "ar-EG-ShakirNeural", "heesa": "ar-EG-SalmaNeural" },

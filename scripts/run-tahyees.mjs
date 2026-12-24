@@ -253,10 +253,7 @@ async function main() {
     remotion(["still", "src/index.ts", "TahyeesPost", path.join(out, "post-4x5.png"), `--props=${propsFile}`]);
   } else {
     const voice = brand.voice;
-    // The pairs of voices take turns, so the page does not sound the same all day.
-    const turn = Number(process.env.GITHUB_RUN_NUMBER) || state.next;
-    const pairs = voice.pairs.map((_, i) => voice.pairs[(turn + i) % voice.pairs.length]);
-    const talk = await dialogueVoice(joke.lines, { ...voice, pairs, edgeOnly: flag("edge") }, out);
+    const talk = await dialogueVoice(joke.lines, { ...voice, edgeOnly: flag("edge") }, out);
     const fps = 30;
     const outroSec = brand.video.outroSec;
     const total = talk.durationSec + 0.9 + outroSec;
