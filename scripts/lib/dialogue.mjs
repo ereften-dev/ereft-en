@@ -1,6 +1,6 @@
 /**
- * Two-voice dialogues for «تهييس دوت كوم»: one Gemini TTS call per video (the free daily limit counts calls),
- * then the start of every line is found in the sound itself, so the right character moves his mouth.
+ * Two-voice dialogues for «تهييس دوت كوم»: one Gemini TTS call per character (the free daily limit counts calls),
+ * then the lines are found by their pauses, checked, and put in order, so voice and mouth always fit.
  * Backup: Edge TTS, one call per line with a man's and a woman's voice.
  */
 import fs from "node:fs";
@@ -12,7 +12,6 @@ import { diacritizeForEgyptianEdgeTTS, prepareTextForEgyptianTTS, shortenPauses 
 
 const require = createRequire(import.meta.url);
 const SR = 24000;
-const SPEAKER = { hayes: "Hayes", heesa: "Heesa" };
 
 function wav(pcm) {
   const h = Buffer.alloc(44);
@@ -157,33 +156,92 @@ export function spreadWords(text, startSec, endSec) {
   });
 }
 
-/**
- * Gemini hears every line as its own clip, without the text, and says man or woman.
- * Returns the numbers of the lines said by the wrong voice, or null when there is no usable answer.
- */
-export async function wrongVoices(lines, pcm, times) {
-  const clip = (t) => pcm.subarray(Math.floor(t.startSec * SR) * 2, Math.floor(t.endSec * SR) * 2);
+const plain = (t) => t.normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640\u0653-\u0655]/g, "").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^\p{L}]/gu, "");
+
+/** 0-1: how much of the letters (in pairs) two texts share. */
+export function sameWords(a, b) {
+  const pairs = (t) => { const p = plain(t); return Array.from({ length: Math.max(0, p.length - 1) }, (_, i) => p.slice(i, i + 2)); };
+  const A = pairs(a), B = pairs(b), size = A.length + B.length;
+  let same = 0;
+  for (const p of A) { const i = B.indexOf(p); if (i >= 0) { same++; B.splice(i, 1); } }
+  return size ? (2 * same) / size : 1;
+}
+
+/** The recording cut at every pause: [{ startSec, endSec }]. Crumbs under 0.14 s go to the nearer neighbour. */
+function piecesOf(pcm) {
+  const { loud } = analyse(pcm);
+  const out = [];
+  for (let i = 0; i < loud.length; ) {
+    if (loud[i] < 0.012) { i++; continue; }
+    let e = i, q = 0;
+    while (e + q < loud.length && q < 8) if (loud[e + q] < 0.012) q++; else { e += q + 1; q = 0; }
+    out.push({ startSec: i * WIN, endSec: e * WIN });
+    i = e + q;
+  }
+  for (let i = 0; i < out.length && out.length > 1; ) {
+    if (out[i].endSec - out[i].startSec >= 0.14) { i++; continue; }
+    const before = i ? out[i].startSec - out[i - 1].endSec : Infinity;
+    const after = i < out.length - 1 ? out[i + 1].startSec - out[i].endSec : Infinity;
+    const k = before <= after ? i - 1 : i;
+    out.splice(k, 2, { startSec: out[k].startSec, endSec: out[k + 1].endSec });
+    i = Math.max(0, k);
+  }
+  return out;
+}
+
+/** Which pieces belong to which line, by the words heard in them. Returns [{ startSec, endSec, score }] or null. */
+export function groupPieces(lines, pieces, heard) {
+  const N = lines.length, M = pieces.length;
+  if (M < N) return null;
+  const best = Array.from({ length: N + 1 }, () => new Float64Array(M + 1).fill(-Infinity));
+  const from = Array.from({ length: N + 1 }, () => new Int32Array(M + 1));
+  const score = (i, k, j) => { const t = heard.slice(k, j).join(" "); return Math.max(sameWords(lines[i].text, t), sameWords(lines[i].say || lines[i].text, t)); };
+  best[0][0] = 0;
+  for (let i = 1; i <= N; i++) for (let j = i; j <= M - (N - i); j++) for (let k = i - 1; k < j; k++) {
+    if (best[i - 1][k] === -Infinity) continue;
+    const v = best[i - 1][k] + score(i - 1, k, j);
+    if (v > best[i][j]) { best[i][j] = v; from[i][j] = k; }
+  }
+  const out = [];
+  for (let i = N, j = M; i > 0; i--) {
+    const k = from[i][j];
+    out.unshift({ startSec: pieces[k].startSec, endSec: pieces[j - 1].endSec, score: score(i - 1, k, j) });
+    j = k;
+  }
+  return out;
+}
+
+/** Gemini writes down what it hears in every piece (it is not told the text), so the cut follows the words. */
+async function findLines(lines, pcm) {
+  const pieces = piecesOf(pcm);
+  if (pieces.length < lines.length) throw new Error("the voice has fewer pauses than lines");
+  const at = (sec) => Math.max(0, Math.min(pcm.length, Math.round(sec * SR) * 2));
+  let heard;
   try {
     const data = await fetchGeminiContent({
       apiKey: process.env.GEMINI_API_KEY,
-      label: "Voice check",
-      timeoutMs: 60000,
+      label: "Clip check",
       body: {
         contents: [{ role: "user", parts: [
-          ...times.flatMap((t, i) => [{ text: `Clip ${i + 1}:` }, { inlineData: { mimeType: "audio/wav", data: wav(clip(t)).toString("base64") } }]),
-          { text: `These are ${times.length} short clips of comedy acting by one man and one woman. For each clip say who speaks. Judge only the sound of the voice, not the words: a man may shout in a high voice. Use "both" if two people are heard. Answer only with JSON: {"clips":["man"|"woman"|"both", one per clip]}` },
+          ...pieces.flatMap((p, i) => [{ text: `Clip ${i + 1}:` }, { inlineData: { mimeType: "audio/wav", data: wav(pcm.subarray(at(p.startSec - 0.04), at(p.endSec + 0.06))).toString("base64") } }]),
+          { text: `Write down exactly what is said in each of these ${pieces.length} Egyptian Arabic clips, numbers in words. A clip can be a single word. Answer only with JSON: {"clips":["text of clip 1", ...]}` },
         ] }],
         generationConfig: { temperature: 0, responseMimeType: "application/json" },
       },
     });
-    const clips = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, "")).clips;
-    if (!Array.isArray(clips) || clips.length !== lines.length || !clips.every((c) => /^(man|woman|both)$/.test(c))) throw new Error("answer does not fit the lines");
-    console.log(`   Voice check: ${lines.map((l, i) => `${l.who}=${clips[i]}`).join(" ")}`);
-    return clips.flatMap((c, i) => (c === (lines[i].who === "hayes" ? "man" : "woman") ? [] : [i + 1]));
+    heard = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, "")).clips.map(String);
+    if (heard.length !== pieces.length) throw new Error("answer does not fit the clips");
   } catch (err) {
-    console.warn(`⚠️  Voice check skipped (${String(err.message).slice(0, 200)}).`);
-    return null;
+    console.warn(`⚠️  Clip check skipped (${String(err.message).slice(0, 200)}). Lines cut by their pauses.`);
+    const found = alignLines(lines, pcm);
+    if (!found) throw new Error("the voice has fewer pauses than lines");
+    return found.times;
   }
+  const times = groupPieces(lines, pieces, heard);
+  console.log(`   Heard as written: ${times.map((t) => `${Math.round(t.score * 100)}%`).join(" ")} (${pieces.length} pieces)`);
+  const wrong = times.flatMap((t, i) => (t.score < 0.5 ? [i + 1] : []));
+  if (wrong.length) throw new Error(`lines not heard as written: ${wrong.join(", ")} | ${heard.join(" / ")}`);
+  return times;
 }
 
 /* ---------- voices ---------- */
@@ -198,37 +256,54 @@ const STYLE = {
   think: "curious and suspicious, Egyptian comedy sketch",
 };
 
-async function geminiDialogue(lines, voices, model, outputDir) {
-  const labels = /-3\.1-|-2\.5-/.test(model); // the older voices read the speaker from the text itself
-  const single = new Set(lines.map((l) => l.who)).size === 1;
-  const prebuilt = (who) => ({ prebuiltVoiceConfig: { voiceName: voices[who] } });
+/** All lines of one character in one call with one voice: with two voices in one call Gemini mixed them up (2026-12-24). */
+async function geminiLines(lines, voice, model, outputDir) {
+  const styled = /-3\.8-/.test(model); // only these take a style per line
+  const text = (l) => prepareTextForEgyptianTTS(l.say || l.text);
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal: AbortSignal.timeout(180000),
     body: JSON.stringify({
-      // The 3.8 voices want one part per line with its speaker (2026-12-24: "must specify speech_metadata.speaker").
-      contents: [{ role: "user", parts: labels && !single ? [{ text: lines.map((l) => `${SPEAKER[l.who]}: ${prepareTextForEgyptianTTS(l.say || l.text)}`).join("\n") }] : lines.map((l) => ({ text: prepareTextForEgyptianTTS(l.say || l.text), ...(labels ? {} : { speechMetadata: { ...(single ? {} : { speaker: SPEAKER[l.who] }), style: STYLE[l.mood] || STYLE.happy } }) })) }],
-      generationConfig: {
-        responseModalities: ["AUDIO"],
-        speechConfig: single
-          ? { voiceConfig: prebuilt(lines[0].who) }
-          : { multiSpeakerVoiceConfig: { speakerVoiceConfigs: Object.keys(SPEAKER).map((who) => ({ speaker: SPEAKER[who], voiceConfig: prebuilt(who) })) } },
-      },
+      contents: [{ role: "user", parts: styled ? lines.map((l) => ({ text: text(l), speechMetadata: { style: STYLE[l.mood] || STYLE.happy } })) : [{ text: lines.map(text).join("\n\n") }] }],
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
     }),
   });
   if (!res.ok) throw new Error(`Gemini TTS ${res.status}: ${(await res.text()).slice(0, 1500)}`);
   const part = (await res.json())?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
   if (!part) throw new Error("Gemini TTS returned no audio.");
   const sound = Buffer.from(part.inlineData.data, "base64");
-  const mime = part.inlineData.mimeType || "L16";
-  if (/pcm|L16/i.test(mime) && sound.toString("ascii", 0, 4) !== "RIFF") return sound;
-  // Two voices come back as a whole WAV file, not as raw sound (2026-12-24).
-  const file = path.join(outputDir, "voice-answer");
+  if (/pcm|L16/i.test(part.inlineData.mimeType || "L16") && sound.toString("ascii", 0, 4) !== "RIFF") return sound;
+  const file = path.join(outputDir, "voice-answer"); // some answers are a whole WAV file
   fs.writeFileSync(file, sound);
   const pcm = decode(file);
   fs.rmSync(file, { force: true });
   return pcm;
+}
+
+/** Both characters equally loud (speech at about -20 dB), never clipped. */
+function level(clips) {
+  let sum = 0, n = 0, peak = 1;
+  for (const c of clips) for (let i = 0; i + 1 < c.length; i += 2) {
+    const v = Math.abs(c.readInt16LE(i));
+    if (v > 330) { sum += v * v; n++; }
+    if (v > peak) peak = v;
+  }
+  const gain = Math.min(3300 / Math.sqrt(sum / n || 1), 30000 / peak);
+  return clips.map((c) => { const o = Buffer.alloc(c.length & ~1); for (let i = 0; i < o.length; i += 2) o.writeInt16LE(Math.round(c.readInt16LE(i) * gain), i); return o; });
+}
+
+/** The lines one after the other with a short pause: every start time is exact. */
+function join(clips, gapSec = 0.26) {
+  const gap = Buffer.alloc(Math.round(SR * gapSec) * 2);
+  const parts = [], times = [];
+  let at = 0;
+  for (const c of clips) {
+    times.push({ startSec: at, endSec: at + c.length / 2 / SR });
+    parts.push(c, gap);
+    at += (c.length + gap.length) / 2 / SR;
+  }
+  return { pcm: Buffer.concat(parts), times };
 }
 
 async function edgeLine(text, voice, file) {
@@ -241,56 +316,65 @@ async function edgeLine(text, voice, file) {
   return decode(file, "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse");
 }
 
+const MAX_TTS_CALLS = 5; // per video: the free daily limit is small
+
 /** Returns { pcm, times, engine }. */
 export async function speakDialogue(lines, voiceCfg, outputDir) {
   fs.mkdirSync(outputDir, { recursive: true });
   const speed = Number(voiceCfg.speed || 1.08);
+  const cast = [...new Set(lines.map((l) => l.who))];
   const usedUp = new Set();
+  let calls = 0;
+
+  const character = async (own, voice) => {
+    for (const model of voiceCfg.models) {
+      for (let tryNo = 1; tryNo <= 2 && !usedUp.has(model) && calls < MAX_TTS_CALLS; tryNo++) {
+        try {
+          calls++;
+          const rawFile = path.join(outputDir, "voice-raw.wav");
+          fs.writeFileSync(rawFile, wav(await geminiLines(own, voice, model, outputDir)));
+          const pcm = decode(rawFile, `atempo=${speed}`);
+          fs.rmSync(rawFile, { force: true });
+          const found = await findLines(own, pcm);
+          const at = (sec) => Math.max(0, Math.min(pcm.length, Math.round(sec * SR) * 2));
+          const clips = found.map((t) => shortenPauses(pcm.subarray(at(t.startSec - 0.04), at(t.endSec + 0.06)), SR, { maxPauseSec: 0.45, keepPauseSec: 0.3 }));
+          console.log(`   Voice ${voice} on ${model}: ${own.length} lines`);
+          return { clips: level(clips), name: `${model}:${voice}` };
+        } catch (err) {
+          const msg = String(err.message || "");
+          const daily = /PerDay/.test(msg);
+          if (daily) usedUp.add(model);
+          console.warn(`⚠️  ${voice} on ${model}: ${daily ? "daily free limit used up" : msg.replace(/\s+/g, " ").slice(0, 300)}`);
+          if (!daily && /\b429\b|\b50[03]\b/.test(msg) && tryNo === 1) await new Promise((r) => setTimeout(r, 35000));
+          else break;
+        }
+      }
+    }
+    return null;
+  };
+
   if (process.env.GEMINI_API_KEY && !voiceCfg.edgeOnly) {
     for (const voices of voiceCfg.pairs) {
-      for (const model of voiceCfg.models) {
-        if (usedUp.has(model)) continue;
-        for (let tryNo = 1; tryNo <= 2; tryNo++) {
-          try {
-            const raw = shortenPauses(await geminiDialogue(lines, voices, model, outputDir), SR, { maxPauseSec: 0.55, keepPauseSec: 0.4 });
-            const rawFile = path.join(outputDir, "voice-raw.wav");
-            fs.writeFileSync(rawFile, wav(raw));
-            const pcm = decode(rawFile, `atempo=${speed}`);
-            fs.rmSync(rawFile, { force: true });
-            const found = alignLines(lines, pcm);
-            if (!found) throw new Error("the voice has fewer pauses than lines");
-            console.log(`   Voices ${voices.hayes} + ${voices.heesa} on ${model}; pitch ${found.voices ? `${Math.round(found.voices.low)}/${Math.round(found.voices.high)} Hz` : "one voice"}, speaker match ${Math.round(found.match * 100)}%`);
-            // One unsure line is let through; more means the voices were mixed up or the lines were cut wrong.
-            const wrong = await wrongVoices(lines, pcm, found.times);
-            if (wrong && wrong.length > 1) throw new Error(`wrong voice in lines ${wrong.join(", ")}`);
-            return { pcm, times: found.times, engine: `gemini:${model}:${voices.hayes}+${voices.heesa}` };
-          } catch (err) {
-            const msg = String(err.message || "");
-            const daily = /PerDay/.test(msg);
-            if (daily) usedUp.add(model);
-            console.warn(`⚠️  ${voices.hayes}+${voices.heesa} on ${model}: ${daily ? "daily free limit used up" : msg.replace(/\s+/g, " ").slice(0, 300)}`);
-            if (!daily && /\b429\b|\b50[03]\b/.test(msg) && tryNo === 1) await new Promise((r) => setTimeout(r, 35000));
-            else break;
-          }
-        }
+      const said = {};
+      for (const who of cast) {
+        said[who] = await character(lines.filter((l) => l.who === who), voices[who]);
+        if (!said[who]) break;
+      }
+      if (cast.every((who) => said[who])) {
+        const next = Object.fromEntries(cast.map((who) => [who, 0]));
+        return { ...join(lines.map((l) => said[l.who].clips[next[l.who]++])), engine: `gemini:${cast.map((who) => said[who].name).join("+")}` };
       }
     }
     console.warn("⚠️  No Gemini voice worked. Using Edge TTS.");
   }
-  const gap = Buffer.alloc(Math.round(SR * 0.28) * 2);
-  const parts = [];
-  const times = [];
-  let at = 0;
+  const clips = [];
   for (const [i, l] of lines.entries()) {
     const file = path.join(outputDir, `edge-${i}.mp3`);
     const text = await diacritizeForEgyptianEdgeTTS(prepareTextForEgyptianTTS(l.say || l.text));
-    const pcm = await edgeLine(text, voiceCfg.edge[l.who], file);
+    clips.push(await edgeLine(text, voiceCfg.edge[l.who], file));
     fs.rmSync(file, { force: true });
-    times.push({ startSec: at, endSec: at + pcm.length / 2 / SR });
-    parts.push(pcm, gap);
-    at += (pcm.length + gap.length) / 2 / SR;
   }
-  return { pcm: Buffer.concat(parts), times, engine: "edge" };
+  return { ...join(clips, 0.28), engine: "edge" };
 }
 
 export async function dialogueVoice(lines, voiceCfg, outputDir) {
