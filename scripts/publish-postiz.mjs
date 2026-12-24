@@ -181,18 +181,22 @@ export function cairoNow(now = new Date()) {
   return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) % 24 };
 }
 
-export function youtubeSkipReason(posts, cfg = {}, now = new Date(), { isBreaking = false } = {}) {
+/**
+ * Long 16:9 videos (owner 2026-12-24) are posted even when maxPer24h is used up, and are not counted in it;
+ * minGapMinutes still holds, so they may be scheduled a little later.
+ */
+export function youtubeSkipReason(posts, cfg = {}, now = new Date(), { isBreaking = false, isLongForm = false } = {}) {
   const cap = Number(cfg.maxPer24h ?? cfg.dailyCap ?? 8);
   const startHour = Number(cfg.startHourCairo ?? 0);
   if (cairoNow(now).hour < startHour) return `before ${startHour}:00 Cairo`;
   const since = now.getTime() - 24 * 3600 * 1000;
   const recent = (posts || [])
     .filter((p) => (p.integration?.providerIdentifier || "").toLowerCase() === "youtube" && p.state !== "ERROR" && !p.deletedAt)
-    .map((p) => ({ t: new Date(p.publishDate).getTime(), manual: isManualPost(p) }))
+    .map((p) => ({ t: new Date(p.publishDate).getTime(), uncounted: isManualPost(p) || postSettings(p).longForm === true }))
     .filter(({ t }) => t >= since && t <= now.getTime() + 3600 * 1000);
   const times = recent.map(({ t }) => t);
-  const used = recent.filter(({ manual }) => !manual).length;
-  if (used >= cap) return `${used}/${cap} YouTube videos in the last 24 hours already`;
+  const used = recent.filter(({ uncounted }) => !uncounted).length;
+  if (used >= cap && !isLongForm) return `${used}/${cap} YouTube videos in the last 24 hours already`;
   const minGap = Number(cfg.minGapMinutes ?? 0);
   if (minGap > 0 && times.length && !isBreaking) {
     const ago = Math.max(0, Math.round((now.getTime() - Math.max(...times)) / 60000));
@@ -513,7 +517,7 @@ async function main() {
         if (routing[provider]) channelSkip[provider] = channelSkipReason(recentPosts, provider, routing[provider], now, { isBreaking, segment });
       }
       if (routing.youtube) {
-        youtubeSkip = youtubeSkipReason(recentPosts, routing.youtube, now, { isBreaking });
+        youtubeSkip = youtubeSkipReason(recentPosts, routing.youtube, now, { isBreaking, isLongForm });
       }
       if (routing.facebook) {
         facebookSkip = facebookSkipReason(recentPosts, routing.facebook, now, { kind: "post" });
@@ -607,7 +611,11 @@ async function main() {
             providerId === "threads" && copyBundle.threadsParts?.length
               ? copyBundle.threadsParts.map((content, i) => ({ content: String(content).slice(0, 495), image: i === 0 ? [mediaItem] : [] }))
               : [{ content: formatCaptionForProvider(integ.identifier, copyBundle, segment, routing.extraHashtags || []), image: [mediaItem] }],
-          settings: { ...buildProviderSettings(integ.identifier, copyBundle, thumbObj), ...(manualRun ? { manualRun: true } : {}) },
+          settings: {
+            ...buildProviderSettings(integ.identifier, copyBundle, thumbObj),
+            ...(manualRun ? { manualRun: true } : {}),
+            ...(isLongForm && providerId === "youtube" ? { longForm: true } : {}), // not counted in youtube.maxPer24h
+          },
         };
       }),
     };
