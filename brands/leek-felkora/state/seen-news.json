@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:rss-masrawy-sport:https://www.masrawy.com/sports/sports_news/details/2026/12/24/3098529/%D9%81%D9%8A-%D8%A8%D9%8A%D8%A7%D9%86-%D8%B1%D8%B3%D9%85%D9%8A-%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%84%D9%83-%D9%",
     "rss:rss-france24-sport:4eb0ccee-ff3e-11f1-bf87-3f700838b722",
     "rss:rss-rt-sport:https://rtarabic.com/sport/1867044-%D8%B3%D9%85%D9%88%D8%AD%D8%A9-%D9%8A%D9%88%D9%82%D9%81-%D8%B3%D9%84%D8%B3%D9%84%D8%A9-%D8%A7%D9%86%D8%AA%D8%B5%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A8%D9",
     "rss:rss-shorouk-sport:https://www.shorouknews.com/news/view.aspx?cdate=23122026&id=b56e8830-3114-49b1-a5c4-8b9fc092133a",
@@ -41,6 +42,7 @@
     "rss:rss-skynews-sport:6-1912286"
   ],
   "recentHeadlines": [
+    "الزمالك يوجه 5 مطالب لاتحاد الكرة بعد أزمة التحكيم",
     "رونالدو يقود النصر للتتويج بالسوبر السعودي",
     "سموحة يتعادل مع بيراميدز ويوقف سلسلة انتصاراته",
     "الزمالك يفوز على طلائع الجيش بهدف في الدوري",
@@ -81,5 +83,5 @@
     "الترجي يحقق فوزاً مثيراً بسبعة أهداف أمام بترو أتلتيكو",
     "الهلال يوقف انتصارات بيراميدز بهدف لمثله بدوري أبطال إفريقيا"
   ],
-  "lastRunAt": "2026-12-24T08:58:54.056Z"
+  "lastRunAt": "2026-12-24T10:58:58.682Z"
 }
