@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import { fetchGeminiContent } from "./env.mjs";
 import { diacritizeForEgyptianEdgeTTS, prepareTextForEgyptianTTS, shortenPauses } from "../generate-voiceover.mjs";
 
 const require = createRequire(import.meta.url);
@@ -81,9 +82,10 @@ export function voiceSplit(pitch) {
 
 /**
  * Start and end of every line. A line can only start after a pause; the choice of pauses is the one where the lengths
- * fit the letters best and the voice (low = hayes, high = heesa) fits the speaker of the line.
+ * fit the letters best and the voice (low = hayes, high = heesa) fits the speaker of the line. An actor who shouts
+ * gets a higher voice, so when `heard` (starts heard by hearLines) is there it counts more than the pitch.
  */
-export function alignLines(lines, pcm) {
+export function alignLines(lines, pcm, heard = null) {
   const { loud, pitch } = analyse(pcm);
   const total = loud.length;
   const quiet = loud.map((l) => l < 0.012);
@@ -122,7 +124,8 @@ export function alignLines(lines, pcm) {
         const len = Math.max(1, b - a);
         let c = Math.log(len / want) ** 2 * 2;
         const lo = low[b] - low[a], hi = high[b] - high[a];
-        if (lo + hi > 4) c += ((lines[i - 1].who === "hayes" ? hi : lo) / (lo + hi)) * 5;
+        if (lo + hi > 4) c += ((lines[i - 1].who === "hayes" ? hi : lo) / (lo + hi)) * (heard ? 1.5 : 5);
+        if (heard) c += Math.min(4, ((a * WIN - heard[i - 1]) / 0.6) ** 2 * 0.6);
         // A longer pause is more likely the change of a line.
         if (j < M - 1) c -= Math.min(0.4, (cuts[j].start - cuts[j].end) * WIN) * 0.8;
         if (cost[i - 1][k] + c < cost[i][j]) { cost[i][j] = cost[i - 1][k] + c; from[i][j] = k; }
@@ -156,6 +159,32 @@ export function spreadWords(text, startSec, endSec) {
     t += d;
     return r;
   });
+}
+
+/** Gemini listens to the recording and says when each line starts (about half a second exact). null = no usable answer. */
+export async function hearLines(lines, pcm) {
+  const seconds = pcm.length / 2 / SR;
+  try {
+    const data = await fetchGeminiContent({
+      apiKey: process.env.GEMINI_API_KEY,
+      label: "Line times",
+      timeoutMs: 60000,
+      body: {
+        contents: [{ parts: [
+          { inlineData: { mimeType: "audio/wav", data: wav(pcm).toString("base64") } },
+          { text: `This recording is ${seconds.toFixed(1)} seconds long. These ${lines.length} lines are said in it, in this order:\n${lines.map((l, i) => `${i + 1}. ${l.text}`).join("\n")}\nWhen does the first word of each line start? Answer only with JSON: {"starts":[seconds with one decimal, one number per line]}` },
+        ] }],
+        generationConfig: { temperature: 0, responseMimeType: "application/json" },
+      },
+    });
+    const starts = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, "")).starts.map(Number);
+    const fine = starts.length === lines.length && starts.every((s, i) => s >= 0 && s < seconds && (i === 0 || s > starts[i - 1]));
+    if (!fine) console.warn(`⚠️  Line times not usable: ${JSON.stringify(starts)}`);
+    return fine ? starts : null;
+  } catch (err) {
+    console.warn(`⚠️  Line times skipped (${err.message}).`);
+    return null;
+  }
 }
 
 /* ---------- voices ---------- */
@@ -229,10 +258,13 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
             fs.writeFileSync(rawFile, wav(raw));
             const pcm = decode(rawFile, `atempo=${speed}`);
             fs.rmSync(rawFile, { force: true });
-            const found = alignLines(lines, pcm);
+            const heard = await hearLines(lines, pcm);
+            const found = alignLines(lines, pcm, heard);
             if (!found) throw new Error("the voice has fewer pauses than lines");
-            // Read with one voice, or a line went to the wrong speaker: not used.
-            if (found.match < 0.7) throw new Error(`the voices do not fit the speakers (${Math.round(found.match * 100)}%)`);
+            const show = (a) => a.map((s) => s.toFixed(1)).join(" ");
+            console.log(`   Line starts: heard ${heard ? show(heard) : "-"} | by pitch ${show((alignLines(lines, pcm)?.times || []).map((t) => t.startSec))} | used ${show(found.times.map((t) => t.startSec))}`);
+            // Clearly the wrong speakers. Acting moves the pitch, so good readings came out at 60-75% (2026-12-24).
+            if (found.match < 0.5) throw new Error(`the voices do not fit the speakers (${Math.round(found.match * 100)}%)`);
             console.log(`   Voices ${voices.hayes} + ${voices.heesa} on ${model}; pitch ${found.voices ? `${Math.round(found.voices.low)}/${Math.round(found.voices.high)} Hz` : "one voice"}, speaker match ${Math.round(found.match * 100)}%`);
             return { pcm, times: found.times, engine: `gemini:${model}:${voices.hayes}+${voices.heesa}` };
           } catch (err) {

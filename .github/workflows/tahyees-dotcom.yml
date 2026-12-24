@@ -153,6 +153,8 @@ jobs:
             outputs/tahyees-dotcom-*/reel-9x16.mp4
             outputs/tahyees-dotcom-*/post-4x5.png
             outputs/tahyees-dotcom-*/cover.png
+            outputs/tahyees-dotcom-*/voiceover.wav
+            outputs/tahyees-dotcom-*/props.json
             outputs/tahyees-dotcom-*/social-copy.md
             outputs/tahyees-dotcom-*/social-copy.json
           retention-days: 2
