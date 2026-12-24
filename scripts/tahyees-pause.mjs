@@ -13,12 +13,18 @@ import { officialMourning, sadHeadlines } from "./lib/comedy-ideas.mjs";
 export async function pauseReason(list, ask) {
   if (!list.length) return "";
   try {
-    const v = await ask(list);
-    if (v.pause !== true) return "";
-    // The model has to show the headline it means, and the headline has to be there.
-    const h = list[Number(v.headline) - 1];
-    if (h && ["official_mourning", "disaster", "national_figure"].includes(v.why)) return `${v.why}: ${h.title}`;
-    console.warn("⚠️  The model said pause without a real headline; using the plain rule.");
+    let left = list;
+    for (let round = 0; round < 3; round++) {
+      const v = await ask(left);
+      if (v.pause !== true) return "";
+      // The model has to show the headline it means, and the headline has to be there.
+      const h = left[Number(v.headline) - 1];
+      if (!h || !["official_mourning", "disaster", "national_figure"].includes(v.why)) break;
+      // A funeral, a tribute or an anniversary is not the death itself: ask again without that headline.
+      if (v.why !== "national_figure" || (h.ageDays <= 1.5 && !/(عزاء|جناز|ذكرى|حفل|يغني|فيديو|تكريم|يكرم)/.test(h.title))) return `${v.why}: ${h.title}`;
+      left = left.filter((x) => x !== h);
+    }
+    console.warn("⚠️  The model said pause without a headline that proves it; using the plain rule.");
   } catch (err) {
     console.warn(`⚠️  Mourning check by the model failed (${err.message}); using the plain rule.`);
   }
@@ -36,6 +42,7 @@ const ask = async (list) => {
 ${list.map((h, i) => `${i + 1}. (${Math.round(h.ageDays * 24)} ساعة) ${h.title}`).join("\n")}
 
 هل الهزار النهارده هيبان قلة ذوق في مصر؟ pause تبقى true في الحالات دي بس:
+ابدأ بالكوارث الأول وبعدها الباقي:
 - official_mourning: حداد رسمي معلن في مصر وشغال النهارده.
 - disaster: حادثة أو كارثة جوه مصر في آخر 24 ساعة فيها 10 وفيات أو أكتر.
 - national_figure: وفاة شخصية مصر كلها زعلانة عليها، والوفاة نفسها (مش العزاء ولا الذكرى) في آخر 36 ساعة.

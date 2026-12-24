@@ -172,6 +172,7 @@ async function writeJoke(seg, seen, topic, examples, ideas = []) {
       if (why) console.log(`   ✂️  "${j.topicKey}": ${why}`);
       return !why;
     });
+    if (ideas.length) console.log(`   💡 Tried: ${usable.map((j) => `${j.topicKey} ← ${ideas[Number(j.idea) - 1]?.text || "own idea"}`).join(" | ")}`);
     if (!usable.length) { notes = "المحاولات اللي فاتت اترفضت بسبب الطول أو كلمة ممنوعة. التزم بالحدود بالحرف.\n"; continue; }
     let best = usable[0];
     try {

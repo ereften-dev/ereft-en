@@ -8,14 +8,14 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fetchWithTimeout } from "./env.mjs";
 
-const NOT_US = /\b(person|people|man|men|woman|women|boys?|girls?|child\w*|kids?|bab(y|ies)|portrait|faces?|selfie|model|crowd|famil(y|ies)|couple|hands?|bride|wedding|soldier|police|army|war|gun|weapon\w*|blood|dead|church|mosque|temple|cross|jesus|christmas|santa|flag|protest|hospital|doctor|beer|wine|alcohol|cocktail|cigarette|smoking|bikini|sexy|pig|pork|logo)\b/i;
+const NOT_US = /\b(person|people|man|men|woman|women|boys?|girls?|child\w*|kids?|bab(y|ies)|portrait|faces?|selfie|model|crowd|famil(y|ies)|couple|hands?|bride|wedding|soldier|police|army|war|gun|weapon\w*|blood|dead|church|mosque|temple|cross|jesus|christmas|santa|flag|protest|hospital|doctor|beer|wine|alcohol|cocktail|cigarette|smoking|bikini|sexy|pig|pork|logo|halloween|ghosts?|spooky|scary|horror|skulls?|skeletons?|zombies?|witch|pumpkins?|cemetery|grave|corona|virus|3d|render(ed|ing)?|ai generated)\b/i;
 
-/** A clip is right only when its own tags say it shows the thing that was asked for. */
+/** A clip is right only when the thing asked for is one of its first three tags (2026-12-25: "fridge" brought a Halloween ghost). */
 export function clipFits(hit, query) {
   const tags = String(hit.tags || "").toLowerCase();
   const nouns = String(query).toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-  const has = (w) => new RegExp(`\\b${w.replace(/s$/, "")}(s|es)?\\b`).test(tags);
-  return nouns.length > 0 && has(nouns[0]) && !NOT_US.test(tags) && !NOT_US.test(query);
+  const main = tags.split(",").slice(0, 3).join(",");
+  return nouns.length > 0 && nouns.every((w) => new RegExp(`\\b${w.replace(/s$/, "")}(s|es)?\\b`).test(main)) && !NOT_US.test(tags) && !NOT_US.test(query);
 }
 
 /** Puts clip-<n>.mp4 in `dir` for up to `max` lines and sets line.clipFile on them. */
