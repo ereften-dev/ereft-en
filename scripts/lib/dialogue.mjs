@@ -170,7 +170,8 @@ const STYLE = {
   think: "curious and suspicious, Egyptian comedy sketch",
 };
 
-async function geminiDialogue(lines, voices, model) {
+async function geminiDialogue(lines, voices, model, outputDir) {
+  const labels = /-3\.1-|-2\.5-/.test(model); // the older voices read the speaker from the text itself
   const single = new Set(lines.map((l) => l.who)).size === 1;
   const prebuilt = (who) => ({ prebuiltVoiceConfig: { voiceName: voices[who] } });
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`, {
@@ -179,7 +180,7 @@ async function geminiDialogue(lines, voices, model) {
     signal: AbortSignal.timeout(180000),
     body: JSON.stringify({
       // The 3.8 voices want one part per line with its speaker (2026-12-24: "must specify speech_metadata.speaker").
-      contents: [{ role: "user", parts: lines.map((l) => ({ text: prepareTextForEgyptianTTS(l.say || l.text), speechMetadata: { ...(single ? {} : { speaker: SPEAKER[l.who] }), style: STYLE[l.mood] || STYLE.happy } })) }],
+      contents: [{ role: "user", parts: labels && !single ? [{ text: lines.map((l) => `${SPEAKER[l.who]}: ${prepareTextForEgyptianTTS(l.say || l.text)}`).join("\n") }] : lines.map((l) => ({ text: prepareTextForEgyptianTTS(l.say || l.text), ...(labels ? {} : { speechMetadata: { ...(single ? {} : { speaker: SPEAKER[l.who] }), style: STYLE[l.mood] || STYLE.happy } }) })) }],
       generationConfig: {
         responseModalities: ["AUDIO"],
         speechConfig: single
@@ -191,8 +192,15 @@ async function geminiDialogue(lines, voices, model) {
   if (!res.ok) throw new Error(`Gemini TTS ${res.status}: ${(await res.text()).slice(0, 1500)}`);
   const part = (await res.json())?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
   if (!part) throw new Error("Gemini TTS returned no audio.");
-  if (!/pcm|L16/i.test(part.inlineData.mimeType || "L16")) throw new Error(`unexpected audio ${part.inlineData.mimeType}`);
-  return Buffer.from(part.inlineData.data, "base64");
+  const sound = Buffer.from(part.inlineData.data, "base64");
+  const mime = part.inlineData.mimeType || "L16";
+  if (/pcm|L16/i.test(mime) && sound.toString("ascii", 0, 4) !== "RIFF") return sound;
+  // Two voices come back as a whole WAV file, not as raw sound (2026-12-24).
+  const file = path.join(outputDir, "voice-answer");
+  fs.writeFileSync(file, sound);
+  const pcm = decode(file);
+  fs.rmSync(file, { force: true });
+  return pcm;
 }
 
 async function edgeLine(text, voice, file) {
@@ -216,7 +224,7 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
         if (usedUp.has(model)) continue;
         for (let tryNo = 1; tryNo <= 2; tryNo++) {
           try {
-            const raw = shortenPauses(await geminiDialogue(lines, voices, model), SR, { maxPauseSec: 0.55, keepPauseSec: 0.4 });
+            const raw = shortenPauses(await geminiDialogue(lines, voices, model, outputDir), SR, { maxPauseSec: 0.55, keepPauseSec: 0.4 });
             const rawFile = path.join(outputDir, "voice-raw.wav");
             fs.writeFileSync(rawFile, wav(raw));
             const pcm = decode(rawFile, `atempo=${speed}`);
