@@ -211,39 +211,55 @@ export function groupPieces(lines, pieces, heard) {
   return out;
 }
 
-/** Gemini writes down what it hears in every piece (it is not told the text), so the cut follows the words. */
+/** Gemini writes down what it hears in every clip; it is not told the text. */
+async function hear(pcm, clips, model) {
+  const at = (sec) => Math.max(0, Math.min(pcm.length, Math.round(sec * SR) * 2));
+  const data = await fetchGeminiContent({
+    apiKey: process.env.GEMINI_API_KEY,
+    ...(model ? { model } : {}),
+    label: "Clip check",
+    body: {
+      contents: [{ role: "user", parts: [
+        ...clips.flatMap((p, i) => [{ text: `Clip ${i + 1}:` }, { inlineData: { mimeType: "audio/wav", data: wav(pcm.subarray(at(p.startSec - 0.04), at(p.endSec + 0.06))).toString("base64") } }]),
+        { text: `Write down exactly what is said in each of these ${clips.length} Egyptian Arabic clips, numbers in words. A clip can be a single word. Answer only with JSON, one entry per clip number: {"1":"text of clip 1","2":"text of clip 2", ...}` },
+      ] }],
+      generationConfig: { temperature: 0, responseMimeType: "application/json" },
+    },
+  });
+  const answer = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, ""));
+  const heard = clips.map((_, i) => String(answer[i + 1] ?? ""));
+  const empty = heard.filter((t) => !t).length;
+  if (empty > clips.length * 0.3) throw new Error(`${empty} of ${clips.length} clips without text: ${JSON.stringify(answer).slice(0, 300)}`);
+  return heard;
+}
+
+/** Where every line is, cut by the words heard. */
 async function findLines(lines, pcm) {
   const pieces = piecesOf(pcm);
   if (pieces.length < lines.length) throw new Error("the voice has fewer pauses than lines");
-  const at = (sec) => Math.max(0, Math.min(pcm.length, Math.round(sec * SR) * 2));
+  const byPause = alignLines(lines, pcm)?.times;
   let heard;
   try {
-    const data = await fetchGeminiContent({
-      apiKey: process.env.GEMINI_API_KEY,
-      label: "Clip check",
-      body: {
-        contents: [{ role: "user", parts: [
-          ...pieces.flatMap((p, i) => [{ text: `Clip ${i + 1}:` }, { inlineData: { mimeType: "audio/wav", data: wav(pcm.subarray(at(p.startSec - 0.04), at(p.endSec + 0.06))).toString("base64") } }]),
-          { text: `Write down exactly what is said in each of these ${pieces.length} Egyptian Arabic clips, numbers in words. A clip can be a single word. Answer only with JSON, one entry per clip number: {"1":"text of clip 1","2":"text of clip 2", ...}` },
-        ] }],
-        generationConfig: { temperature: 0, responseMimeType: "application/json" },
-      },
-    });
-    const answer = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, ""));
-    heard = pieces.map((_, i) => String(answer[i + 1] ?? ""));
-    const empty = heard.filter((t) => !t).length;
-    if (empty > pieces.length * 0.3) throw new Error(`${empty} of ${pieces.length} clips without text: ${JSON.stringify(answer).slice(0, 300)}`);
+    heard = await hear(pcm, pieces);
   } catch (err) {
     console.warn(`⚠️  Clip check skipped (${String(err.message).slice(0, 200)}). Lines cut by their pauses.`);
-    const found = alignLines(lines, pcm);
-    if (!found) throw new Error("the voice has fewer pauses than lines");
-    return found.times;
+    if (!byPause) throw new Error("the voice has fewer pauses than lines");
+    return byPause;
   }
   const times = groupPieces(lines, pieces, heard);
   console.log(`   Heard as written: ${times.map((t) => `${Math.round(t.score * 100)}%`).join(" ")} (${pieces.length} pieces)`);
   const wrong = times.flatMap((t, i) => (t.score < 0.5 ? [i + 1] : []));
-  if (wrong.length) throw new Error(`lines not heard as written: ${wrong.join(", ")} | ${heard.join(" / ")}`);
-  return times;
+  if (!wrong.length) return times;
+  // The listener sometimes puts the right words under the wrong clip number, and three good recordings were thrown
+  // away for it (2026-12-25). So the lines are cut by their pauses and another model hears each whole line.
+  if (byPause) {
+    const again = await hear(pcm, byPause, "gemini-3.8-flash").catch(() => null);
+    const scores = again?.map((t, i) => Math.max(sameWords(lines[i].text, t), sameWords(lines[i].say || lines[i].text, t)));
+    if (scores) console.log(`   Second listening, whole lines: ${scores.map((x) => `${Math.round(x * 100)}%`).join(" ")}`);
+    // Stricter than above: a cut by pauses can be a word or two off.
+    if (scores?.every((x) => x >= 0.75)) return byPause;
+  }
+  throw new Error(`lines not heard as written: ${wrong.join(", ")} | ${heard.join(" / ")}`);
 }
 
 /* ---------- voices ---------- */

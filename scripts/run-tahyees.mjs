@@ -183,20 +183,22 @@ async function writeJoke(seg, seen, topic, examples, ideas = []) {
           label: `Joke judge (${seg.id})`,
           timeoutMs: 120000,
           body: {
-            contents: [{ parts: [{ text: `إنت رئيس تحرير صفحة كوميديا مصرية وذوقك صعب.\n${about}\n\n${RULES}\n\n${taste}\nدي ${usable.length} محاولات:\n${JSON.stringify(usable)}\n\n1) ادي كل محاولة درجة من 10 على: هل تضحك مصري عادي بصوت؟ هل القفلة مفاجئة ومفهومة من أول مرة؟ هل العامية طبيعية؟\n2) اختار الأحسن وحسّنها: قفلة أقوى وأقصر، كلمة أدق، وشيل أي حشو، ومتقللش عدد الجمل عن 6. نفس شكل الـJSON بالظبط ونفس الحدود (وسيب idea زي ما هي):\n${shape}\n3) safe تبقى false لو فيها أي حاجة من الممنوعات حتى بالتلميح، أو اسم شخص حقيقي، أو كلام ممكن يتفهم إنه خبر حقيقي.\nرد بـJSON فقط: {"scores":[...],"score":درجة النسخة النهائية,"safe":true,"best":{...}}` }] }],
+            contents: [{ parts: [{ text: `إنت رئيس تحرير صفحة كوميديا مصرية وذوقك صعب.\n${about}\n\n${RULES}\n\n${taste}\nدي ${usable.length} محاولات:\n${JSON.stringify(usable)}\n\n1) ادي كل محاولة درجة من 10 على: هل تضحك مصري عادي بصوت؟ هل القفلة مفاجئة ومفهومة من أول مرة؟ هل العامية طبيعية؟\n2) اختار الأحسن وحسّنها: قفلة أقوى وأقصر، كلمة أدق، وشيل أي حشو، ومتقللش عدد الجمل عن 6. نفس شكل الـJSON بالظبط ونفس الحدود (وسيب idea زي ما هي):\n${shape}\n3) safe تبقى false لو فيها أي حاجة من الممنوعات حتى بالتلميح، أو اسم شخص حقيقي، أو كلام ممكن يتفهم إنه خبر حقيقي.\nرد بـJSON فقط: {"scores":[درجة كل محاولة، أرقام بس],"picked":رقم المحاولة اللي اخترتها (من 1),"score":درجة النسخة النهائية,"safe":true,"best":{...}}` }] }],
             generationConfig: { temperature: 0.7, responseMimeType: "application/json" },
           },
         })
       );
-      console.log(`   ⚖️  scores ${JSON.stringify(verdict.scores)} → ${verdict.score}, safe ${verdict.safe}`);
-      const polished = normalise(seg, verdict.best || {});
+      const scores = (verdict.scores || []).map((s) => Number(s?.score ?? s) || 0);
+      const top = usable[Number(verdict.picked) - 1] || usable[Math.max(0, scores.indexOf(Math.max(0, ...scores)))];
+      console.log(`   ⚖️  scores ${JSON.stringify(scores)} → ${verdict.score}, safe ${verdict.safe}`);
+      const polished = normalise(seg, { ...(verdict.best || {}), idea: top.idea });
       const why = problemWith(seg, polished);
       if (why) console.log(`   ✂️  polished version not used: ${why}`);
       const good = verdict.safe !== false && Number(verdict.score) >= 8;
       if (!good && round < 4) { notes = "المحاولات اللي فاتت كانت باردة. عايز مواقف أدق وقفلة مفاجئة أكتر.\n"; continue; }
       if (verdict.safe === false) throw new Error("not safe");
       if (!why) best = polished;
-      else best = usable[Math.max(0, (verdict.scores || []).indexOf(Math.max(...(verdict.scores || [0]))))] || best;
+      else best = top;
     } catch (err) {
       // Nothing is published that the second check has not seen.
       if (round < 4) { console.warn(`⚠️  Judge: ${err.message}; trying again.`); continue; }

@@ -19,6 +19,8 @@ export async function pauseReason(list, ask) {
       if (v.pause !== true) return "";
       // The model has to show the headline it means, and the headline has to be there.
       const h = left[Number(v.headline) - 1];
+      // Only what happened in Egypt or to an Egyptian: a Hollywood actor once closed the page (2026-12-25).
+      if (h && v.egypt === false) { left = left.filter((x) => x !== h); continue; }
       if (!h || !["official_mourning", "disaster", "national_figure"].includes(v.why)) break;
       // A funeral, a tribute or an anniversary is not the death itself: ask again without that headline.
       if (v.why !== "national_figure" || (h.ageDays <= 1.5 && !/(عزاء|جناز|ذكرى|حفل|يغني|فيديو|تكريم|يكرم)/.test(h.title))) return `${v.why}: ${h.title}`;
@@ -45,9 +47,9 @@ ${list.map((h, i) => `${i + 1}. (${Math.round(h.ageDays * 24)} ساعة) ${h.tit
 ابدأ بالكوارث الأول وبعدها الباقي:
 - official_mourning: حداد رسمي معلن في مصر وشغال النهارده.
 - disaster: حادثة أو كارثة جوه مصر في آخر 24 ساعة فيها 10 وفيات أو أكتر.
-- national_figure: وفاة شخصية مصر كلها زعلانة عليها، والوفاة نفسها (مش العزاء ولا الذكرى) في آخر 36 ساعة.
+- national_figure: وفاة شخصية مصرية (مش أجنبي ولا من بلد تاني) مصر كلها زعلانة عليها، والوفاة نفسها (مش العزاء ولا الذكرى) في آخر 36 ساعة.
 حوادث بره مصر، وحادثة عربية عادية، ودقيقة حداد في ماتش، والسياسة: كل ده false.
-رد بـJSON فقط: {"pause":false,"why":"official_mourning|disaster|national_figure|none","headline":رقم العنوان اللي بيثبت ده أو 0}` }] }],
+رد بـJSON فقط: {"pause":false,"why":"official_mourning|disaster|national_figure|none","egypt":true لو الحدث جوه مصر أو الشخص مصري وإلا false,"headline":رقم العنوان اللي بيثبت ده أو 0}` }] }],
       generationConfig: { temperature: 0, responseMimeType: "application/json" },
     },
   });

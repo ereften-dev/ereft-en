@@ -37,9 +37,9 @@ export async function addClips(lines, clips, dir, publicPrefix, max = 3) {
       const file = await fetchWithTimeout(hit.videos.small?.url || hit.videos.tiny.url, {}, 30000);
       if (!file.ok) throw new Error(`download HTTP ${file.status}`);
       fs.writeFileSync(raw, Buffer.from(await file.arrayBuffer()));
-      // Exactly as long as its line, so it never stops moving.
+      // Exactly as long as its line, so it never stops moving. Its first second is often a fade from black.
       const sec = Math.max(1, (lines[i + 1]?.startSec ?? lines[i].endSec + 1.5) - lines[i].startSec + 0.3);
-      execFileSync("ffmpeg", ["-y", "-stream_loop", "-1", "-i", raw, "-t", sec.toFixed(2), "-an", "-vf", "scale=680:600:force_original_aspect_ratio=increase,crop=680:600", "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", path.join(dir, `clip-${i}.mp4`)], { stdio: "ignore" });
+      execFileSync("ffmpeg", ["-y", "-stream_loop", "-1", ...(hit.duration > 4 ? ["-ss", "1"] : []), "-i", raw, "-t", sec.toFixed(2), "-an", "-vf", "scale=680:600:force_original_aspect_ratio=increase,crop=680:600", "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", path.join(dir, `clip-${i}.mp4`)], { stdio: "ignore" });
       lines[i].clipFile = `${publicPrefix}/clip-${i}.mp4`;
       n++;
       console.log(`   🎞️  Line ${i + 1}: Pixabay "${q}" (id ${hit.id}, tags ${hit.tags})`);
