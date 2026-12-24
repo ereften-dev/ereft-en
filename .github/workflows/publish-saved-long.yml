@@ -1,0 +1,92 @@
+name: Publish a saved long video (YouTube only)
+
+# Manual only (owner 2026-12-24): long videos that never reached YouTube because of our daily limits.
+# The videos are still in our Postiz; brands/<brand>/saved-long/<name>.json has the links and the text.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Which saved video"
+        required: true
+        type: choice
+        options:
+          - tech-3alhady/v0
+          - tech-3alhady/cursor
+          - estesmar-3alhady/gold-funds
+          - estesmar-3alhady/emergency-fund
+      publish_mode:
+        description: "none = prepare only, draft = Postiz draft, now = live"
+        required: true
+        default: "none"
+        type: choice
+        options:
+          - none
+          - draft
+          - now
+      publish_at:
+        description: "With mode now: Cairo time to go out, like 2026-12-25 14:45 (empty = at once)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VIDEO: ${{ inputs.video }}
+      PUBLISH_MODE: ${{ inputs.publish_mode }}
+      PUBLISH_AT: ${{ inputs.publish_at }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepare the video
+        run: |
+          DIR="brands/${VIDEO%%/*}/saved-long"
+          FILE="$DIR/${VIDEO##*/}.json"
+          OUT=outputs/saved-long
+          mkdir -p "$OUT"
+          jq '{title, caption, description: .caption, hashtags}' "$FILE" > "$OUT/social-copy.json"
+          curl -fsS --retry 3 --max-time 600 -o "$OUT/source.mp4" "$(jq -r .video "$FILE")"
+          curl -fsS --retry 3 --max-time 120 -o "$OUT/thumbnail-16x9.png" "$(jq -r .thumbnail "$FILE")"
+          if [ "$(jq -r '.cover.image // ""' "$FILE")" != "" ]; then
+            command -v ffmpeg > /dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+            read -r IMG X Y FROM TO < <(jq -r '.cover | "\(.image) \(.x) \(.y) \(.from) \(.to)"' "$FILE")
+            ffmpeg -v error -y -i "$OUT/source.mp4" -i "$DIR/$IMG" \
+              -filter_complex "[0:v][1:v]overlay=${X}:${Y}:enable='between(t,${FROM},${TO})'[v]" \
+              -map "[v]" -map 0:a -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a copy -movflags +faststart "$OUT/video-16x9.mp4"
+            rm "$OUT/source.mp4"
+          else
+            mv "$OUT/source.mp4" "$OUT/video-16x9.mp4"
+          fi
+          ls -la "$OUT"
+      - name: Keep a copy to check
+        if: inputs.publish_mode == 'none'
+        uses: actions/upload-artifact@v4
+        with:
+          name: saved-long-check-${{ github.run_number }}
+          path: outputs/saved-long
+          retention-days: 2
+      - name: Publish on YouTube with Postiz
+        if: inputs.publish_mode != 'none'
+        env:
+          POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
+          POSTIZ_API_KEY: ${{ startsWith(inputs.video, 'tech-3alhady/') && secrets.POSTIZ_API_KEY_TECH_3ALHADY || secrets.POSTIZ_API_KEY_ESTESMAR_3ALHADY }}
+          POSTIZ_MANUAL_RUN: "true"
+          POSTIZ_ONLY_CHANNEL: youtube
+          YOUTUBE_PRIVACY: public
+        run: |
+          export POSTIZ_MODE="$PUBLISH_MODE"
+          if [ "$PUBLISH_MODE" = "now" ] && [ -n "$PUBLISH_AT" ]; then
+            MIN=$(( ($(TZ=Africa/Cairo date -d "$PUBLISH_AT" +%s) - $(date +%s)) / 60 ))
+            if [ "$MIN" -lt 5 ]; then echo "publish_at is in the past or too close: $PUBLISH_AT"; exit 1; fi
+            export POSTIZ_MODE=schedule POSTIZ_DELAY_MINUTES="$MIN"
+          fi
+          node scripts/publish-postiz.mjs outputs/saved-long --brand="${VIDEO%%/*}"
