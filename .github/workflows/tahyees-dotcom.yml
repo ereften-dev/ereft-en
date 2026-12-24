@@ -55,11 +55,15 @@ on:
         required: false
         default: ""
         type: string
-      saved_sample:
-        description: "Use the saved joke of this segment (brands/tahyees-dotcom/samples.json)"
+      joke:
+        description: "auto = the saved joke if it was not published yet, else a new one; saved; new"
         required: false
-        default: false
-        type: boolean
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - saved
+          - new
       publish_mode:
         description: "Postiz publishing mode (none = make it only)"
         required: true
@@ -123,11 +127,12 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           SEGMENT: ${{ inputs.segment || 'auto' }}
           TOPIC: ${{ inputs.topic }}
-          SAVED: ${{ inputs.saved_sample }}
+          JOKE: ${{ inputs.joke }}
         run: |
           ARGS=("--type=$SEGMENT" "--concurrency=4")
           if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
-          if [ "$SAVED" = "true" ]; then ARGS+=("--samples"); fi
+          if [ "$JOKE" = "saved" ]; then ARGS+=("--samples"); fi
+          if [ "$JOKE" = "new" ]; then ARGS+=("--fresh"); fi
           node scripts/run-tahyees.mjs "${ARGS[@]}"
 
       - name: Publish to Postiz (Tahyees Dotcom organization only)

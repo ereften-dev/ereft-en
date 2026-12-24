@@ -160,8 +160,17 @@ export function spreadWords(text, startSec, endSec) {
 
 /* ---------- voices ---------- */
 
+/** How a line is said. Goes in speechMetadata.style, which the voice follows and never reads aloud. */
+const STYLE = {
+  happy: "cheerful and lively, Egyptian comedy sketch",
+  shock: "shocked and exaggerated, Egyptian comedy sketch",
+  angry: "comically annoyed, Egyptian comedy sketch",
+  smug: "dry, deadpan and very confident, Egyptian comedy sketch",
+  sad: "comically sad and dramatic, Egyptian comedy sketch",
+  think: "curious and suspicious, Egyptian comedy sketch",
+};
+
 async function geminiDialogue(lines, voices, model) {
-  const spoken = lines.map((l) => `${SPEAKER[l.who]}: ${prepareTextForEgyptianTTS(l.say || l.text)}`).join("\n");
   const single = new Set(lines.map((l) => l.who)).size === 1;
   const prebuilt = (who) => ({ prebuiltVoiceConfig: { voiceName: voices[who] } });
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`, {
@@ -169,7 +178,8 @@ async function geminiDialogue(lines, voices, model) {
     headers: { "Content-Type": "application/json" },
     signal: AbortSignal.timeout(180000),
     body: JSON.stringify({
-      contents: [{ parts: [{ text: single ? spoken.replace(/^\w+: /gm, "") : spoken }] }],
+      // The 3.8 voices want one part per line with its speaker (2026-12-24: "must specify speech_metadata.speaker").
+      contents: [{ role: "user", parts: lines.map((l) => ({ text: prepareTextForEgyptianTTS(l.say || l.text), speechMetadata: { ...(single ? {} : { speaker: SPEAKER[l.who] }), style: STYLE[l.mood] || STYLE.happy } })) }],
       generationConfig: {
         responseModalities: ["AUDIO"],
         speechConfig: single
@@ -221,7 +231,7 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
             const msg = String(err.message || "");
             const daily = /PerDay/.test(msg);
             if (daily) usedUp.add(model);
-            console.warn(`⚠️  ${voices.hayes}+${voices.heesa} on ${model}: ${daily ? "daily free limit used up" : msg.slice(0, 200)}`);
+            console.warn(`⚠️  ${voices.hayes}+${voices.heesa} on ${model}: ${daily ? "daily free limit used up" : msg.replace(/\s+/g, " ").slice(0, 300)}`);
             if (!daily && /\b429\b|\b50[03]\b/.test(msg) && tryNo === 1) await new Promise((r) => setTimeout(r, 35000));
             else break;
           }

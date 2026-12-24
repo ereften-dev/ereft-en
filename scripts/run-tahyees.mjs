@@ -1,7 +1,8 @@
 /**
  * «تهييس دوت كوم» (owner 2026-12-24): one reel or one picture for the next segment in turn.
- *   node scripts/run-tahyees.mjs [--type=auto|<segment id>] [--topic="..."] [--samples] [--script=file.json] [--edge]
- * --samples  uses nothing from the network but the voice: the joke comes from brands/tahyees-dotcom/samples.json
+ *   node scripts/run-tahyees.mjs [--type=auto|<segment id>] [--topic="..."] [--samples] [--fresh] [--edge]
+ * The joke saved by hand in brands/tahyees-dotcom/saved-jokes.json goes out first (30, one per segment); after that
+ * Gemini writes new ones, with the saved ones as its examples. --samples = the saved joke, whatever was published.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +33,11 @@ const tidy = (s) => fixLetters(s).replace(/\s+/g, " ").replace(/\.{2,}/g, "…")
 const emojiOnly = (s) => (/\p{Extended_Pictographic}/u.test(String(s || "")) && !/[\p{L}]/u.test(String(s)) ? String(s).trim() : "");
 
 const RULES = `
+إزاي تتبني النكتة:
+- ابدأ بموقف واحد بس، والحلقة كلها تفضل جواه. كل جملة رد مباشر على اللي قبلها، ولو شلت جملة الموضوع يتأثر.
+- التصعيد: كل رد يعقّد الموقف أكتر من اللي قبله، والقفلة تقلب المعنى: كلمة أو جملة قصيرة تخلي المتفرج يعيد يفهم اللي فات.
+- واحد فيهم بيتكلم بجد جدًا في حاجة تافهة. اللي بيضحك هو الجدية، مش الكلام المضحك.
+- ممنوع وصف عام أو معلومة أو نصيحة أو جمل ملهاش علاقة ببعض. ممنوع كلام زي «حيلة نفسية جهنمية» و«الخطوة الأولى للخراب»: ده تعليق مش نكتة.
 أسلوب الكتابة:
 - عامية مصرية قاهرية طبيعية جدًا زي ما الصحاب بيتكلموا، من غير فصحى (إلا لو الفقرة محتاجة نبرة رسمية عشان النكتة) ومن غير كلام مترجم من إنجليزي.
 - النكتة من تفصيلة محددة كلنا عشناها، مش من كلام عام. «ساب كوباية فيها رشفة شاي في التلاجة» أحسن من «بيعمل حاجات غريبة».
@@ -136,20 +142,23 @@ export function normalise(seg, j) {
 }
 
 /** Four tries at the joke, then a stricter model picks the funniest one and sharpens it. */
-async function writeJoke(seg, seen, topic) {
+async function writeJoke(seg, seen, topic, examples) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const shape = seg.kind === "reel" ? REEL_SHAPE(seg) : IMAGE_SHAPE(seg);
   const about = `فقرة «${seg.label}» في صفحة «تهييس دوت كوم»، صفحة كوميديا مصرية أبطالها هايص وهيصة.\nالفكرة: ${seg.idea}\nالطريقة: ${seg.how}\nمثال للطعم المطلوب بس (ممنوع تكرره أو تعدّله): ${seg.sample}`;
+  const taste = examples.length ? `دي أمثلة كاملة من صفحتنا للمستوى المطلوب. اتعلم منها الطريقة والإيقاع وطول الجمل، وممنوع تكرر مواضيعها أو جملها:\n${examples.map((e) => JSON.stringify(e)).join("\n")}\n` : "";
   let notes = "";
   for (let round = 1; round <= 4; round++) {
     const list = answer(
       await fetchGeminiContent({
         apiKey,
+        model: process.env.JOKE_MODEL || "gemini-3.8-flash",
+        fallbackModels: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite-preview"],
         label: `Jokes (${seg.id}) ${round}`,
         timeoutMs: 120000,
         body: {
-          contents: [{ parts: [{ text: `إنت كاتب كوميدي مصري شاطر جدًا.\n${about}\n\n${RULES}\n\n${shape}\n\n${topic ? `الموضوع المطلوب: ${topic}\n` : ""}${seen.length ? `مواضيع اتعملت قبل كده، ممنوع أي حاجة شبهها:\n- ${seen.join("\n- ")}\n` : ""}${notes}\nاكتب 4 محاولات مختلفة تمامًا في الموضوع والزاوية. رد بـJSON فقط: {"items":[...4...]}` }] }],
+          contents: [{ parts: [{ text: `إنت كاتب كوميدي مصري شاطر جدًا.\n${about}\n\n${RULES}\n\n${shape}\n\n${taste}\n${topic ? `الموضوع المطلوب: ${topic}\n` : ""}${seen.length ? `مواضيع اتعملت قبل كده، ممنوع أي حاجة شبهها:\n- ${seen.join("\n- ")}\n` : ""}${notes}\nاكتب 4 محاولات مختلفة تمامًا في الموضوع والزاوية. رد بـJSON فقط: {"items":[...4...]}` }] }],
           generationConfig: { temperature: 1.1, responseMimeType: "application/json" },
         },
       })
@@ -170,7 +179,7 @@ async function writeJoke(seg, seen, topic) {
           label: `Joke judge (${seg.id})`,
           timeoutMs: 120000,
           body: {
-            contents: [{ parts: [{ text: `إنت رئيس تحرير صفحة كوميديا مصرية وذوقك صعب.\n${about}\n\n${RULES}\n\nدي ${usable.length} محاولات:\n${JSON.stringify(usable)}\n\n1) ادي كل محاولة درجة من 10 على: هل تضحك مصري عادي بصوت؟ هل القفلة مفاجئة ومفهومة من أول مرة؟ هل العامية طبيعية؟\n2) اختار الأحسن وحسّنها: قفلة أقوى وأقصر، كلمة أدق، وشيل أي حشو. نفس شكل الـJSON بالظبط ونفس الحدود:\n${shape}\n3) safe تبقى false لو فيها أي حاجة من الممنوعات حتى بالتلميح.\nرد بـJSON فقط: {"scores":[...],"score":درجة النسخة النهائية,"safe":true,"best":{...}}` }] }],
+            contents: [{ parts: [{ text: `إنت رئيس تحرير صفحة كوميديا مصرية وذوقك صعب.\n${about}\n\n${RULES}\n\n${taste}\nدي ${usable.length} محاولات:\n${JSON.stringify(usable)}\n\n1) ادي كل محاولة درجة من 10 على: هل تضحك مصري عادي بصوت؟ هل القفلة مفاجئة ومفهومة من أول مرة؟ هل العامية طبيعية؟\n2) اختار الأحسن وحسّنها: قفلة أقوى وأقصر، كلمة أدق، وشيل أي حشو، ومتقللش عدد الجمل عن 6. نفس شكل الـJSON بالظبط ونفس الحدود:\n${shape}\n3) safe تبقى false لو فيها أي حاجة من الممنوعات حتى بالتلميح.\nرد بـJSON فقط: {"scores":[...],"score":درجة النسخة النهائية,"safe":true,"best":{...}}` }] }],
             generationConfig: { temperature: 0.7, responseMimeType: "application/json" },
           },
         })
@@ -179,7 +188,7 @@ async function writeJoke(seg, seen, topic) {
       const polished = normalise(seg, verdict.best || {});
       const why = problemWith(seg, polished);
       if (why) console.log(`   ✂️  polished version not used: ${why}`);
-      const good = verdict.safe !== false && Number(verdict.score) >= 7;
+      const good = verdict.safe !== false && Number(verdict.score) >= 8;
       if (!good && round < 4) { notes = "المحاولات اللي فاتت كانت باردة. عايز مواقف أدق وقفلة مفاجئة أكتر.\n"; continue; }
       if (verdict.safe === false) throw new Error("not safe");
       if (!why) best = polished;
@@ -215,14 +224,22 @@ async function main() {
 
   // The segment's own old topics, and the last ones of the whole page.
   const others = Object.entries(state.seen).flatMap(([id, t]) => (id === seg.id ? [] : t.slice(0, 3)));
-  const scriptFile = arg("script") || (flag("samples") ? path.join(ctx.baseDir, "samples.json") : "");
+  const saved = readJson(path.join(ctx.baseDir, "saved-jokes.json"), {});
+  const mine = saved[seg.id];
+  const useSaved = mine && (flag("samples") || (!flag("fresh") && !arg("topic") && !(state.seen[seg.id] || []).includes(mine.topicKey)));
   let joke;
-  if (scriptFile) {
-    const file = readJson(scriptFile);
-    joke = normalise(seg, file[seg.id] || file);
+  if (useSaved) {
+    console.log("   ✍️  The saved joke of this segment.");
+    joke = normalise(seg, mine);
     const why = problemWith(seg, joke);
-    if (why) throw new Error(`sample ${seg.id}: ${why}`);
-  } else joke = await writeJoke(seg, [...(state.seen[seg.id] || []).slice(0, 80), ...others], arg("topic"));
+    if (why) throw new Error(`saved joke ${seg.id}: ${why}`);
+  } else {
+    // The segment's own saved joke, and two more of the same kind that change with the turn.
+    const near = SEGMENTS.filter((s) => s.kind === seg.kind && s.id !== seg.id && saved[s.id]);
+    const at = Number(process.env.GITHUB_RUN_NUMBER) || state.next;
+    const examples = [mine, near[at % near.length] && saved[near[at % near.length].id], near[(at + 5) % near.length] && saved[near[(at + 5) % near.length].id]].filter(Boolean);
+    joke = await writeJoke(seg, [...(state.seen[seg.id] || []).slice(0, 80), ...others, ...examples.map((e) => e.topicKey)], arg("topic"), examples);
+  }
 
   const jobId = `${ctx.slug}-${seg.id}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
   const out = path.join(ROOT, "outputs", jobId);
@@ -266,7 +283,7 @@ async function main() {
   fs.writeFileSync(path.join(out, "social-copy.md"), [`# ${joke.title || joke.headline}`, `**${seg.label}**`, "", ...body, "", "## الكابشن", joke.caption, joke.hashtags.join(" ")].join("\n"), "utf8");
   fs.writeFileSync(ctx.latestJobFile, path.relative(ROOT, out).replace(/\\/g, "/"), "utf8");
 
-  if (!scriptFile) {
+  if (!flag("samples")) {
     // A segment asked for by hand does not move the turn.
     if (type === "auto") state.next = (state.next + 1) % SEGMENTS.length;
     state.seen[seg.id] = [joke.topicKey, ...(state.seen[seg.id] || []).filter((t) => t !== joke.topicKey)].slice(0, 200);

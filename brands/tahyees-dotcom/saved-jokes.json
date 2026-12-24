@@ -1,0 +1,1474 @@
+{
+ "duo": {
+  "topicKey": "المطر الصيفي",
+  "title": "خمس دقايق وجاية",
+  "titleEmoji": "⏰",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "إنتي فين يا هيصة؟ مستنيكي بقالي ساعة!",
+    "mood": "angry",
+    "pose": "shrug",
+    "react": "happy",
+    "emoji": "⏰"
+   },
+   {
+    "who": "heesa",
+    "text": "خلاص أنا في الطريق، خمس دقايق وأبقى عندك.",
+    "mood": "smug",
+    "pose": "wave",
+    "react": "think",
+    "emoji": "🚕"
+   },
+   {
+    "who": "hayes",
+    "text": "في الطريق؟ طب إيه صوت الدش ده؟",
+    "mood": "shock",
+    "pose": "point",
+    "react": "shock",
+    "emoji": "🚿"
+   },
+   {
+    "who": "heesa",
+    "text": "ده مطر.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "think",
+    "emoji": "🌧️"
+   },
+   {
+    "who": "hayes",
+    "text": "مطر؟ في شهر يوليو؟",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "☀️"
+   },
+   {
+    "who": "heesa",
+    "text": "آه، مطر صيفي. الجو بقى غريب أوي اليومين دول.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "smug",
+    "emoji": "🌦️"
+   },
+   {
+    "who": "hayes",
+    "text": "طب ابقي هاتي معاكي فوطة من المطر، عشان أنا واقف قدام باب شقتك.",
+    "mood": "smug",
+    "pose": "point",
+    "react": "shock",
+    "emoji": "🚪"
+   },
+   {
+    "who": "heesa",
+    "text": "خمس دقايق وأفتحلك!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "angry",
+    "emoji": "🫧"
+   }
+  ],
+  "caption": "«أنا في الطريق» أكتر جملة بتتقال من تحت الدش 🚿\nأطول «خمس دقايق» استنيتها كانت قد إيه؟",
+  "hashtags": [
+   "#خمس_دقايق_وجاي",
+   "#مواعيد_مصرية"
+  ]
+ },
+ "news": {
+  "topicKey": "اختفاء الشاحن وفردة الشراب",
+  "title": "اختفاء غامض للشاحن",
+  "titleEmoji": "🔌",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "عاجل: اختفاء شاحن الموبايل من جنب السرير!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "shock",
+    "emoji": "🔌"
+   },
+   {
+    "who": "heesa",
+    "text": "وكل سكان الشقة أدلوا بنفس الأقوال: مش أنا.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "think",
+    "emoji": "🙅"
+   },
+   {
+    "who": "hayes",
+    "text": "وفي خبر تاني، العثور على فردة الشراب المفقودة من الشتا اللي فات.",
+    "mood": "happy",
+    "pose": "point",
+    "react": "happy",
+    "emoji": "🧦"
+   },
+   {
+    "who": "heesa",
+    "text": "والفردة التانية رفضت الرجوع، وقالت: أنا بنيت حياتي خلاص.",
+    "mood": "sad",
+    "pose": "hips",
+    "react": "sad",
+    "emoji": "💔"
+   },
+   {
+    "who": "hayes",
+    "text": "ونرجع للشاحن. وصلنا إنه لقوه أخيرًا!",
+    "mood": "shock",
+    "pose": "point",
+    "react": "happy",
+    "emoji": "🎉"
+   },
+   {
+    "who": "heesa",
+    "text": "فين؟",
+    "mood": "think",
+    "pose": "idle",
+    "react": "smug",
+    "emoji": "🔎"
+   },
+   {
+    "who": "hayes",
+    "text": "في الفيشة… والموبايل هو اللي ضايع.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "📱"
+   }
+  ],
+  "caption": "نشرة هزار من بيت كل واحد فينا 📺 والتحقيقات لسه مستمرة.\nإيه أكتر حاجة بتختفي في بيتكم؟",
+  "hashtags": [
+   "#نشرة_تهييس",
+   "#أخبار_هزار"
+  ]
+ },
+ "talking_things": {
+  "topicKey": "المنبه والبطانية",
+  "title": "المنبه والبطانية",
+  "titleEmoji": "🛏️",
+  "chatNames": {
+   "hayes": {
+    "name": "المنبه",
+    "avatar": "⏰"
+   },
+   "heesa": {
+    "name": "البطانية",
+    "avatar": "🛏️"
+   }
+  },
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "أنا هسيب الشغلانة دي.",
+    "mood": "angry"
+   },
+   {
+    "who": "heesa",
+    "text": "ليه بس؟ ضربك تاني؟",
+    "mood": "sad"
+   },
+   {
+    "who": "hayes",
+    "text": "هو اللي بيقولي صحّيني، وأول ما أصحّيه يضربني على دماغي!",
+    "mood": "angry"
+   },
+   {
+    "who": "heesa",
+    "text": "معلش، ده بيحضني أنا طول الليل.",
+    "mood": "smug"
+   },
+   {
+    "who": "hayes",
+    "text": "وبيقولك إيه؟",
+    "mood": "think"
+   },
+   {
+    "who": "heesa",
+    "text": "خمس دقايق كمان.",
+    "mood": "happy"
+   },
+   {
+    "who": "hayes",
+    "text": "دي بتاعتي أنا!",
+    "mood": "shock"
+   }
+  ],
+  "caption": "المنبه بيشتغل سبع أيام في الأسبوع من غير كلمة شكر ⏰\nبتأجّله كام مرة قبل ما تقوم؟",
+  "hashtags": [
+   "#لو_الحاجات_بتتكلم",
+   "#نوم"
+  ]
+ },
+ "types": {
+  "topicKey": "أنواع الناس في الأسانسير",
+  "title": "أنواع الناس في الأسانسير",
+  "titleEmoji": "🛗",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "إنت أنهي واحد فيهم في الأسانسير؟",
+    "mood": "happy",
+    "pose": "point",
+    "react": "happy",
+    "card": null
+   },
+   {
+    "who": "hayes",
+    "text": "اللي بيدوس على الزرار عشر مرات، فاكره هيزهق ويطلع بسرعة.",
+    "mood": "smug",
+    "pose": "point",
+    "card": {
+     "title": "الدوّاس",
+     "emoji": "👆"
+    }
+   },
+   {
+    "who": "heesa",
+    "text": "وده بيبص على رقم الدور كأنه ضربة جزاء.",
+    "mood": "think",
+    "pose": "idle",
+    "card": {
+     "title": "المشجع",
+     "emoji": "👀"
+    }
+   },
+   {
+    "who": "heesa",
+    "text": "ومبيرمش لحد ما يوصل.",
+    "mood": "shock",
+    "pose": "idle",
+    "card": null
+   },
+   {
+    "who": "hayes",
+    "text": "واللي شافك جاي تجري، وقفل الباب وهو بيبتسملك.",
+    "mood": "angry",
+    "pose": "hips",
+    "card": {
+     "title": "الندل",
+     "emoji": "😏"
+    }
+   },
+   {
+    "who": "heesa",
+    "text": "طب ما ده إنت إمبارح!",
+    "mood": "angry",
+    "pose": "point",
+    "card": null
+   },
+   {
+    "who": "hayes",
+    "text": "ما أنا كنت بدوس على زرار الفتح… بعنيا.",
+    "mood": "smug",
+    "pose": "shrug",
+    "card": null
+   }
+  ],
+  "caption": "اعترف: قفلت الأسانسير في وش حد قبل كده؟ 🛗\nإنت الدوّاس ولا المشجع ولا الندل؟",
+  "hashtags": [
+   "#أنواع_الناس",
+   "#أسانسير"
+  ]
+ },
+ "hot_question": {
+  "topicKey": "بشاميل تاني يوم",
+  "headline": "البشاميل أحلى وهو سخن، ولا تاني يوم من التلاجة؟",
+  "sub": "وماما مش هتشوف التعليقات",
+  "emoji": "🍝",
+  "caption": "فيه بيوت اتقسمت نصين بسبب الصينية دي 🍝\nإنت مع أنهي فريق؟",
+  "hashtags": [
+   "#سؤال_مستفز",
+   "#بشاميل"
+  ]
+ },
+ "dictionary": {
+  "topicKey": "مسافة السكة",
+  "headline": "«مسافة السكة»",
+  "body": "وحدة زمن مصرية، بتبدأ من عشر دقايق، ومحدش لسه اكتشف آخرها.",
+  "footer": "مثال: قالي مسافة السكة، وابني دخل الجامعة",
+  "emoji": "📖",
+  "caption": "كلمة صغيرة ضيّعت أعمار 🕰️\nإيه الكلمة الجاية اللي ندخلها القاموس؟",
+  "hashtags": [
+   "#قاموس_تهييس"
+  ]
+ },
+ "receipt": {
+  "topicKey": "هنشرب شاي بس",
+  "headline": "فاتورة «هنشرب شاي بس»",
+  "options": [
+   {
+    "text": "شاي",
+    "value": "25 ج"
+   },
+   {
+    "text": "طب ناكل لقمة خفيفة",
+    "value": "190 ج"
+   },
+   {
+    "text": "حلو عشان نبلع",
+    "value": "95 ج"
+   },
+   {
+    "text": "شاي تاني عشان الحلو",
+    "value": "25 ج"
+   },
+   {
+    "text": "صاحبك نسي المحفظة",
+    "value": "الضعف"
+   }
+  ],
+  "footer": "الإجمالي: الشاي في البيت أحلى",
+  "caption": "كل المصايب بدأت بـ«هنشرب شاي بس» ☕\nأغلى كوباية شاي شربتها كانت بكام؟",
+  "hashtags": [
+   "#فاتورة_تهييس"
+  ]
+ },
+ "poll": {
+  "topicKey": "براحتك",
+  "headline": "لما الأم تقول «براحتك»، ده معناه إيه؟",
+  "options": [
+   {
+    "text": "براحتك فعلًا",
+    "percent": 0
+   },
+   {
+    "text": "اوعى تعملها",
+    "percent": 38
+   },
+   {
+    "text": "اعملها وشوف",
+    "percent": 61
+   },
+   {
+    "text": "مش عارف، أنا لسه مستخبي",
+    "percent": 1
+   }
+  ],
+  "footer": "استفتاء هزار، سألنا اتنين",
+  "caption": "أخطر كلمة ممكن تسمعها في البيت 😅\nآخر مرة اتقالتلك «براحتك» عملت إيه؟",
+  "hashtags": [
+   "#استفتاء_تهييس",
+   "#كلام_الأمهات"
+  ]
+ },
+ "chat": {
+  "topicKey": "مفاتيح العربية",
+  "title": "حد شاف المفاتيح؟",
+  "titleEmoji": "🔑",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "حد شاف مفاتيح العربية؟",
+    "mood": "sad",
+    "pose": "shrug",
+    "react": "think",
+    "emoji": "🔑"
+   },
+   {
+    "who": "heesa",
+    "text": "آه، شفتها.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "happy",
+    "emoji": ""
+   },
+   {
+    "who": "hayes",
+    "text": "فين يا هيصة؟ أنا متأخر!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "happy",
+    "emoji": ""
+   },
+   {
+    "who": "heesa",
+    "text": "في العربية.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "happy",
+    "emoji": ""
+   },
+   {
+    "who": "hayes",
+    "text": "طب تمام، أنا نازل أهو.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "smug",
+    "emoji": ""
+   },
+   {
+    "who": "heesa",
+    "text": "بس العربية مش تحت.",
+    "mood": "think",
+    "pose": "idle",
+    "react": "think",
+    "emoji": ""
+   },
+   {
+    "who": "hayes",
+    "text": "أمال فين؟!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": ""
+   },
+   {
+    "who": "heesa",
+    "text": "معايا. ما إنت اللي قولتلي هاتي عيش.",
+    "mood": "smug",
+    "pose": "point",
+    "react": "shock",
+    "emoji": ""
+   }
+  ],
+  "caption": "أطول رسالة انتظار هي «يكتب الآن…» 🚗\nأكتر حاجة بتضيع منك كل يوم إيه؟",
+  "hashtags": [
+   "#شات_تهييس",
+   "#مفاتيح"
+  ]
+ },
+ "if_egyptian": {
+  "topicKey": "جي بي إس مصري",
+  "title": "جي بي إس مصري",
+  "titleEmoji": "🗺️",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "وصّليني لأقرب محل كشري.",
+    "mood": "happy",
+    "pose": "point",
+    "react": "happy",
+    "emoji": "🚗"
+   },
+   {
+    "who": "heesa",
+    "text": "عينيا. ادخل يمين… لا مش ده، اللي بعده.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "happy",
+    "emoji": "↪️"
+   },
+   {
+    "who": "hayes",
+    "text": "أنهي اللي بعده؟ دول تلات شوارع!",
+    "mood": "think",
+    "pose": "shrug",
+    "react": "smug",
+    "emoji": "🛣️"
+   },
+   {
+    "who": "heesa",
+    "text": "اللي على ناصيته كشك كان فاتح زمان.",
+    "mood": "smug",
+    "pose": "point",
+    "react": "think",
+    "emoji": "🏪"
+   },
+   {
+    "who": "hayes",
+    "text": "كان فاتح؟ وأنا هعرفه إزاي؟",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "❓"
+   },
+   {
+    "who": "heesa",
+    "text": "اسأل أي حد واقف، كلهم هيوصفولك غلط.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "think",
+    "emoji": "🙋"
+   },
+   {
+    "who": "hayes",
+    "text": "طب فاضل قد إيه؟",
+    "mood": "angry",
+    "pose": "hips",
+    "react": "happy",
+    "emoji": "⏱️"
+   },
+   {
+    "who": "heesa",
+    "text": "فركة كعب.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "happy",
+    "emoji": "👟"
+   },
+   {
+    "who": "hayes",
+    "text": "يعني كام كيلو؟",
+    "mood": "think",
+    "pose": "idle",
+    "react": "smug",
+    "emoji": "📏"
+   },
+   {
+    "who": "heesa",
+    "text": "سبعتاشر.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "shock",
+    "emoji": "😅"
+   }
+  ],
+  "caption": "الجي بي إس ده مش محتاج إنترنت، محتاج حد يعرف عم حسن 🗺️\nأغرب وصفة طريق اتقالتلك كانت إيه؟",
+  "hashtags": [
+   "#لو_كان_مصري",
+   "#فركة_كعب"
+  ]
+ },
+ "court": {
+  "topicKey": "آخر حتة بسبوسة",
+  "title": "قضية آخر حتة بسبوسة",
+  "titleEmoji": "⚖️",
+  "lines": [
+   {
+    "who": "heesa",
+    "text": "المتهم هايص، أكل آخر حتة بسبوسة!",
+    "mood": "angry",
+    "pose": "point",
+    "react": "shock",
+    "emoji": "🍰"
+   },
+   {
+    "who": "hayes",
+    "text": "حصل، بس كان دفاع عن النفس.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "🛡️"
+   },
+   {
+    "who": "heesa",
+    "text": "ليه، البسبوسة هجمت عليك؟",
+    "mood": "think",
+    "pose": "hips",
+    "react": "smug",
+    "emoji": "🤨"
+   },
+   {
+    "who": "hayes",
+    "text": "كانت بتبصلي يا سيادة القاضية.",
+    "mood": "sad",
+    "pose": "shrug",
+    "react": "think",
+    "emoji": "👀"
+   },
+   {
+    "who": "heesa",
+    "text": "وفين الدليل إنك حاولت تقاوم؟",
+    "mood": "angry",
+    "pose": "point",
+    "react": "sad",
+    "emoji": "🔍"
+   },
+   {
+    "who": "hayes",
+    "text": "سبتها لحد الساعة اتنين بالليل!",
+    "mood": "smug",
+    "pose": "cheer",
+    "react": "shock",
+    "emoji": "🕑"
+   },
+   {
+    "who": "heesa",
+    "text": "حكمت المحكمة: ينزل يجيب صينية بدالها.",
+    "mood": "happy",
+    "pose": "point",
+    "react": "shock",
+    "emoji": "🔨"
+   },
+   {
+    "who": "hayes",
+    "text": "وآكل منها؟",
+    "mood": "happy",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "🍽️"
+   },
+   {
+    "who": "heesa",
+    "text": "هتتفرج.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "sad",
+    "emoji": "👁️"
+   }
+  ],
+  "caption": "القضية لسه مفتوحة، والصينية فضيت 🍰\nمين المتهم الأول في بيتكم بآخر حتة؟",
+  "hashtags": [
+   "#محكمة_تهييس",
+   "#بسبوسة"
+  ]
+ },
+ "interview": {
+  "topicKey": "خبير مقابلات شغل",
+  "title": "أغرب مقابلة شغل",
+  "titleEmoji": "💼",
+  "lines": [
+   {
+    "who": "heesa",
+    "text": "إيه خبرتك يا أستاذ هايص؟",
+    "mood": "happy",
+    "pose": "hips",
+    "react": "smug",
+    "emoji": "📄"
+   },
+   {
+    "who": "hayes",
+    "text": "عشر سنين خبرة… في مقابلات الشغل.",
+    "mood": "smug",
+    "pose": "point",
+    "react": "think",
+    "emoji": "🎖️"
+   },
+   {
+    "who": "heesa",
+    "text": "وسبت آخر شغل ليه؟",
+    "mood": "think",
+    "pose": "idle",
+    "react": "smug",
+    "emoji": "🚪"
+   },
+   {
+    "who": "hayes",
+    "text": "هما اللي سابوني. نقلوا المكتب ومقالوليش.",
+    "mood": "sad",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "📦"
+   },
+   {
+    "who": "heesa",
+    "text": "طب شايف نفسك فين بعد خمس سنين؟",
+    "mood": "think",
+    "pose": "hips",
+    "react": "think",
+    "emoji": "🔭"
+   },
+   {
+    "who": "hayes",
+    "text": "على نفس الكرسي ده، مستني تكلموني.",
+    "mood": "happy",
+    "pose": "point",
+    "react": "think",
+    "emoji": "🪑"
+   },
+   {
+    "who": "heesa",
+    "text": "عندك أي سؤال لينا؟",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "happy",
+    "emoji": "❓"
+   },
+   {
+    "who": "hayes",
+    "text": "آه، باسوورد الواي فاي إيه؟",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "shock",
+    "emoji": "📶"
+   },
+   {
+    "who": "heesa",
+    "text": "كنا مستنيين حد ييجي يقولنا.",
+    "mood": "sad",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "🤷"
+   }
+  ],
+  "caption": "«هنكلمك» أطول وعد في التاريخ 💼\nأغرب سؤال اتسألته في مقابلة شغل كان إيه؟",
+  "hashtags": [
+   "#مقابلة_شغل",
+   "#شغل"
+  ]
+ },
+ "call_center": {
+  "topicKey": "خدمة عملاء النوم",
+  "title": "خدمة عملاء النوم",
+  "titleEmoji": "🎧",
+  "lines": [
+   {
+    "who": "heesa",
+    "text": "خدمة عملاء النوم، مع حضرتك هيصة.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "sad",
+    "emoji": "🎧"
+   },
+   {
+    "who": "hayes",
+    "text": "أنا نايم تمن ساعات وصاحي تعبان!",
+    "mood": "angry",
+    "pose": "shrug",
+    "react": "happy",
+    "emoji": "🛌"
+   },
+   {
+    "who": "heesa",
+    "text": "ثواني أراجع… حضرتك ماسك الموبايل لحد الساعة تلاتة.",
+    "mood": "think",
+    "pose": "idle",
+    "react": "angry",
+    "emoji": "📱"
+   },
+   {
+    "who": "hayes",
+    "text": "كنت بقفله!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "🙈"
+   },
+   {
+    "who": "heesa",
+    "text": "باقتك خلصت. فاضلك خمس دقايق بعد المنبه.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "shock",
+    "emoji": "⏰"
+   },
+   {
+    "who": "hayes",
+    "text": "طب مفيش أي عروض؟",
+    "mood": "sad",
+    "pose": "shrug",
+    "react": "happy",
+    "emoji": "🙏"
+   },
+   {
+    "who": "heesa",
+    "text": "عندنا قيلولة العصر، بس بتصحى مش عارف إحنا في سنة كام.",
+    "mood": "happy",
+    "pose": "point",
+    "react": "happy",
+    "emoji": "😴"
+   },
+   {
+    "who": "hayes",
+    "text": "موافق! أفعّلها إزاي؟",
+    "mood": "happy",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "✅"
+   },
+   {
+    "who": "heesa",
+    "text": "افتح أي كتاب.",
+    "mood": "smug",
+    "pose": "wave",
+    "react": "think",
+    "emoji": "📚"
+   }
+  ],
+  "caption": "باقة النوم خلصت، والتجديد يوم الجمعة 😴\nبتنام كام ساعة بجد؟ من غير كدب!",
+  "hashtags": [
+   "#خدمة_العملاء",
+   "#نوم"
+  ]
+ },
+ "mama": {
+  "topicKey": "دوّر كويس",
+  "title": "دوّر كويس!",
+  "titleEmoji": "🧦",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "يا ماما، مش لاقي الشراب الأسود!",
+    "mood": "sad",
+    "pose": "shrug",
+    "react": "smug",
+    "emoji": "🧦"
+   },
+   {
+    "who": "heesa",
+    "text": "في الدرج.",
+    "mood": "smug",
+    "pose": "idle",
+    "react": "sad",
+    "emoji": "🗄️"
+   },
+   {
+    "who": "hayes",
+    "text": "قلبت الدرج كله، مفيش!",
+    "mood": "angry",
+    "pose": "cheer",
+    "react": "think",
+    "emoji": "🔎"
+   },
+   {
+    "who": "heesa",
+    "text": "لو قمت أنا ولقيته، أعمل فيك إيه؟",
+    "mood": "angry",
+    "pose": "hips",
+    "react": "shock",
+    "emoji": "🤨"
+   },
+   {
+    "who": "hayes",
+    "text": "اعملي اللي إنتي عايزاه، بقولك مفيش!",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "angry",
+    "emoji": "😎"
+   },
+   {
+    "who": "heesa",
+    "text": "وده إيه؟",
+    "mood": "smug",
+    "pose": "point",
+    "react": "shock",
+    "emoji": "🧦"
+   },
+   {
+    "who": "hayes",
+    "text": "ده مكانش هنا! الدرج ده بيحبك إنتي!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "🪄"
+   },
+   {
+    "who": "heesa",
+    "text": "طب البس، وهات الكوبايات اللي في أوضتك.",
+    "mood": "happy",
+    "pose": "hips",
+    "react": "think",
+    "emoji": "🥛"
+   },
+   {
+    "who": "hayes",
+    "text": "كوبايات إيه؟ مفيش كوبايات!",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "smug",
+    "emoji": "🤥"
+   },
+   {
+    "who": "heesa",
+    "text": "أقوم؟",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "shock",
+    "emoji": "👀"
+   }
+  ],
+  "caption": "كلمة واحدة بترجّع كل حاجة مكانها: «أقوم؟» 🧦\nإيه أكتر حاجة مامتك بتلاقيها في ثانية؟",
+  "hashtags": [
+   "#ماما_قالت",
+   "#دور_كويس"
+  ]
+ },
+ "commentator": {
+  "topicKey": "ماتش التلاجة",
+  "title": "ماتش التلاجة",
+  "titleEmoji": "🎙️",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "الساعة اتنين بالليل، ونور المطبخ نوّر!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "think",
+    "emoji": "💡"
+   },
+   {
+    "who": "heesa",
+    "text": "حركة متوقعة، اللاعب متعشي من ساعة.",
+    "mood": "smug",
+    "pose": "idle",
+    "react": "shock",
+    "emoji": "🍽️"
+   },
+   {
+    "who": "hayes",
+    "text": "بيقرب… بيفتح التلاجة… بيبص… بيبص!",
+    "mood": "happy",
+    "pose": "point",
+    "react": "think",
+    "emoji": "🚪"
+   },
+   {
+    "who": "heesa",
+    "text": "نفس التلاجة من عشر دقايق، ومفيش أي تغييرات.",
+    "mood": "think",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "🧀"
+   },
+   {
+    "who": "hayes",
+    "text": "هيمد إيده! هيمد إيده! يا سلام… قفلها!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "🖐️"
+   },
+   {
+    "who": "heesa",
+    "text": "عادي، هيرجع.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "sad",
+    "emoji": "🔁"
+   },
+   {
+    "who": "hayes",
+    "text": "ورجع فعلًا! بس في حد جاي من وراه!",
+    "mood": "happy",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "🏃"
+   },
+   {
+    "who": "heesa",
+    "text": "مامته.",
+    "mood": "shock",
+    "pose": "point",
+    "react": "shock",
+    "emoji": "🩴"
+   },
+   {
+    "who": "hayes",
+    "text": "وينسحب اللاعب… وفي إيده خيارة!",
+    "mood": "sad",
+    "pose": "wave",
+    "react": "smug",
+    "emoji": "🥒"
+   }
+  ],
+  "caption": "المباراة بتتعاد كل يوم في نفس الميعاد 🥒\nبتفتح التلاجة كام مرة قبل ما تنام؟",
+  "hashtags": [
+   "#معلق_على_البيت",
+   "#التلاجة"
+  ]
+ },
+ "expert": {
+  "topicKey": "خبير التأجيل",
+  "title": "خبير التأجيل",
+  "titleEmoji": "🎓",
+  "lines": [
+   {
+    "who": "heesa",
+    "text": "معانا النهارده خبير التأجيل، هايص!",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "happy",
+    "emoji": "🎤"
+   },
+   {
+    "who": "hayes",
+    "text": "أهلًا، وآسف، كان المفروض أجيلكم الأسبوع اللي فات.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "think",
+    "emoji": "📅"
+   },
+   {
+    "who": "heesa",
+    "text": "إزاي الواحد يأجل صح؟",
+    "mood": "think",
+    "pose": "idle",
+    "react": "smug",
+    "emoji": "✍️"
+   },
+   {
+    "who": "hayes",
+    "text": "أهم حاجة تقول: هبدأ من أول الأسبوع.",
+    "mood": "smug",
+    "pose": "point",
+    "react": "think",
+    "emoji": "☝️"
+   },
+   {
+    "who": "heesa",
+    "text": "ولو الأسبوع بدأ؟",
+    "mood": "think",
+    "pose": "hips",
+    "react": "smug",
+    "emoji": "🗓️"
+   },
+   {
+    "who": "hayes",
+    "text": "يبقى أول الشهر. متظلمش نفسك.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "🌙"
+   },
+   {
+    "who": "heesa",
+    "text": "سمعت إن عندك كتاب عن الموضوع؟",
+    "mood": "happy",
+    "pose": "point",
+    "react": "happy",
+    "emoji": "📖"
+   },
+   {
+    "who": "hayes",
+    "text": "عندي الغلاف.",
+    "mood": "happy",
+    "pose": "cheer",
+    "react": "think",
+    "emoji": "📕"
+   },
+   {
+    "who": "heesa",
+    "text": "وهيخلص إمتى؟",
+    "mood": "think",
+    "pose": "idle",
+    "react": "smug",
+    "emoji": "⏳"
+   },
+   {
+    "who": "hayes",
+    "text": "سؤال جميل. أجاوبك عليه بكرة.",
+    "mood": "smug",
+    "pose": "wave",
+    "react": "shock",
+    "emoji": "🫡"
+   }
+  ],
+  "caption": "كنا هننزّل الحلقة دي من أسبوعين 📅\nإيه الحاجة اللي بتقول «هبدأ فيها السبت» بقالك سنة؟",
+  "hashtags": [
+   "#خبير_التأجيل",
+   "#من_أول_الأسبوع"
+  ]
+ },
+ "documentary": {
+  "topicKey": "الموظف قبل القهوة",
+  "title": "الموظف قبل القهوة",
+  "titleEmoji": "☕",
+  "lines": [
+   {
+    "who": "heesa",
+    "text": "نقترب بهدوء من الموظف قبل القهوة.",
+    "mood": "think",
+    "pose": "idle",
+    "react": "sad",
+    "emoji": "🤫"
+   },
+   {
+    "who": "hayes",
+    "text": "مممم.",
+    "mood": "sad",
+    "pose": "idle",
+    "react": "think",
+    "emoji": "😑"
+   },
+   {
+    "who": "heesa",
+    "text": "لاحظوا نظرته: هو باصص للشاشة، بس مش شايفها.",
+    "mood": "think",
+    "pose": "point",
+    "react": "sad",
+    "emoji": "💻"
+   },
+   {
+    "who": "hayes",
+    "text": "هو النهارده إيه؟",
+    "mood": "think",
+    "pose": "shrug",
+    "react": "smug",
+    "emoji": "📆"
+   },
+   {
+    "who": "heesa",
+    "text": "ويقترب زميله، ويرتكب الغلطة الكبرى: يقوله صباح الخير!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "sad",
+    "emoji": "⚠️"
+   },
+   {
+    "who": "hayes",
+    "text": "خير ليه؟",
+    "mood": "angry",
+    "pose": "hips",
+    "react": "shock",
+    "emoji": "😠"
+   },
+   {
+    "who": "heesa",
+    "text": "وأخيرًا أول بُق قهوة… وتحصل المفاجأة.",
+    "mood": "happy",
+    "pose": "point",
+    "react": "think",
+    "emoji": "☕"
+   },
+   {
+    "who": "hayes",
+    "text": "صباح الفل يا جماعة! ورانا إيه النهارده؟",
+    "mood": "happy",
+    "pose": "cheer",
+    "react": "happy",
+    "emoji": "🌞"
+   },
+   {
+    "who": "heesa",
+    "text": "المرواح.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "🕔"
+   }
+  ],
+  "caption": "كائن مسالم جدًا… بعد أول فنجان ☕\nمحتاج كام كوباية عشان تبقى بني آدم الصبح؟",
+  "hashtags": [
+   "#عالم_البني_آدمين",
+   "#قهوة"
+  ]
+ },
+ "how_to_fail": {
+  "topicKey": "تفشل في الدايت",
+  "title": "إزاي تفشل في الدايت",
+  "titleEmoji": "🥗",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "عايز تفشل في الدايت من أول يوم؟ سهلة!",
+    "mood": "happy",
+    "pose": "cheer",
+    "react": "happy",
+    "emoji": "",
+    "card": null
+   },
+   {
+    "who": "hayes",
+    "text": "قرر تبدأ السبت، بس متقولش أنهي سبت.",
+    "mood": "smug",
+    "pose": "point",
+    "react": "think",
+    "emoji": "",
+    "card": {
+     "title": "حدد الميعاد",
+     "emoji": "📅"
+    }
+   },
+   {
+    "who": "heesa",
+    "text": "ولحد ما ييجي السبت، ودّع كل أكلة بتحبها… مرتين.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "happy",
+    "emoji": "",
+    "card": {
+     "title": "حفلة الوداع",
+     "emoji": "🍕"
+    }
+   },
+   {
+    "who": "heesa",
+    "text": "الوداع لوحده بياخد شهر.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "happy",
+    "emoji": "",
+    "card": null
+   },
+   {
+    "who": "hayes",
+    "text": "أكلت خيارة؟ إنت بطل! تستاهل صينية بسبوسة.",
+    "mood": "smug",
+    "pose": "cheer",
+    "react": "think",
+    "emoji": "",
+    "card": {
+     "title": "كافئ نفسك",
+     "emoji": "🏅"
+    }
+   },
+   {
+    "who": "heesa",
+    "text": "طب والميزان؟",
+    "mood": "think",
+    "pose": "idle",
+    "react": "think",
+    "emoji": "",
+    "card": null
+   },
+   {
+    "who": "hayes",
+    "text": "اقف عليه برجل واحدة.",
+    "mood": "smug",
+    "pose": "shrug",
+    "react": "shock",
+    "emoji": "",
+    "card": null
+   }
+  ],
+  "caption": "خطة مضمونة ومجربة، نتيجتها من أول يوم 🥗\nأطول دايت عملته قعد كام ساعة؟",
+  "hashtags": [
+   "#إزاي_تفشل",
+   "#دايت"
+  ]
+ },
+ "trip": {
+  "topicKey": "سلام على باب الشقة",
+  "title": "إحنا ماشيين بقى",
+  "titleEmoji": "🚪",
+  "lines": [
+   {
+    "who": "hayes",
+    "text": "يلا يا هيصة، إحنا ماشيين بقى.",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "happy",
+    "emoji": "👋"
+   },
+   {
+    "who": "heesa",
+    "text": "تمشوا إيه؟ ده الشاي لسه على النار!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "happy",
+    "emoji": "🍵"
+   },
+   {
+    "who": "hayes",
+    "text": "لا لا، ورانا شغل بدري. سلام.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "think",
+    "emoji": "⏰"
+   },
+   {
+    "who": "heesa",
+    "text": "سلام. إلا صحيح، خالتك عاملة إيه؟",
+    "mood": "think",
+    "pose": "point",
+    "react": "happy",
+    "emoji": "👂"
+   },
+   {
+    "who": "hayes",
+    "text": "خالتي؟ لا ده موضوع يطول…",
+    "mood": "happy",
+    "pose": "shrug",
+    "react": "happy",
+    "emoji": "🗣️"
+   },
+   {
+    "who": "heesa",
+    "text": "على فكرة، إنت ماسك أوكرة الباب بقالك ساعة ونص.",
+    "mood": "smug",
+    "pose": "hips",
+    "react": "shock",
+    "emoji": "🚪"
+   },
+   {
+    "who": "hayes",
+    "text": "معقول؟ طب يلا، سلام بجد!",
+    "mood": "shock",
+    "pose": "cheer",
+    "react": "smug",
+    "emoji": "😳"
+   },
+   {
+    "who": "heesa",
+    "text": "سلام! استنى، نسيت علبة الكحك!",
+    "mood": "happy",
+    "pose": "wave",
+    "react": "happy",
+    "emoji": "🍪"
+   },
+   {
+    "who": "hayes",
+    "text": "طب ما ندخل ناكلها ونمشي.",
+    "mood": "smug",
+    "pose": "point",
+    "react": "shock",
+    "emoji": "🛋️"
+   }
+  ],
+  "caption": "أطول جزء في أي زيارة: السلام على الباب 🚪\nأطول وقفة على باب شقة عندكم وصلت كام ساعة؟",
+  "hashtags": [
+   "#عزومة_ومشوار",
+   "#إحنا_ماشيين"
+  ]
+ },
+ "expect_reality": {
+  "topicKey": "هصحى بدري أذاكر",
+  "headline": "«هصحى بدري أذاكر»",
+  "sides": [
+   {
+    "label": "المتوقع",
+    "emoji": "🌅",
+    "text": "الساعة 6، قهوة ومذاكرة وصوت عصافير"
+   },
+   {
+    "label": "الواقع",
+    "emoji": "😴",
+    "text": "صحيت 6، فرحت إن لسه بدري، ونمت"
+   }
+  ],
+  "caption": "العصافير ذاكرت وخلصت المنهج 🐦\nأبدر ساعة صحيت فيها عشان تذاكر كانت كام؟",
+  "hashtags": [
+   "#المتوقع_والواقع",
+   "#مذاكرة"
+  ]
+ },
+ "pick_one": {
+  "topicKey": "تستغنى عن إيه أسبوع",
+  "headline": "لازم تستغنى عن واحدة أسبوع كامل!",
+  "options": [
+   {
+    "emoji": "☕",
+    "text": "الشاي"
+   },
+   {
+    "emoji": "📱",
+    "text": "الموبايل"
+   },
+   {
+    "emoji": "🥖",
+    "text": "العيش"
+   },
+   {
+    "emoji": "⏰",
+    "text": "«خمس دقايق كمان»"
+   }
+  ],
+  "caption": "هايص اختار رقم 4، وبعدها بخمس دقايق غيّر رأيه ⏰\nإنت هتضحي بإيه؟",
+  "hashtags": [
+   "#اختار_واحد_بس"
+  ]
+ },
+ "eyes_closed": {
+  "topicKey": "اكتب استراتيجياتهم وعينك مقفولة",
+  "headline": "غمّض عينك واكتب «استراتيجياتهم»",
+  "sub": "من غير تصليح… إحنا شايفينك",
+  "emoji": "🙈",
+  "caption": "هيصة كتبتها صح، وطلعت مفتّحة عين 🙈\nوريني كتبتها إزاي؟",
+  "hashtags": [
+   "#تحدي_تهييس"
+  ]
+ },
+ "then_now": {
+  "topicKey": "صورة العيلة",
+  "headline": "صورة العيلة",
+  "sides": [
+   {
+    "label": "زمان",
+    "emoji": "📷",
+    "text": "صورة واحدة في السنة، وكلنا مغمضين"
+   },
+   {
+    "label": "دلوقتي",
+    "emoji": "🤳",
+    "text": "300 صورة، ولسه بيقولوا «واحدة كمان»"
+   }
+  ],
+  "caption": "وفي الآخر بننزّل أول واحدة 📷\nمين في عيلتكم اللي دايمًا مغمض في الصور؟",
+  "hashtags": [
+   "#زمان_ودلوقتي",
+   "#صور"
+  ]
+ },
+ "law": {
+  "topicKey": "مش جعان كلوا إنتوا",
+  "headline": "المادة رقم 12",
+  "body": "كل من قال «مش جعان، كلوا إنتوا» يُمنع منعًا باتًا من مد إيده في طبق غيره.",
+  "footer": "العقوبة: يقوم يعمل الشاي للكل",
+  "emoji": "⚖️",
+  "caption": "القانون ده اتكتب بعد حادثة البطاطس الشهيرة 🍟\nمين المتهم الأول بـ«هدوق بس» عندكم؟",
+  "hashtags": [
+   "#قانون_تهييس",
+   "#هدوق_بس"
+  ]
+ },
+ "notify": {
+  "topicKey": "إشعارات المحفظة",
+  "headline": "المحفظة",
+  "sub": "يوم 5 الشهر",
+  "emoji": "👛",
+  "options": [
+   {
+    "text": "بتفتحني ليه؟"
+   },
+   {
+    "text": "مفيش جديد من إمبارح"
+   },
+   {
+    "text": "أنا بقيت شايلة البطاقة بس"
+   }
+  ],
+  "caption": "المحفظة عملتلنا كتم صوت 👛\nمرتبك بيصمد لحد يوم كام؟",
+  "hashtags": [
+   "#إشعار_غريب",
+   "#آخر_الشهر"
+  ]
+ },
+ "fake_ad": {
+  "topicKey": "خطة دايت للبيع",
+  "headline": "للبيع: خطة دايت",
+  "body": "استعمال نص يوم، لحد الساعة 2 الضهر بس. بحالتها، ومعاها خيارة هدية.",
+  "footer": "سبب البيع: الجيران بيشووا كفتة",
+  "emoji": "📋",
+  "caption": "السعر قابل للتفاوض، والكفتة لأ 🥒\nلو هتبيع حاجة اشتريتها ومستعملتهاش، هتبيع إيه؟",
+  "hashtags": [
+   "#إعلان_تهييس",
+   "#دايت"
+  ]
+ },
+ "complete": {
+  "topicKey": "مش بتاع مشاكل بس",
+  "headline": "أنا مش بتاع مشاكل، بس لو حد…",
+  "sub": "مثال: لو حد شرب من كوبايتي",
+  "emoji": "😤",
+  "caption": "ناس مسالمة جدًا، لحد ما حد يقرب من الكوباية ☕\nكمّلها إنت؟",
+  "hashtags": [
+   "#كمل_الجملة"
+  ]
+ },
+ "certificate": {
+  "topicKey": "آخر حلقة وهنام",
+  "headline": "شهادة تقدير",
+  "body": "تُمنح لكل بطل قال «آخر حلقة وهنام»، وقفل الشاشة والشمس بتطلع.",
+  "footer": "لجنة السهر… ومحدش فيهم صاحي يوقّع",
+  "emoji": "🏅",
+  "caption": "الشهادة تُستلم بعد الضهر، محدش هيصحى قبل كده 🏅\nإيه المسلسل اللي سهّرك للصبح؟",
+  "hashtags": [
+   "#شهادة_تقدير",
+   "#آخر_حلقة"
+  ]
+ },
+ "says_means": {
+  "topicKey": "القماش مبيكشش",
+  "headline": "بياع الهدوم",
+  "sides": [
+   {
+    "label": "بيقول",
+    "emoji": "👕",
+    "text": "القماش ده عمره ما يكشّ"
+   },
+   {
+    "label": "يقصد",
+    "emoji": "👶",
+    "text": "مبيكشّش… طول ما هو في المحل"
+   }
+  ],
+  "caption": "دخل الغسالة مقاسي، وطلع مقاس ابن أختي 👕\nإيه أشهر جملة بيقولها البياعين؟",
+  "hashtags": [
+   "#ترجمة_تهييس",
+   "#هدوم"
+  ]
+ },
+ "invention": {
+  "topicKey": "كنبة بترجع الريموت",
+  "headline": "كنبة بترجّع الريموت",
+  "body": "دوسة واحدة، والكنبة ترجّعلك الريموت اللي بلعته من غير ما تقوم.",
+  "footer": "عيبها الوحيد: بترجّع معاه لب من 2009",
+  "emoji": "🛋️",
+  "caption": "المخترع لسه بيدوّر على الريموت الأصلي 🛋️\nإيه الاختراع اللي بيتكم محتاجه حالًا؟",
+  "hashtags": [
+   "#اختراع_تهييس",
+   "#الريموت"
+  ]
+ }
+}

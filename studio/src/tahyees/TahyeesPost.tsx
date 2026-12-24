@@ -47,13 +47,13 @@ const Choices: React.FC<{ p: TahyeesPostProps }> = ({ p }) => (
 const Compare: React.FC<{ p: TahyeesPostProps }> = ({ p }) => (
   <>
     <div style={{ position: "absolute", top: 170, left: 70, right: 70 }}><Headline p={p} height={200} max={74} /></div>
-    <div dir="rtl" style={{ position: "absolute", top: 425, left: 70, right: 70, height: 500, display: "flex", gap: 30 }}>
+    <div dir="rtl" style={{ position: "absolute", top: 425, left: 70, right: 70, height: 545, display: "flex", gap: 30 }}>
       {(p.sides || []).slice(0, 2).map((s, i) => (
         <div key={i} style={{ ...box(i ? "#FFE1DC" : "#DFF6E4", 44), flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
           <div style={{ backgroundColor: i ? "#FF5A6E" : "#35B36B", borderBottom: `8px solid ${INK}` }}><Fit text={s.label} height={92} max={50} min={30} style={{ textAlign: "center", color: "#fff", lineHeight: 1.7 }} /></div>
           <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "8px 28px" }}>
             <Emoji e={s.emoji} size={165} />
-            <Fit text={s.text} height={190} max={54} min={30} style={{ width: "100%", textAlign: "center", color: INK, marginTop: 8 }} />
+            <Fit text={s.text} height={205} max={54} min={30} style={{ width: "100%", textAlign: "center", color: INK, marginTop: 8 }} />
           </div>
         </div>
       ))}
