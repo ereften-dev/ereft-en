@@ -1,9 +1,10 @@
 {
-  "_note": "The page is not in Postiz yet: allowedIntegrationIds is empty, so publish-postiz.mjs refuses to publish. Add the Facebook integration id after the page is connected.",
   "brandName": "تهييس دوت كوم",
   "videoFile": "reel-9x16.mp4",
   "expectedOrganizationName": "Tahyees Dotcom",
-  "allowedIntegrationIds": [],
+  "allowedIntegrationIds": [
+    "cmy28y74101akpd7d809rrjf0"
+  ],
   "blockedAccountNamePatterns": [
     "grand",
     "pavilion",
