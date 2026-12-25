@@ -70,9 +70,9 @@ on:
           - new
           - text
       publish_mode:
-        description: "Postiz publishing mode (none = make it only)"
+        description: "Postiz publishing mode (now = publish live at once, none = make it only)"
         required: true
-        default: "none"
+        default: "now"
         type: choice
         options:
           - none

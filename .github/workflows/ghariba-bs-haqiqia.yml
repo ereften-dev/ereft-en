@@ -45,9 +45,9 @@ on:
         default: "auto"
         type: string
       publish_mode:
-        description: "Postiz publishing mode (none = render only until pages are connected)"
+        description: "Postiz publishing mode (now = publish live at once, none = make the video only)"
         required: true
-        default: "none"
+        default: "now"
         type: choice
         options:
           - none
