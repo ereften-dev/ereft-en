@@ -202,7 +202,7 @@ function inside(phrase, heard) {
  */
 export function judgeCut(lines, heard) {
   const own = lines.map((l, i) => heardAs(l, heard[i]));
-  const moved = lines.flatMap((l, i) => phrasesOf(l).filter((p) => plain(p).length >= 4 && heard.some((h, j) => { const there = j === i ? 0 : inside(p, h); return there >= 0.6 && there > inside(p, heard[i]) + 0.3; })));
+  const moved = lines.flatMap((l, i) => phrasesOf(l).filter((p) => plain(p).length >= 4 && heard.some((h, j) => { const there = j === i || inside(p, lines[j].text) >= 0.6 ? 0 : inside(p, h); /* words that line j has anyway */ return there >= 0.6 && there > inside(p, heard[i]) + 0.3; })));
   // A long phrase is never misheard as a whole: when nothing of it is there, the voice left it out.
   const missing = lines.flatMap((l, i) => (own[i] < 0.4 && plain(l.text).length > 5 ? [l.text] : phrasesOf(l).filter((p) => plain(p).length >= 12 && inside(p, heard[i]) < 0.35)));
   const mean = own.reduce((a, b) => a + b, 0) / own.length;
