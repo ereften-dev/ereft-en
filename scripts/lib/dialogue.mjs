@@ -8,7 +8,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fetchGeminiContent } from "./env.mjs";
-import { diacritizeForEgyptianEdgeTTS, prepareTextForEgyptianTTS, shortenPauses } from "../generate-voiceover.mjs";
+import { diacritizeForEgyptianEdgeTTS, paidKeyProblem, prepareTextForEgyptianTTS, shortenPauses } from "../generate-voiceover.mjs";
 
 const require = createRequire(import.meta.url);
 const SR = 24000;
@@ -374,10 +374,10 @@ export async function findLines(lines, pcm, listen = hear) {
 const STYLE = { happy: "cheerful", shock: "shocked", angry: "annoyed", smug: "deadpan", sad: "sad", think: "curious" };
 
 /** All lines of one character in one call with one voice: with two voices in one call Gemini mixed them up (2026-12-24). */
-async function geminiLines(lines, voice, model, outputDir) {
+async function geminiLines(lines, voice, model, outputDir, apiKey = process.env.GEMINI_API_KEY) {
   const styled = /-3\.8-/.test(model); // only these take a style per line
   const text = (l) => prepareTextForEgyptianTTS(l.say || l.text);
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`, {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal: AbortSignal.timeout(180000),
@@ -469,21 +469,26 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
   const cast = [...new Set(lines.map((l) => l.who))];
   const usedUp = new Set();
   let calls = 0;
+  let paidFailed = false;
+
+  const say = async (own, voice, model, apiKey) => {
+    const rawFile = path.join(outputDir, "voice-raw.wav");
+    fs.writeFileSync(rawFile, wav(await geminiLines(own, voice, model, outputDir, apiKey)));
+    const pcm = decode(rawFile, `atempo=${speed}`);
+    fs.rmSync(rawFile, { force: true });
+    const found = await findLines(own, pcm);
+    const at = (sec) => Math.max(0, Math.min(pcm.length, Math.round(sec * SR) * 2));
+    const clips = found.map((t) => shortenPauses(pcm.subarray(at(t.startSec - 0.04), at(t.endSec + 0.06)), SR, { maxPauseSec: 0.45, keepPauseSec: 0.3 }));
+    console.log(`   Voice ${voice} on ${model}: ${own.length} lines${apiKey ? " (paid backup key)" : ""}`);
+    return { clips: level(clips), name: `${model}:${voice}` };
+  };
 
   const character = async (own, voice) => {
     for (const model of voiceCfg.models) {
       for (let tryNo = 1; tryNo <= 2 && !usedUp.has(model) && calls < MAX_TTS_CALLS; tryNo++) {
         try {
           calls++;
-          const rawFile = path.join(outputDir, "voice-raw.wav");
-          fs.writeFileSync(rawFile, wav(await geminiLines(own, voice, model, outputDir)));
-          const pcm = decode(rawFile, `atempo=${speed}`);
-          fs.rmSync(rawFile, { force: true });
-          const found = await findLines(own, pcm);
-          const at = (sec) => Math.max(0, Math.min(pcm.length, Math.round(sec * SR) * 2));
-          const clips = found.map((t) => shortenPauses(pcm.subarray(at(t.startSec - 0.04), at(t.endSec + 0.06)), SR, { maxPauseSec: 0.45, keepPauseSec: 0.3 }));
-          console.log(`   Voice ${voice} on ${model}: ${own.length} lines`);
-          return { clips: level(clips), name: `${model}:${voice}` };
+          return await say(own, voice, model);
         } catch (err) {
           const msg = String(err.message || "");
           const daily = /PerDay/.test(msg);
@@ -492,6 +497,15 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
           if (!daily && /\b429\b|\b50[03]\b/.test(msg) && tryNo === 1) await new Promise((r) => setTimeout(r, 35000));
           else break;
         }
+      }
+    }
+    // Owner 2026-12-25: one paid key for all pages, used only when this page's free voices are used up.
+    if (usedUp.size && process.env.GEMINI_API_KEY_PAID && !paidFailed) {
+      try {
+        return await say(own, voice, voiceCfg.models[0], process.env.GEMINI_API_KEY_PAID);
+      } catch (err) {
+        paidFailed = true;
+        console.warn(`⚠️  Paid backup key: ${paidKeyProblem(err)}`);
       }
     }
     return null;

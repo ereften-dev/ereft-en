@@ -121,6 +121,7 @@ jobs:
         if: steps.cfg.outputs.mode == 'news'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_ESTESMAR || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_PAID: ${{ secrets.GEMINI_API_KEY_PAID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -136,6 +137,7 @@ jobs:
         if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'compare' || steps.cfg.outputs.mode == 'moneytip'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_ESTESMAR || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_PAID: ${{ secrets.GEMINI_API_KEY_PAID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           TOPIC: ${{ inputs.custom_topic }}
@@ -150,6 +152,7 @@ jobs:
         if: steps.cfg.outputs.mode == 'deepdive'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_ESTESMAR || secrets.GEMINI_API_KEY_LONGFORM || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_PAID: ${{ secrets.GEMINI_API_KEY_PAID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           TOPIC: ${{ inputs.custom_topic }}

@@ -157,6 +157,7 @@ jobs:
         if: steps.cfg.outputs.mode == 'news'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_LEEK_FELKORA || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_PAID: ${{ secrets.GEMINI_API_KEY_PAID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -172,6 +173,7 @@ jobs:
         if: steps.cfg.outputs.mode == 'whatis' || steps.cfg.outputs.mode == 'rules' || steps.cfg.outputs.mode == 'compare' || steps.cfg.outputs.mode == 'today'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_LEEK_FELKORA || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_PAID: ${{ secrets.GEMINI_API_KEY_PAID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts' }}
           TOPIC: ${{ inputs.custom_topic }}

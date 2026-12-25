@@ -311,7 +311,7 @@ ${baseline}`;
 }
 
 export async function generateWithGeminiTTS(fullText, voiceCfg, outputDir) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = voiceCfg.apiKey || process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
 
   const model = voiceCfg.forceModel || process.env.GEMINI_TTS_MODEL || voiceCfg.model || "gemini-3.8-flash-lite-tts";
@@ -460,6 +460,14 @@ export function geminiAttempts(voiceCfg = {}) {
   return order.flatMap((voiceId) => (map[voiceId] || []).map((model) => ({ voiceId, model })));
 }
 
+/** Why the paid backup key gave no voice, in words the owner can act on. */
+export function paidKeyProblem(err) {
+  const msg = String(err?.message || "").replace(/\s+/g, " ");
+  if (/free_?tier/i.test(msg)) return "this key is on the free tier; it must be from a project with billing";
+  if (/\b402\b/.test(msg)) return "its credit is used up";
+  return msg.slice(0, 160);
+}
+
 export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
   fs.mkdirSync(outputDir, { recursive: true });
   const rawScript = scriptLines.join(" ").replace(/\s+/g, " ").trim();
@@ -485,6 +493,16 @@ export async function generateNewsVoiceover(scriptLines, voiceCfg, outputDir) {
       }
     }
     if (result) break;
+  }
+  // Owner 2026-12-25: one paid key for all pages (GEMINI_API_KEY_PAID), used only when a page's free voices are used up.
+  if (!result && usedUp.size && process.env.GEMINI_API_KEY_PAID) {
+    const { voiceId, model } = geminiAttempts(voiceCfg)[0];
+    try {
+      result = await generateWithGeminiTTS(ttsText, { ...voiceCfg, voiceId, forceModel: model, apiKey: process.env.GEMINI_API_KEY_PAID }, outputDir);
+      console.log(`   Voice: ${voiceId} on ${model || "the usual model"} (paid backup key)`);
+    } catch (err) {
+      console.warn(`⚠️  Paid backup key: ${paidKeyProblem(err)}`);
+    }
   }
   if (!result) {
     console.warn("⚠️  Every Gemini voice/model failed. Falling back to Edge TTS...");

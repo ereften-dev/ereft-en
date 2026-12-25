@@ -130,6 +130,7 @@ jobs:
       - name: Make the next reel or picture
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_TAHYEES || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_PAID: ${{ secrets.GEMINI_API_KEY_PAID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           SEGMENT: ${{ inputs.segment || 'auto' }}
