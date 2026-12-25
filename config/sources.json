@@ -203,7 +203,8 @@
       "type": "rss",
       "url": "https://www.dostor.org/rss",
       "region": "egypt",
-      "enabled": true
+      "enabled": false,
+      "note": "Refuses GitHub's servers (403, seen 2026-12-25); works from a PC only."
     },
     {
       "id": "vetogate-rss",
@@ -220,8 +221,9 @@
       "type": "rss",
       "url": "https://www.albawabhnews.com/rss.aspx",
       "region": "egypt",
-      "enabled": true,
-      "hoursAhead": 2
+      "enabled": false,
+      "hoursAhead": 2,
+      "note": "Refuses GitHub's servers (403, seen 2026-12-25); works from a PC only."
     },
     {
       "id": "shorouk-egypt",

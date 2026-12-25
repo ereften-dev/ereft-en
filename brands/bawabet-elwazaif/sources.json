@@ -201,9 +201,10 @@
       "type": "rss",
       "url": "https://www.dostor.org/rss",
       "region": "egypt",
-      "enabled": true,
+      "enabled": false,
       "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
-      "maxItems": 60
+      "maxItems": 60,
+      "note": "Refuses GitHub's servers (403, seen 2026-12-25); works from a PC only."
     },
     {
       "id": "press-elbashayer",
@@ -211,9 +212,10 @@
       "type": "rss",
       "url": "https://elbashayer.com/feed/",
       "region": "egypt",
-      "enabled": true,
+      "enabled": false,
       "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
-      "maxItems": 60
+      "maxItems": 60,
+      "note": "Refuses GitHub's servers (403, seen 2026-12-25); works from a PC only."
     },
     {
       "id": "press-vetogate",
@@ -232,10 +234,11 @@
       "type": "rss",
       "url": "https://www.albawabhnews.com/rss.aspx",
       "region": "egypt",
-      "enabled": true,
+      "enabled": false,
       "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
       "maxItems": 60,
-      "hoursAhead": 2
+      "hoursAhead": 2,
+      "note": "Refuses GitHub's servers (403, seen 2026-12-25); works from a PC only."
     },
     {
       "id": "press-masrawy",
