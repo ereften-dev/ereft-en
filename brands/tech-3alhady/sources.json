@@ -73,6 +73,154 @@
       "url": "https://feeds.arstechnica.com/arstechnica/technology-lab",
       "region": "tech-global",
       "enabled": true
+    },
+    {
+      "id": "engadget",
+      "name": "Engadget",
+      "type": "rss",
+      "url": "https://www.engadget.com/rss.xml",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "gsmarena",
+      "name": "GSMArena",
+      "type": "rss",
+      "url": "https://www.gsmarena.com/rss-news-reviews.php3",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "macrumors",
+      "name": "MacRumors",
+      "type": "rss",
+      "url": "https://feeds.macrumors.com/MacRumors-All",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "wired",
+      "name": "WIRED",
+      "type": "rss",
+      "url": "https://www.wired.com/feed/rss",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "bleeping",
+      "name": "BleepingComputer",
+      "type": "rss",
+      "url": "https://www.bleepingcomputer.com/feed/",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "xda",
+      "name": "XDA",
+      "type": "rss",
+      "url": "https://www.xda-developers.com/feed/",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "openai-news",
+      "name": "OpenAI",
+      "type": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "google-blog",
+      "name": "Google",
+      "type": "rss",
+      "url": "https://blog.google/rss/",
+      "region": "tech-global",
+      "enabled": true
+    },
+    {
+      "id": "sky-tech",
+      "name": "سكاي نيوز عربية - تكنولوجيا",
+      "type": "rss",
+      "url": "https://www.skynewsarabia.com/rss/technology.xml",
+      "region": "tech-ar",
+      "enabled": true,
+      "match": "هاتف|هواتف|تطبيق|ذكاء|آيفون|أندرويد|غوغل|جوجل|أبل|واتساب|شريحة|روبوت|إنترنت|سيبران|اختراق|ميتا|تقني|تكنولوج|سامسونغ|شاومي"
+    },
+    {
+      "id": "bing-whatsapp",
+      "name": "بحث: واتساب وتطبيقات",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%85%D9%8A%D8%B2%D8%A9%20%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%20%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB&format=rss&setlang=ar&cc=EG",
+      "region": "tech-ar",
+      "enabled": true
+    },
+    {
+      "id": "bing-phones",
+      "name": "بحث: موبايلات",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%87%D8%A7%D8%AA%D9%81%20%D8%AC%D8%AF%D9%8A%D8%AF%20%D9%85%D9%88%D8%A7%D8%B5%D9%81%D8%A7%D8%AA%20%D8%B3%D8%B9%D8%B1%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82%20%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%D8%AC%20%D8%B4%D8%A7%D9%88%D9%85%D9%8A%20%D8%A2%D9%8A%D9%81%D9%88%D9%86&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "tech-ar",
+      "enabled": true
     }
-  ]
+  ],
+  "ideaSources": {
+    "whatis": [
+      {
+        "name": "How-To Geek",
+        "url": "https://www.howtogeek.com/feed/"
+      },
+      {
+        "name": "MakeUseOf",
+        "url": "https://www.makeuseof.com/feed/"
+      }
+    ],
+    "compare": [
+      {
+        "name": "How-To Geek",
+        "url": "https://www.howtogeek.com/feed/"
+      },
+      {
+        "name": "Tom's Guide",
+        "url": "https://www.tomsguide.com/feeds/all",
+        "match": "phone|laptop|app|android|iphone|wi-?fi|ai\\b|battery|privacy|scam"
+      }
+    ],
+    "techtip": [
+      {
+        "name": "How-To Geek",
+        "url": "https://www.howtogeek.com/feed/"
+      },
+      {
+        "name": "MakeUseOf",
+        "url": "https://www.makeuseof.com/feed/"
+      },
+      {
+        "name": "Lifehacker",
+        "url": "https://lifehacker.com/feed/rss",
+        "match": "phone|app|google|apple|windows|privacy|ai\\b|tech"
+      }
+    ],
+    "aitool": [
+      {
+        "name": "Product Hunt",
+        "url": "https://www.producthunt.com/feed"
+      },
+      {
+        "name": "Tom's Guide AI",
+        "url": "https://www.tomsguide.com/feeds/all",
+        "match": "\\bai\\b|chatgpt|gemini|claude"
+      }
+    ],
+    "deepdive": [
+      {
+        "name": "Product Hunt",
+        "url": "https://www.producthunt.com/feed"
+      },
+      {
+        "name": "MakeUseOf",
+        "url": "https://www.makeuseof.com/feed/"
+      }
+    ]
+  }
 }

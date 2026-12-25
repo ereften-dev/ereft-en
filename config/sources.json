@@ -91,7 +91,8 @@
       "type": "rss",
       "url": "https://www.youm7.com/rss/SectionRss?SectionID=65",
       "region": "egypt",
-      "enabled": true
+      "enabled": false,
+      "note": "The site closed its feeds (seen 2026-12-25: 0 items everywhere)."
     },
     {
       "id": "rss-youm7-latest",
@@ -99,7 +100,8 @@
       "type": "rss",
       "url": "https://www.youm7.com/rss/SectionRss?SectionID=97",
       "region": "egypt",
-      "enabled": true
+      "enabled": false,
+      "note": "The site closed its feeds (seen 2026-12-25: 0 items everywhere)."
     },
     {
       "id": "rss-youm7-world",
@@ -107,7 +109,8 @@
       "type": "rss",
       "url": "https://www.youm7.com/rss/SectionRss?SectionID=12",
       "region": "middle-east",
-      "enabled": true
+      "enabled": false,
+      "note": "The site closed its feeds (seen 2026-12-25: 0 items everywhere)."
     },
     {
       "id": "rss-masrawy-egypt",
@@ -185,6 +188,112 @@
       "region": "middle-east",
       "enabled": false,
       "note": "Requires APIFY_TOKEN in GitHub Secrets"
+    },
+    {
+      "id": "elbalad-rss",
+      "name": "صدى البلد",
+      "type": "rss",
+      "url": "https://www.elbalad.news/rss.aspx",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "dostor-rss",
+      "name": "الدستور",
+      "type": "rss",
+      "url": "https://www.dostor.org/rss",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "vetogate-rss",
+      "name": "فيتو",
+      "type": "rss",
+      "url": "https://www.vetogate.com/rss.aspx",
+      "region": "egypt",
+      "enabled": true,
+      "hoursAhead": 2
+    },
+    {
+      "id": "albawabh-rss",
+      "name": "البوابة نيوز",
+      "type": "rss",
+      "url": "https://www.albawabhnews.com/rss.aspx",
+      "region": "egypt",
+      "enabled": true,
+      "hoursAhead": 2
+    },
+    {
+      "id": "shorouk-egypt",
+      "name": "الشروق",
+      "type": "rss",
+      "url": "https://www.shorouknews.com/egypt/rss",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "shorouk-economy",
+      "name": "الشروق",
+      "type": "rss",
+      "url": "https://www.shorouknews.com/economy/rss",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "asharq-rss",
+      "name": "الشرق للأخبار",
+      "type": "rss",
+      "url": "https://asharq.com/rss.xml",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "cnn-arabic",
+      "name": "سي إن إن بالعربية",
+      "type": "rss",
+      "url": "https://arabic.cnn.com/api/v1/rss/rss.xml",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "france24-arabic",
+      "name": "فرانس 24",
+      "type": "rss",
+      "url": "https://www.france24.com/ar/rss",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "bing-prices",
+      "name": "بحث: أسعار وقرارات",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D9%8A%D9%88%D9%85%20%D9%81%D9%8A%20%D9%85%D8%B5%D8%B1%20%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9%20%D9%82%D8%B1%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D8%A9&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-services",
+      "name": "بحث: خدمات المواطنين",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%B2%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AA%D9%85%D9%88%D9%8A%D9%86%20%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%B1%20%D9%82%D8%B1%D8%A7%D8%B1%20%D8%AC%D8%AF%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-pensions",
+      "name": "بحث: معاشات ومرتبات",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%A7%D9%84%D9%85%D8%B9%D8%A7%D8%B4%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D8%A8%D8%A7%D8%AA%20%D9%85%D9%88%D8%B9%D8%AF%20%D8%B5%D8%B1%D9%81%20%D8%B2%D9%8A%D8%A7%D8%AF%D8%A9&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-education",
+      "name": "بحث: تعليم وامتحانات",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%B2%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B1%D8%A8%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85%20%D8%A7%D9%85%D8%AA%D8%AD%D8%A7%D9%86%D8%A7%D8%AA%20%D9%82%D8%B1%D8%A7%D8%B1&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
     }
   ]
 }

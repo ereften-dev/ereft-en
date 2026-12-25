@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson, fetchGeminiContent } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
 import { fixLetters } from "./select-and-script.mjs";
+import { generateNewTopic, ideasBlock } from "./lib/topic-ideas.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
 
@@ -77,7 +78,7 @@ function formatCairoDate() {
   }
 }
 
-async function generateFinanceContent(type, brand, seenTopics, forcedTopic = "") {
+async function generateFinanceContent(type, brand, seenTopics, forcedTopic = "", ideas = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const meta = TYPE_META[type];
@@ -93,6 +94,7 @@ ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(
 
 === TASK ===
 ${forcedTopic ? `Use this exact topic: "${forcedTopic}"` : meta.promptHint}
+${ideasBlock(ideas)}
 
 Write a super clear, calm, accurate 25-40 second explainer in **light Cairo Egyptian Arabic (عامية مصرية رايقة ومثقفة)**:
 - FIRST LINE opens directly with the core financial question or hook in 5-10 words (no greeting, no "أهلاً بيكم").
@@ -186,7 +188,15 @@ async function main() {
   if (!meta) throw new Error(`Unknown finance explainer type "${args.type}".`);
 
   const topicState = readJson(brandCtx.seenTopicsFile, { seenTopics: [], lastRunAt: null });
-  const content = await generateFinanceContent(args.type, brand, topicState.seenTopics || [], args.topic);
+  const seenTopics = topicState.seenTopics || [];
+  const content = await generateNewTopic({
+    brandCtx, type: args.type, seen: seenTopics, forcedTopic: args.topic,
+    generate: (ideas, topic) => generateFinanceContent(args.type, brand, seenTopics, topic, ideas),
+  });
+  if (!content) {
+    console.log("ℹ️  Only topics that were already used came back. No video this time.");
+    return;
+  }
 
   const scriptLines = (content.scriptLines || []).map((l) => fixLetters(l)).filter(Boolean);
   const jobId = `${brandCtx.slug}-${args.type}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;

@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson, fetchGeminiContent } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
 import { fixLetters } from "./select-and-script.mjs";
+import { generateNewTopic, ideasBlock } from "./lib/topic-ideas.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
 import { buildFootballToday } from "./football-today.mjs";
@@ -85,7 +86,7 @@ function formatCairoDate() {
   }
 }
 
-async function generateFootballContent(type, brand, seenTopics, forcedTopic = "") {
+async function generateFootballContent(type, brand, seenTopics, forcedTopic = "", ideas = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const meta = TYPE_META[type];
@@ -106,6 +107,7 @@ ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(
 
 === TASK ===
 ${forcedTopic ? `Use this exact topic: "${forcedTopic}"` : meta.promptHint}
+${ideasBlock(ideas)}
 
 Write a super clear, friendly, accurate 25-40 second explainer in **light Cairo Egyptian Arabic (عامية مصرية بلغة جمهور الكورة)**:
 - FIRST LINE opens directly with the core question or hook in 5-10 words (no greeting, no "أهلاً بيكم").
@@ -201,7 +203,17 @@ async function main() {
   if (!meta) throw new Error(`Unknown football explainer type "${args.type}".`);
 
   const topicState = readJson(brandCtx.seenTopicsFile, { seenTopics: [], lastRunAt: null });
-  const content = await generateFootballContent(args.type, brand, topicState.seenTopics || [], args.topic);
+  const seenTopics = topicState.seenTopics || [];
+  const content = args.type === "today"
+    ? await generateFootballContent(args.type, brand, seenTopics, args.topic)
+    : await generateNewTopic({
+        brandCtx, type: args.type, seen: seenTopics, forcedTopic: args.topic,
+        generate: (ideas, topic) => generateFootballContent(args.type, brand, seenTopics, topic, ideas),
+      });
+  if (!content) {
+    console.log("ℹ️  Only topics that were already used came back. No video this time.");
+    return;
+  }
   if (!content) {
     // "on this day" with no football event: a day without this video, not an error.
     console.log("ℹ️  No video for this segment today.");

@@ -3,6 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson, fetchGeminiContent } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
+import { generateNewTopic, ideasBlock } from "./lib/topic-ideas.mjs";
 import { fixLetters } from "./select-and-script.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
@@ -202,7 +203,7 @@ async function callGeminiJson(apiKey, prompt, label, temperature = 0.5) {
   throw lastErr || new Error(`${label} failed`);
 }
 
-async function generateLongFormContent(brand, seenTopics, forcedTopic = "") {
+async function generateLongFormContent(brand, seenTopics, forcedTopic = "", ideas = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const primaryTag = brand.primaryHashtag || "#تكنولوجيا_على_الهادي";
@@ -228,7 +229,7 @@ ${
         ? `Pick ONE practical, high-demand Egyptian/Arab investing or personal finance deep-dive topic (e.g. صناديق الاستثمار في الدهب في مصر, أذون الخزانة للمبتدئين خطوة بخطوة, إزاي تبدأ في البورصة المصرية بـ 1000 جنيه, مقارنة الدهب vs الشهادات البنكية, خطة بناء صندوق الطوارئ من الصفر, قاعدة توزيع المرتب والادخار الذكي, شراء السبائك الذهبية بدون خسارة المصنعية). Never invent fake bank rates or promise guaranteed returns.`
         : `Pick ONE real, genuinely popular, verified AI tool or new technology that Egyptian/Arab students, freelancers, or tech-curious viewers will love learning in depth (e.g. Google NotebookLM, Perplexity AI, Cursor AI, Gamma App, Notion AI, Claude Projects, n8n Automation, Obsidian, Local LLMs with Ollama, Napkin AI). Never invent a fake tool or fake URL.`
 }
-
+${ideasBlock(ideas)}
 === STRICT REQUIREMENTS ===
 - Return EXACTLY 5 chapters in this layout order:
   1. "overview" (4 short bullets)
@@ -318,7 +319,15 @@ async function main() {
   const seenLongformFile = path.join(brandCtx.stateDir, "seen-longform.json");
   const state = readJson(seenLongformFile, { seenTopics: [], lastRunAt: null });
 
-  const content = await generateLongFormContent(brand, state.seenTopics || [], args.topic);
+  const seenTopics = state.seenTopics || [];
+  const content = await generateNewTopic({
+    brandCtx, type: "deepdive", seen: seenTopics, forcedTopic: args.topic,
+    generate: (ideas, topic) => generateLongFormContent(brand, seenTopics, topic, ideas),
+  });
+  if (!content) {
+    console.log("ℹ️  Only topics that were already used came back. No long video this time.");
+    return;
+  }
   const rawChapters = Array.isArray(content.chapters) ? content.chapters.slice(0, 5) : [];
   if (rawChapters.length < 3) {
     throw new Error(`Expected 5 chapters from Gemini, got ${rawChapters.length}.`);

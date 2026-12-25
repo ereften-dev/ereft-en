@@ -1,12 +1,66 @@
 {
   "_about": "Where «تهييس دوت كوم» gets IDEAS from (owner 2026-12-24). Only the situation is taken: the joke is always written by us, and nobody else's post, picture or video is ever published (Meta lowers pages that mostly repost, rule of 2026-03-13).",
-  "segments": ["news", "expert", "if_egyptian"],
+  "segments": [
+    "news",
+    "expert",
+    "if_egyptian"
+  ],
   "maxAgeDays": 7,
   "oddNews": [
-    { "id": "upi", "name": "UPI Odd News", "url": "https://rss.upi.com/news/odd_news.rss" },
-    { "id": "gnews-odd", "name": "أخبار جوجل: أغرب", "query": "(أغرب OR \"واقعة طريفة\") when:7d" },
-    { "id": "gnews-animals", "name": "أخبار جوجل: حيوانات", "query": "(قطة OR كلب OR قرد OR فيل OR ببغاء OR دجاجة OR ماعز) (طريف OR غريب OR يقتحم OR يفاجئ) when:7d" }
+    {
+      "id": "upi",
+      "name": "UPI Odd News",
+      "url": "https://rss.upi.com/news/odd_news.rss"
+    },
+    {
+      "id": "gnews-odd",
+      "name": "أخبار جوجل: أغرب",
+      "query": "(أغرب OR \"واقعة طريفة\") when:7d"
+    },
+    {
+      "id": "gnews-animals",
+      "name": "أخبار جوجل: حيوانات",
+      "query": "(قطة OR كلب OR قرد OR فيل OR ببغاء OR دجاجة OR ماعز) (طريف OR غريب OR يقتحم OR يفاجئ) when:7d"
+    },
+    {
+      "id": "gnews-odd-en",
+      "name": "Google News: funny",
+      "url": "https://news.google.com/rss/search?q=weird%20funny%20animal%20when%3A7d&hl=en&gl=US&ceid=US:en"
+    },
+    {
+      "id": "goodnews",
+      "name": "Good News Network",
+      "url": "https://www.goodnewsnetwork.org/feed/"
+    },
+    {
+      "id": "boredpanda",
+      "name": "Bored Panda",
+      "url": "https://www.boredpanda.com/feed/"
+    }
   ],
-  "trends": { "name": "Google Trends Egypt", "url": "https://trends.google.com/trending/rss?geo=EG" },
-  "days": { "name": "Days Of The Year", "url": "https://www.daysoftheyear.com/today/" }
+  "trends": {
+    "name": "Google Trends Egypt",
+    "url": "https://trends.google.com/trending/rss?geo=EG"
+  },
+  "days": {
+    "name": "Days Of The Year",
+    "url": "https://www.daysoftheyear.com/today/"
+  },
+  "life": [
+    {
+      "id": "gnews-home",
+      "name": "أخبار جوجل: البيت والجيران",
+      "query": "(الأكل OR المطبخ OR الغسالة OR التكييف OR الجيران) (نصائح OR مشكلة OR حيلة) when:7d"
+    },
+    {
+      "id": "gnews-study",
+      "name": "أخبار جوجل: دراسات",
+      "query": "دراسة (النوم OR القهوة OR الموبايل OR الكسل) when:7d"
+    },
+    {
+      "id": "gnews-work",
+      "name": "أخبار جوجل: شغل ومواصلات",
+      "query": "(موظف OR طالب OR عريس OR سواق) (موقف طريف OR غريب) when:7d"
+    }
+  ]
 }

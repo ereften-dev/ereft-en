@@ -32,7 +32,8 @@
       "type": "rss",
       "url": "https://www.youm7.com/rss/SectionRss?SectionID=298",
       "region": "egypt",
-      "enabled": true
+      "enabled": false,
+      "note": "The site closed its feeds (seen 2026-12-25: 0 items everywhere)."
     },
     {
       "id": "rss-youm7-worldsport",
@@ -40,7 +41,8 @@
       "type": "rss",
       "url": "https://www.youm7.com/rss/SectionRss?SectionID=332",
       "region": "egypt",
-      "enabled": true
+      "enabled": false,
+      "note": "The site closed its feeds (seen 2026-12-25: 0 items everywhere)."
     },
     {
       "id": "rss-skynews-sport",
@@ -72,6 +74,72 @@
       "type": "rss",
       "url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
       "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "almasry-sport",
+      "name": "المصري اليوم - رياضة",
+      "type": "rss",
+      "url": "https://www.almasryalyoum.com/rss/rssfeeds?sectionId=8",
+      "region": "egypt",
+      "enabled": true,
+      "maxItems": 20,
+      "match": "الأهلي|الزمالك|بيراميدز|دوري|كأس|مباراة|ماتش|لاعب|منتخب|مدرب|صلاح|مرموش|كرة|هدف|فيفا|(?<!\\p{L})(ال)?كاف(?!\\p{L})|حكم"
+    },
+    {
+      "id": "dw-sport",
+      "name": "دويتشه فيله - رياضة",
+      "type": "rss",
+      "url": "https://rss.dw.com/xml/rss-ar-sports",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "as-soccer",
+      "name": "AS - Soccer",
+      "type": "rss",
+      "url": "https://feeds.as.com/mrss-s/pages/as/site/en.as.com/section/soccer/portada/",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "sky-football",
+      "name": "Sky Sports - Football",
+      "type": "rss",
+      "url": "https://www.skysports.com/rss/11095",
+      "region": "global",
+      "enabled": true
+    },
+    {
+      "id": "bing-ahly",
+      "name": "بحث: الأهلي",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%20%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-zamalek",
+      "name": "بحث: الزمالك",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%86%D8%A7%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%84%D9%83%20%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-abroad",
+      "name": "بحث: المحترفين المصريين",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%85%D8%AD%D9%85%D8%AF%20%D8%B5%D9%84%D8%A7%D8%AD%20%D9%85%D8%B1%D9%85%D9%88%D8%B4%20%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D8%B1%D9%81%D9%8A%D9%86%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D9%8A%D9%86&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-national",
+      "name": "بحث: منتخب مصر",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%85%D9%86%D8%AA%D8%AE%D8%A8%20%D9%85%D8%B5%D8%B1%20%D8%A3%D9%85%D9%85%20%D8%A3%D9%81%D8%B1%D9%8A%D9%82%D9%8A%D8%A7%20%D9%83%D8%A3%D8%B3%20%D8%A7%D9%84%D8%B9%D8%A7%D9%84%D9%85&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
       "enabled": true
     }
   ]

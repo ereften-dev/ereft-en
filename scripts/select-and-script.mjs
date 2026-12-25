@@ -1,6 +1,7 @@
 import path from "node:path";
 import { ROOT, readJson, fetchGeminiContent } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
+import { findRepeat, onePerStory } from "./lib/repeat.mjs";
 
 /**
  * Uses Gemini to:
@@ -10,17 +11,29 @@ import { resolveBrand } from "./lib/brand.mjs";
  *  4. Write a fact-locked 25–40s Cairo Egyptian Arabic script that opens with the fact itself (owner 2026-12-11)
  *  5. Generate headline, category, visual search keywords, and social copy for all platforms
  */
-const MAX_CANDIDATES = 30;
+const MAX_CANDIDATES = 40;
+
+/** Sources take turns, newest first in each, so one busy site does not push the others out. */
+function takeTurns(items, max) {
+  const bySource = new Map();
+  for (const item of items) {
+    if (!bySource.has(item.sourceId)) bySource.set(item.sourceId, []);
+    bySource.get(item.sourceId).push(item);
+  }
+  const lists = [...bySource.values()];
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  return Array.from({ length: longest }, (_, n) => lists.map((l) => l[n]).filter(Boolean)).flat().slice(0, max);
+}
 
 /**
- * Owner 2026-12-06: Egypt first. Up to 30 news go to Gemini, newest first,
- * with at least 18 places kept for Egyptian channels when they have news.
+ * Owner 2026-12-06: Egypt first. Up to 40 news go to Gemini, newest first,
+ * with at least 26 places kept for Egyptian channels when they have news.
  */
 export function pickCandidates(candidates, niche = "news") {
   if (niche === "tech") {
     const ar = candidates.filter((c) => c.region === "tech-ar");
     const global = candidates.filter((c) => c.region !== "tech-ar");
-    const chosen = [...ar.slice(0, 15), ...global.slice(0, MAX_CANDIDATES - Math.min(15, ar.length))];
+    const chosen = [...takeTurns(ar, 20), ...takeTurns(global, MAX_CANDIDATES - Math.min(20, ar.length))];
     const rest = candidates.filter((c) => !chosen.includes(c));
     return [...chosen, ...rest]
       .slice(0, MAX_CANDIDATES)
@@ -28,7 +41,7 @@ export function pickCandidates(candidates, niche = "news") {
   }
   const egypt = candidates.filter((c) => c.region === "egypt");
   const other = candidates.filter((c) => c.region !== "egypt");
-  const chosen = [...egypt.slice(0, 18), ...other.slice(0, MAX_CANDIDATES - Math.min(18, egypt.length))];
+  const chosen = [...takeTurns(egypt, 26), ...takeTurns(other, MAX_CANDIDATES - Math.min(26, egypt.length))];
   const rest = candidates.filter((c) => !chosen.includes(c));
   return [...chosen, ...rest]
     .slice(0, MAX_CANDIDATES)
@@ -677,7 +690,7 @@ Respond ONLY with valid JSON:
 `.trim();
 }
 
-export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = [], brandCtx = null) {
+export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = [], brandCtx = null, usedStories = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is missing. Add it to .env or GitHub Secrets.");
@@ -695,6 +708,13 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
     const ids = new Set();
     candidates = candidates.filter((c) => !ids.has(c.id) && ids.add(c.id) && !isRepeatJob(c.title, recentHeadlines));
   }
+  // A story already told is not offered again. For "عرفت إن؟" the copies on other sites stay: they confirm breaking news.
+  if (!isManual) {
+    const before = candidates.length;
+    candidates = candidates.filter((c) => !findRepeat(c, usedStories, niche));
+    if (candidates.length < before) console.log(`⏭️  ${before - candidates.length} item(s) tell a story already used.`);
+    if (niche !== "news") candidates = onePerStory(candidates, niche);
+  }
   let shown = isManual ? [] : pickCandidates(candidates, niche);
   if (niche === "jobs" && !isManual) {
     // The feed snippet is tiny: read the full article of each candidate so the description can hold every detail.
@@ -707,7 +727,10 @@ export async function selectAndScriptNews(candidates, recentHeadlines = [], manu
     shown = shown.filter((item) => {
       const internal = isInternalJobAd(`${item.title}\n${item.text}`);
       if (internal) console.log(`⏭️  Internal job ad (staff only), not used: ${item.title}`);
-      return !internal;
+      // Read in full, it can turn out to be an opening already posted under another title.
+      const used = internal ? null : findRepeat(item, usedStories, niche);
+      if (used) console.log(`⏭️  Already posted (${used.headline || used.title}): ${item.title}`);
+      return !internal && !used;
     });
     // Without the article we cannot tell who may apply, how, or until when: use the readable ones when there are enough.
     const readable = shown.filter((item) => item.articleRead);

@@ -8,7 +8,8 @@
       "type": "rss",
       "url": "https://www.youm7.com/rss/SectionRss?SectionID=297",
       "region": "egypt",
-      "enabled": true
+      "enabled": false,
+      "note": "The site closed its feeds (seen 2026-12-25: 0 items everywhere)."
     },
     {
       "id": "rss-masrawy-economy",
@@ -24,7 +25,9 @@
       "type": "rss",
       "url": "https://www.almasryalyoum.com/rss/rssfeeds?sectionId=4",
       "region": "egypt",
-      "enabled": true
+      "enabled": true,
+      "match": "سعر|أسعار|بنك|بنوك|دولار|ذهب|دهب|بورصة|استثمار|اقتصاد|فائدة|تضخم|عقار|شهاد|صندوق|تمويل|جنيه|ضريب|أسهم|سندات|تأمين|بترول|نفط",
+      "maxItems": 30
     },
     {
       "id": "rss-bbc-arabic-business",
@@ -32,7 +35,9 @@
       "type": "rss",
       "url": "https://feeds.bbci.co.uk/arabic/business/rss.xml",
       "region": "middle-east",
-      "enabled": true
+      "enabled": true,
+      "match": "سعر|أسعار|بنك|بنوك|دولار|ذهب|دهب|بورصة|استثمار|اقتصاد|فائدة|تضخم|عقار|شهاد|صندوق|تمويل|جنيه|ضريب|أسهم|سندات|تأمين|بترول|نفط",
+      "maxItems": 30
     },
     {
       "id": "rss-investing-ar-news",
@@ -65,6 +70,170 @@
       "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
       "region": "global",
       "enabled": true
+    },
+    {
+      "id": "asharq-business",
+      "name": "الشرق بزنس",
+      "type": "rss",
+      "url": "https://asharqbusiness.com/rss.xml",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "hapi",
+      "name": "جريدة حابي",
+      "type": "rss",
+      "url": "https://hapijournal.com/feed/",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "amwal",
+      "name": "أموال الغد",
+      "type": "rss",
+      "url": "https://amwalalghad.com/feed/",
+      "region": "egypt",
+      "enabled": true,
+      "match": "سعر|أسعار|بنك|بنوك|دولار|ذهب|دهب|بورصة|استثمار|اقتصاد|فائدة|تضخم|عقار|شهاد|صندوق|تمويل|جنيه|ضريب|أسهم|سندات|تأمين|بترول|نفط"
+    },
+    {
+      "id": "shorouk-economy",
+      "name": "الشروق - اقتصاد",
+      "type": "rss",
+      "url": "https://www.shorouknews.com/economy/rss",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "sky-business",
+      "name": "سكاي نيوز عربية - اقتصاد",
+      "type": "rss",
+      "url": "https://www.skynewsarabia.com/rss/business.xml",
+      "region": "middle-east",
+      "enabled": true,
+      "match": "سعر|أسعار|بنك|بنوك|دولار|ذهب|دهب|بورصة|استثمار|اقتصاد|فائدة|تضخم|عقار|شهاد|صندوق|تمويل|جنيه|ضريب|أسهم|سندات|تأمين|بترول|نفط"
+    },
+    {
+      "id": "rt-business",
+      "name": "RT - اقتصاد",
+      "type": "rss",
+      "url": "https://arabic.rt.com/rss/business/",
+      "region": "middle-east",
+      "enabled": true
+    },
+    {
+      "id": "bing-certificates",
+      "name": "بحث: شهادات البنوك",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A8%D9%86%D9%83%20%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%20%D8%A8%D9%86%D9%83%20%D9%85%D8%B5%D8%B1%20%D8%B9%D8%A7%D8%A6%D8%AF&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-gold",
+      "name": "بحث: الدهب في مصر",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%B3%D8%B9%D8%B1%20%D8%A7%D9%84%D8%B0%D9%87%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B5%D8%B1%20%D8%B9%D9%8A%D8%A7%D8%B1%2021&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-egx",
+      "name": "بحث: البورصة المصرية",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9%20EGX30%20%D8%AA%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-funds",
+      "name": "بحث: صناديق الاستثمار",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%B5%D9%86%D8%AF%D9%88%D9%82%20%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
+    },
+    {
+      "id": "bing-housing",
+      "name": "بحث: العقارات والإسكان",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA%20%D9%85%D8%B5%D8%B1%20%D8%B7%D8%B1%D8%AD%20%D8%B4%D9%82%D9%82%20%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86&format=rss&setlang=ar&cc=EG",
+      "region": "egypt",
+      "enabled": true
     }
-  ]
+  ],
+  "ideaSources": {
+    "whatis": [
+      {
+        "name": "بحث: شهادات",
+        "url": "https://www.bing.com/news/search?q=%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A8%D9%86%D9%83%20%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%20%D8%A8%D9%86%D9%83%20%D9%85%D8%B5%D8%B1%20%D8%B9%D8%A7%D8%A6%D8%AF&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: صناديق",
+        "url": "https://www.bing.com/news/search?q=%D8%B5%D9%86%D8%AF%D9%88%D9%82%20%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: ميزانية البيت",
+        "url": "https://www.bing.com/news/search?q=%D9%86%D8%B5%D8%A7%D8%A6%D8%AD%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D9%85%D9%8A%D8%B2%D8%A7%D9%86%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9%20%D9%85%D8%B5%D8%B1%D9%88%D9%81&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: عقارات",
+        "url": "https://www.bing.com/news/search?q=%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA%20%D9%85%D8%B5%D8%B1%20%D8%B7%D8%B1%D8%AD%20%D8%B4%D9%82%D9%82%20%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86&format=rss&setlang=ar&cc=EG"
+      }
+    ],
+    "compare": [
+      {
+        "name": "بحث: شهادات",
+        "url": "https://www.bing.com/news/search?q=%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A8%D9%86%D9%83%20%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%20%D8%A8%D9%86%D9%83%20%D9%85%D8%B5%D8%B1%20%D8%B9%D8%A7%D8%A6%D8%AF&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: صناديق",
+        "url": "https://www.bing.com/news/search?q=%D8%B5%D9%86%D8%AF%D9%88%D9%82%20%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: ميزانية البيت",
+        "url": "https://www.bing.com/news/search?q=%D9%86%D8%B5%D8%A7%D8%A6%D8%AD%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D9%85%D9%8A%D8%B2%D8%A7%D9%86%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9%20%D9%85%D8%B5%D8%B1%D9%88%D9%81&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: عقارات",
+        "url": "https://www.bing.com/news/search?q=%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA%20%D9%85%D8%B5%D8%B1%20%D8%B7%D8%B1%D8%AD%20%D8%B4%D9%82%D9%82%20%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86&format=rss&setlang=ar&cc=EG"
+      }
+    ],
+    "moneytip": [
+      {
+        "name": "بحث: شهادات",
+        "url": "https://www.bing.com/news/search?q=%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A8%D9%86%D9%83%20%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%20%D8%A8%D9%86%D9%83%20%D9%85%D8%B5%D8%B1%20%D8%B9%D8%A7%D8%A6%D8%AF&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: صناديق",
+        "url": "https://www.bing.com/news/search?q=%D8%B5%D9%86%D8%AF%D9%88%D9%82%20%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: ميزانية البيت",
+        "url": "https://www.bing.com/news/search?q=%D9%86%D8%B5%D8%A7%D8%A6%D8%AD%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D9%85%D9%8A%D8%B2%D8%A7%D9%86%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9%20%D9%85%D8%B5%D8%B1%D9%88%D9%81&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: عقارات",
+        "url": "https://www.bing.com/news/search?q=%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA%20%D9%85%D8%B5%D8%B1%20%D8%B7%D8%B1%D8%AD%20%D8%B4%D9%82%D9%82%20%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86&format=rss&setlang=ar&cc=EG"
+      }
+    ],
+    "deepdive": [
+      {
+        "name": "بحث: شهادات",
+        "url": "https://www.bing.com/news/search?q=%D8%B4%D9%87%D8%A7%D8%AF%D8%A7%D8%AA%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D8%A7%D9%84%D8%A8%D9%86%D9%83%20%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A%20%D8%A8%D9%86%D9%83%20%D9%85%D8%B5%D8%B1%20%D8%B9%D8%A7%D8%A6%D8%AF&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: صناديق",
+        "url": "https://www.bing.com/news/search?q=%D8%B5%D9%86%D8%AF%D9%88%D9%82%20%D8%A7%D8%B3%D8%AA%D8%AB%D9%85%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B1%D9%82%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%A5%D8%B7%D9%84%D8%A7%D9%82&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: ميزانية البيت",
+        "url": "https://www.bing.com/news/search?q=%D9%86%D8%B5%D8%A7%D8%A6%D8%AD%20%D8%A7%D8%AF%D8%AE%D8%A7%D8%B1%20%D9%85%D9%8A%D8%B2%D8%A7%D9%86%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9%20%D9%85%D8%B5%D8%B1%D9%88%D9%81&format=rss&setlang=ar&cc=EG"
+      },
+      {
+        "name": "بحث: عقارات",
+        "url": "https://www.bing.com/news/search?q=%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA%20%D9%85%D8%B5%D8%B1%20%D8%B7%D8%B1%D8%AD%20%D8%B4%D9%82%D9%82%20%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D8%A7%D9%86&format=rss&setlang=ar&cc=EG"
+      }
+    ]
+  }
 }

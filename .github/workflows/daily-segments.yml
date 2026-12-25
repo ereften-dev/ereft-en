@@ -80,6 +80,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # The latest main, not the commit of when the run was queued: otherwise it would not know the story just used.
+          ref: main
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4

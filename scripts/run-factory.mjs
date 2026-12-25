@@ -5,6 +5,7 @@ import { ROOT, loadEnvFile, readJson, writeJson } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
 import { fetchAllFreshNews } from "./fetchers/index.mjs";
 import { dropInventedContacts, isRepeatJob, selectAndScriptNews } from "./select-and-script.mjs";
+import { askIfRepeat, findRepeat, rememberStory } from "./lib/repeat.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { prepareNewsMedia, prepareStoryImages } from "./prepare-media.mjs";
 import { generateStudioAudio, resolveAudioMood } from "./generate-sfx.mjs";
@@ -87,23 +88,38 @@ async function main() {
   }
 
   // 1. Select best story & generate Egyptian Arabic script
-  let scripted = story || await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [], brandCtx);
+  const usedStories = state.recentStories || [];
+  let scripted = story || await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [], brandCtx, usedStories);
   // Breaking news reported by one channel only is not used (owner 2026-12-06):
   // ask Gemini once more without that story.
   if (scripted?.unconfirmedBreakingId) {
     scripted = await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, [
       scripted.unconfirmedBreakingId,
-    ], brandCtx);
+    ], brandCtx, usedStories);
     if (scripted?.unconfirmedBreakingId) scripted = null;
   }
-  if (brand.niche === "jobs" && !args.manualNews && !story) {
+  // The same story is never posted twice (owner 2026-12-25), on any page: words and numbers first, then the model reads both.
+  if (!args.manualNews && !story) {
     const tried = [];
-    while (scripted && isRepeatJob(scripted.headline, state.recentHeadlines || [])) {
-      console.log(`⏭️  Same opening as one already used: "${scripted.headline}"`);
-      tried.push(scripted.sourceItem.id);
-      scripted = tried.length < 3
-        ? await selectAndScriptNews(candidates, state.recentHeadlines || [], args.manualNews, tried, brandCtx)
+    let tries = 0;
+    while (scripted) {
+      const item = scripted.sourceItem;
+      const used =
+        (brand.niche === "jobs" && isRepeatJob(scripted.headline, state.recentHeadlines || []) && { headline: scripted.headline }) ||
+        findRepeat({ title: scripted.headline, text: `${item.title}\n${item.text}` }, usedStories, brand.niche) ||
+        (await askIfRepeat({
+          apiKey: process.env.GEMINI_API_KEY,
+          model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+          item, scripted, stories: usedStories, niche: brand.niche,
+        }));
+      if (!used) break;
+      console.log(`⏭️  Already posted ("${used.headline || used.title}"), not again: "${scripted.headline}"`);
+      // The copies of this story on other sites go out with it.
+      tried.push(item.id, ...candidates.filter((c) => findRepeat(c, [{ title: item.title, text: item.text.slice(0, 300) }], brand.niche)).map((c) => c.id));
+      scripted = tries++ < 3
+        ? await selectAndScriptNews(candidates, state.recentHeadlines || [], "", tried, brandCtx, usedStories)
         : null;
+      if (scripted?.unconfirmedBreakingId) scripted = null;
     }
   }
   if (!scripted) {
@@ -337,6 +353,7 @@ async function main() {
     writeJson(statePath, {
       seenIds: nextSeenIds,
       recentHeadlines: nextHeadlines,
+      recentStories: [rememberStory(scripted), ...usedStories].slice(0, 120),
       lastRunAt: new Date().toISOString(),
     });
     console.log(`💾 Updated ${path.relative(ROOT, statePath)}`);

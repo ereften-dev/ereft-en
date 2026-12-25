@@ -26,25 +26,49 @@ export async function fetchAllFreshNews(options = {}) {
   const enabledSources = (cfg.sources || []).filter((s) => s.enabled);
   console.log(`📡 Fetching news from ${enabledSources.length} enabled source(s)...`);
 
-  const allItems = [];
-  for (const source of enabledSources) {
+  const readOne = async (source) => {
     try {
       let items = [];
       if (source.type === "telegram") {
         items = await fetchTelegramSource(source, maxItemsPerSource);
       } else if (source.type === "rss") {
-        items = await fetchRssSource(source, maxItemsPerSource);
+        items = await fetchRssSource(source, source.maxItems || maxItemsPerSource);
       } else if (source.type === "youtube") {
         items = await fetchYouTubeSource(source, maxItemsPerSource);
       } else if (source.type === "apify-x" || source.type === "apify-facebook") {
         items = await fetchApifySource(source, maxItemsPerSource);
       }
-      console.log(`   ✓ ${source.name} (${source.type}): ${items.length} item(s)`);
-      allItems.push(...items);
+      const got = items.length;
+      // "match": only titles about this page's subject (a general or all-sports feed); "hoursAhead": the feed's clock is wrong.
+      if (source.match) {
+        const re = new RegExp(source.match, "iu");
+        items = items.filter((i) => re.test(i.title));
+      }
+      for (const i of items) {
+        const ts = new Date(i.publishedAt).getTime() - (source.hoursAhead || 0) * 36e5;
+        if (!Number.isNaN(ts)) i.publishedAt = new Date(Math.min(ts, nowMs)).toISOString();
+      }
+      console.log(`   ✓ ${source.name} (${source.type}): ${items.length}${got > items.length ? ` of ${got}` : ""} item(s)`);
+      if (!got) console.warn(`   ⚠️  ${source.name} (${source.type}) gave nothing: is its feed closed? ${source.url || source.handle || ""}`);
+      return items;
     } catch (err) {
       console.warn(`   ⚠️  ${source.name} (${source.type}) failed: ${err.message}`);
+      return [];
     }
-  }
+  };
+  // Several at a time: there are many sources now (owner 2026-12-25), and one slow site must not hold the others.
+  const lists = new Array(enabledSources.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      while (next < enabledSources.length) {
+        const i = next++;
+        lists[i] = await readOne(enabledSources[i]);
+      }
+    })
+  );
+  const ids = new Set();
+  const allItems = lists.flat().filter((i) => !ids.has(i.id) && ids.add(i.id));
 
   // Filter out seen items & old items
   const fresh = allItems.filter((item) => {

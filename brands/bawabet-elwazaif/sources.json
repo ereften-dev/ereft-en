@@ -1,5 +1,5 @@
 {
-  "maxAgeHours": 72,
+  "maxAgeHours": 120,
   "maxItemsPerSource": 10,
   "sources": [
     {
@@ -49,6 +49,213 @@
       "url": "https://www.bing.com/news/search?q=%D8%A8%D9%86%D9%83%20%D9%8A%D8%B9%D9%84%D9%86%20%D8%B9%D9%86%20%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D8%AE%D8%A7%D9%84%D9%8A%D8%A9%20%D8%AE%D8%B1%D9%8A%D8%AC%D9%8A%D9%86&format=rss&setlang=ar&cc=EG",
       "region": "egypt",
       "enabled": true
+    },
+    {
+      "id": "bing-latest",
+      "name": "وظائف خالية - الأحدث",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D8%AE%D8%A7%D9%84%D9%8A%D8%A9&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-contest",
+      "name": "مسابقات التعيين",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9%20%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85%20%D8%A7%D9%84%D8%B4%D8%B1%D9%88%D8%B7%20%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D8%A7%D9%82%20%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-petroleum",
+      "name": "وظائف البترول",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D8%B4%D8%B1%D9%83%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A8%D8%AA%D8%B1%D9%88%D9%84%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-transport",
+      "name": "وظائف النقل والسكة الحديد",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D9%88%D8%B2%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%86%D9%82%D9%84%20%D8%A7%D9%84%D8%B3%D9%83%D8%A9%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF%20%D8%A7%D9%84%D9%85%D8%AA%D8%B1%D9%88%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%86%D8%A6%20%D8%A5%D8%B9%D9%84%D8%A7%D9%86&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-power",
+      "name": "وظائف الكهرباء",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%B4%D8%B1%D9%83%D8%A9%20%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1%20%D9%88%D8%B8%D8%A7%D8%A6%D9%81&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-health",
+      "name": "وظائف الصحة والمستشفيات",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D9%85%D8%B3%D8%AA%D8%B4%D9%81%D9%89%20%D8%A3%D8%B7%D8%A8%D8%A7%D8%A1%20%D8%AA%D9%85%D8%B1%D9%8A%D8%B6&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-teachers",
+      "name": "وظائف المدرسين",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%85%D8%B3%D8%A7%D8%A8%D9%82%D8%A9%20%D9%85%D8%B9%D9%84%D9%85%D9%8A%D9%86%20%D9%85%D8%AF%D8%A7%D8%B1%D8%B3%20%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-abroad",
+      "name": "فرص عمل بالخارج",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%81%D8%B1%D8%B5%20%D8%B9%D9%85%D9%84%20%D8%A8%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC%20%D9%84%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D9%8A%D9%86%20%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA%20%D9%88%D8%B2%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D9%85%D9%84&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-training",
+      "name": "تدريب ومنح",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%85%D9%86%D8%AD%D8%A9%20%D9%88%D8%B2%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA%20%D8%AA%D8%AF%D8%B1%D9%8A%D8%A8%20%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-youth",
+      "name": "برامج الشباب",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%AA%D8%AF%D8%B1%D9%8A%D8%A8%20%D9%84%D9%84%D8%B4%D8%A8%D8%A7%D8%A8%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%20%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-fairs",
+      "name": "ملتقيات التوظيف",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%85%D9%84%D8%AA%D9%82%D9%89%20%D8%AA%D9%88%D8%B8%D9%8A%D9%81%20%D9%81%D8%B1%D8%B5%D8%A9%20%D8%B9%D9%85%D9%84%20%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-factories",
+      "name": "وظائف المصانع",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%85%D8%B5%D9%86%D8%B9%20%D9%8A%D8%B9%D9%84%D9%86%20%D9%81%D8%B1%D8%B5%20%D8%B9%D9%85%D9%84%20%D8%B9%D9%85%D8%A7%D9%84%20%D9%81%D9%86%D9%8A%D9%8A%D9%86%20%D8%B1%D9%88%D8%A7%D8%AA%D8%A8&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-grads",
+      "name": "وظائف حديثي التخرج",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%B4%D8%B1%D9%83%D8%A9%20%D8%AA%D8%B9%D9%84%D9%86%20%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D8%AD%D8%AF%D9%8A%D8%AB%D9%8A%20%D8%A7%D9%84%D8%AA%D8%AE%D8%B1%D8%AC&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-disability",
+      "name": "وظائف ذوي الهمم",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D9%88%D8%B8%D8%A7%D8%A6%D9%81%20%D8%B0%D9%88%D9%8A%20%D8%A7%D9%84%D9%87%D9%85%D9%85&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "bing-army",
+      "name": "كليات ومعاهد عسكرية وشرطة",
+      "type": "rss",
+      "url": "https://www.bing.com/news/search?q=%D8%A7%D9%84%D9%82%D9%88%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D8%B3%D9%84%D8%AD%D8%A9%20%D9%88%D8%B2%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AF%D8%A7%D8%AE%D9%84%D9%8A%D8%A9%20%D9%82%D8%A8%D9%88%D9%84%20%D8%AF%D9%81%D8%B9%D8%A9%20%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%20%D8%A7%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85%20%D9%85%D8%B9%D9%87%D8%AF&format=rss&setlang=ar&cc=EG&qft=sortbydate%3d%221%22",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظيف|وظائف|فرص[ةه]? ?عمل|توظيف|تعيين|مسابق[ةه]|تدريب|منح[ةه]|معيدين|(?<!ال)مطلوب(?!ة)|قبول دفع|حاجتها"
+    },
+    {
+      "id": "press-elbalad",
+      "name": "صدى البلد - وظائف",
+      "type": "rss",
+      "url": "https://www.elbalad.news/rss.aspx",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
+      "maxItems": 60
+    },
+    {
+      "id": "press-dostor",
+      "name": "الدستور - وظائف",
+      "type": "rss",
+      "url": "https://www.dostor.org/rss",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
+      "maxItems": 60
+    },
+    {
+      "id": "press-elbashayer",
+      "name": "البشاير - وظائف",
+      "type": "rss",
+      "url": "https://elbashayer.com/feed/",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
+      "maxItems": 60
+    },
+    {
+      "id": "press-vetogate",
+      "name": "فيتو - وظائف",
+      "type": "rss",
+      "url": "https://www.vetogate.com/rss.aspx",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
+      "maxItems": 60,
+      "hoursAhead": 2
+    },
+    {
+      "id": "press-albawabh",
+      "name": "البوابة نيوز - وظائف",
+      "type": "rss",
+      "url": "https://www.albawabhnews.com/rss.aspx",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
+      "maxItems": 60,
+      "hoursAhead": 2
+    },
+    {
+      "id": "press-masrawy",
+      "name": "مصراوي - وظائف",
+      "type": "rss",
+      "url": "https://www.masrawy.com/rss/feed/35/مصر",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
+      "maxItems": 60
+    },
+    {
+      "id": "press-almasry",
+      "name": "المصري اليوم - وظائف",
+      "type": "rss",
+      "url": "https://www.almasryalyoum.com/rss/rssfeed",
+      "region": "egypt",
+      "enabled": true,
+      "match": "وظائف|وظيفة|فرص[ةه]? ?عمل|توظيف|مسابق[ةه] (ل?تعيين|وظائف|التوظيف)|تعيين معيد|منحة تدريب|حاجتها",
+      "maxItems": 60
     }
   ]
 }

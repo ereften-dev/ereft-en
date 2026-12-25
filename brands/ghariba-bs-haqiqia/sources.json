@@ -1,0 +1,124 @@
+{
+  "sources": [],
+  "ideaSources": {
+    "whatif": [
+      {
+        "name": "ScienceAlert",
+        "url": "https://www.sciencealert.com/feed"
+      },
+      {
+        "name": "Live Science",
+        "url": "https://www.livescience.com/feeds/all",
+        "match": "volcan|storm|ocean|earthquake|lightning|ice|cave|desert|shark|venom|wave|crater|tsunami"
+      }
+    ],
+    "human_body": [
+      {
+        "name": "Live Science",
+        "url": "https://www.livescience.com/feeds/all",
+        "match": "brain|body|heart|sleep|skin|eye|gene|muscle|bone|human"
+      },
+      {
+        "name": "ScienceDaily",
+        "url": "https://www.sciencedaily.com/rss/strange_offbeat.xml"
+      }
+    ],
+    "everyday_secret": [
+      {
+        "name": "Today I Found Out",
+        "url": "https://www.todayifoundout.com/index.php/feed/"
+      },
+      {
+        "name": "Popular Science",
+        "url": "https://www.popsci.com/feed/"
+      }
+    ],
+    "science_q": [
+      {
+        "name": "ScienceAlert",
+        "url": "https://www.sciencealert.com/feed"
+      },
+      {
+        "name": "ScienceDaily",
+        "url": "https://www.sciencedaily.com/rss/strange_offbeat.xml"
+      },
+      {
+        "name": "Popular Science",
+        "url": "https://www.popsci.com/feed/"
+      }
+    ],
+    "weird_history": [
+      {
+        "name": "HistoryExtra",
+        "url": "https://www.historyextra.com/feed/"
+      },
+      {
+        "name": "Smithsonian",
+        "url": "https://www.smithsonianmag.com/rss/latest_articles/"
+      }
+    ],
+    "world_changers": [
+      {
+        "name": "HistoryExtra",
+        "url": "https://www.historyextra.com/feed/"
+      },
+      {
+        "name": "Smithsonian",
+        "url": "https://www.smithsonianmag.com/rss/latest_articles/"
+      }
+    ],
+    "ancient_secrets": [
+      {
+        "name": "Live Science",
+        "url": "https://www.livescience.com/feeds/all",
+        "match": "archaeolog|ancient|tomb|egypt|rom(e|an)|maya|mummy|pyramid|skeleton|neolithic|bronze"
+      },
+      {
+        "name": "Smithsonian",
+        "url": "https://www.smithsonianmag.com/rss/latest_articles/"
+      }
+    ],
+    "stranger_than_fiction": [
+      {
+        "name": "Atlas Obscura",
+        "url": "https://www.atlasobscura.com/feeds/latest"
+      },
+      {
+        "name": "Smithsonian",
+        "url": "https://www.smithsonianmag.com/rss/latest_articles/"
+      }
+    ],
+    "impossible_survival": [
+      {
+        "name": "HistoryExtra",
+        "url": "https://www.historyextra.com/feed/"
+      },
+      {
+        "name": "Atlas Obscura",
+        "url": "https://www.atlasobscura.com/feeds/latest"
+      }
+    ],
+    "deadly_nature": [
+      {
+        "name": "Live Science",
+        "url": "https://www.livescience.com/feeds/all",
+        "match": "volcan|storm|ocean|earthquake|lightning|ice|cave|desert|shark|venom|wave|crater|tsunami"
+      },
+      {
+        "name": "ScienceAlert",
+        "url": "https://www.sciencealert.com/feed"
+      }
+    ],
+    "what_to_do_if": [],
+    "deepdive": [
+      {
+        "name": "Smithsonian",
+        "url": "https://www.smithsonianmag.com/rss/latest_articles/"
+      },
+      {
+        "name": "Live Science",
+        "url": "https://www.livescience.com/feeds/all"
+      }
+    ]
+  }
+}

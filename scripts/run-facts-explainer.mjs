@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { ROOT, loadEnvFile, readJson, writeJson, fetchGeminiContent } from "./lib/env.mjs";
 import { resolveBrand } from "./lib/brand.mjs";
 import { fixLetters } from "./select-and-script.mjs";
+import { generateNewTopic, ideasBlock } from "./lib/topic-ideas.mjs";
 import { generateNewsVoiceover, pickBrandVoice } from "./generate-voiceover.mjs";
 import { generateStudioAudio } from "./generate-sfx.mjs";
 import { buildWords, fetchSceneMedia, findPauses, lineTimes, planScenes, splitIntoShots } from "./lib/story.mjs";
@@ -111,7 +112,7 @@ function parseArgs(argv) {
 }
 
 
-async function generateFactsContent(type, brand, seenTopics, forcedTopic = "") {
+async function generateFactsContent(type, brand, seenTopics, forcedTopic = "", ideas = {}) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   const meta = TYPE_META[type];
@@ -127,6 +128,7 @@ ${seenTopics.length ? seenTopics.map((t, i) => `${i + 1}. ${t}`).join("\n") : "(
 
 === TASK ===
 ${forcedTopic ? `Tell this exact verified topic/story: "${forcedTopic}"` : meta.promptHint}
+${ideasBlock(ideas)}
 
 === HIGH-RETENTION STORYTELLING RULES (CRITICAL) ===
 1. **0-2 SECOND OPEN-LOOP HOOK:** The very FIRST spoken sentence MUST drop the viewer directly into the shock, paradox, or impossible situation in 6-11 words (NO greeting, NO "هل تعلم", NO "أهلاً بيكم"). Hold back the final twist/answer until the penultimate sentence so the viewer CANNOT swipe away before the end!
@@ -220,7 +222,15 @@ async function main() {
   if (!meta) throw new Error(`Unknown facts type "${args.type}".`);
 
   const topicState = readJson(brandCtx.seenTopicsFile, { seenTopics: [], lastRunAt: null });
-  const content = await generateFactsContent(args.type, brand, topicState.seenTopics || [], args.topic);
+  const seenTopics = topicState.seenTopics || [];
+  const content = await generateNewTopic({
+    brandCtx, type: args.type, seen: seenTopics, forcedTopic: args.topic,
+    generate: (ideas, topic) => generateFactsContent(args.type, brand, seenTopics, topic, ideas),
+  });
+  if (!content) {
+    console.log("ℹ️  Only topics that were already used came back. No video this time.");
+    return;
+  }
 
   const scriptLines = (content.scriptLines || []).map((l) => stripPhones(fixLetters(l))).filter(Boolean);
   const jobId = `${brandCtx.slug}-${args.type}-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
