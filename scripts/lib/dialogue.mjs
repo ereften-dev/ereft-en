@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fetchGeminiContent } from "./env.mjs";
 import { diacritizeForEgyptianEdgeTTS, prepareTextForEgyptianTTS, shortenPauses } from "../generate-voiceover.mjs";
 
@@ -23,6 +23,21 @@ function wav(pcm) {
 
 const decode = (file, filter = "") =>
   execFileSync("ffmpeg", ["-v", "error", "-i", file, ...(filter ? ["-af", filter] : []), "-ar", String(SR), "-ac", "1", "-f", "s16le", "-"], { maxBuffer: 1 << 28 });
+
+/**
+ * The voice at the level of the other brands' reels (about -16 LUFS; Gemini's comes out near -22, too quiet on a phone).
+ * Only the level changes: the length stays the same, so words and mouths still fit. If it cannot be measured, nothing changes.
+ */
+export function levelVoice(pcm, file, target = -16) {
+  fs.writeFileSync(file, wav(pcm));
+  const heard = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", file, "-af", "ebur128", "-f", "null", "-"], { encoding: "utf8" });
+  const now = Number([...String(heard.stderr || "").matchAll(/^\s+I:\s+(-?[\d.]+) LUFS/gm)].pop()?.[1]);
+  if (!Number.isFinite(now) || now < -50) { console.warn("⚠️  The voice level could not be measured; it stays as it is."); return pcm; }
+  const gain = Math.max(-12, Math.min(12, target - now));
+  const out = decode(file, `volume=${gain.toFixed(1)}dB,alimiter=limit=0.7:level=false`);
+  console.log(`   🔊 Voice ${now} LUFS, ${gain >= 0 ? "+" : ""}${gain.toFixed(1)} dB`);
+  return out.length >= pcm.length ? out.subarray(0, pcm.length) : Buffer.concat([out, Buffer.alloc(pcm.length - out.length)]);
+}
 
 /* ---------- who speaks when ---------- */
 
@@ -420,8 +435,9 @@ export async function speakDialogue(lines, voiceCfg, outputDir) {
 }
 
 export async function dialogueVoice(lines, voiceCfg, outputDir) {
-  const { pcm, times, engine } = await speakDialogue(lines, voiceCfg, outputDir);
+  const { pcm: said, times, engine } = await speakDialogue(lines, voiceCfg, outputDir);
   const audioPath = path.join(outputDir, "voiceover.wav");
+  const pcm = levelVoice(said, audioPath);
   fs.writeFileSync(audioPath, wav(pcm));
   const durationSec = pcm.length / 2 / SR;
   const timed = lines.map((l, i) => {
