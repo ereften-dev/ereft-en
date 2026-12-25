@@ -51,13 +51,16 @@ const RULES = `
 - السياسة والحكومة والجيش والشرطة، والدين وأي كلمة دينية (حتى «والله» و«ربنا» و«يا رب»)، والمرض والمستشفيات والموت والإعاقة.
 - أي شخص حقيقي أو مشهور أو نادي أو شركة أو ماركة أو قناة.
 - الإيحاءات والمخدرات والسجاير والعنف والشتيمة، والتريقة على شكل حد أو وزنه أو بلده أو محافظته أو فقره.
-- أرقام تليفونات أو لينكات، أو طلب لايك أو شير أو منشن.`.trim();
+- أرقام تليفونات أو لينكات، أو طلب صريح للايك أو شير أو منشن (فيسبوك بيقلل وصوله).
+الكابشن سطرين:
+- الأول هزار من نفس الموضوع.
+- التاني سؤال تفاعل من نفس الموقف، وده إجباري: يخلي اللي بيقرا يفتكر حد يعرفه ويكتب اسمه، أو يختار فريق، أو يحكي اللي حصله. زي «مين صاحبك اللي لسه تحت الدش وبيقولك أنا في الطريق؟» و«إنت مع أنهي فريق؟ ومين في العيلة في الفريق التاني؟». من غير ما يحرج حد في شكله أو فلوسه أو ظروفه.`.trim();
 
 const REEL_SHAPE = (seg) => `
 شكل كل حلقة (reel من 20 ل35 ثانية):
 {"topicKey":"الموضوع في 3-6 كلمات","title":"عنوان الغلاف من 2 ل5 كلمات يشد من غير ما يحرق القفلة","titleEmoji":"إيموجي واحد"${seg.things ? ',"chatNames":{"hayes":{"name":"اسم الحاجة الأولى","avatar":"إيموجي شكلها بالظبط"},"heesa":{"name":"اسم الحاجة التانية","avatar":"إيموجي شكلها بالظبط"}}' : ""},
 "lines":[{"who":"hayes|heesa","text":"...","mood":"${MOODS.join("|")}","pose":"${POSES.join("|")}","react":"وش التاني وهو بيسمع (نفس قيم mood)","emoji":"إيموجي واحد للحاجة اللي في الجملة أو فاضي"${seg.format === "news" ? ',"clip":"كلمة أو كلمتين بالإنجليزي لحيوان أو حاجة تتصور ورا المذيعين (cat, fridge, sofa)، أو فاضي. ممنوع أشخاص. في 3 جمل بالكتير"' : ""}${seg.format === "list" ? ',"card":{"title":"اسم الكارت 1-3 كلمات","emoji":"إيموجي"} أو null' : ""}}],
-"caption":"كابشن فيسبوك: سطر مضحك من نفس الموضوع، وبعده سؤال بسيط الناس ترد عليه","hashtags":["#...","#...","#..."]}
+"caption":"سطر الهزار\\nسؤال التفاعل","hashtags":["#...","#...","#..."]}
 - عدد الجمل من 6 ل9، وكل جملة من كلمة ل14 كلمة، ومجموع الكلام كله من 50 ل80 كلمة.
 - الجملة الأولى بتتقال والغلاف على الشاشة: قصيرة (لحد 10 كلمات) وبتدخل في الموقف على طول. ممنوع سلام أو «أهلًا بيكم».
 - آخر جملة هي القفلة: من كلمة ل9 كلمات.
@@ -76,7 +79,7 @@ const IMAGE_FIELDS = {
 const IMAGE_SHAPE = (seg) => `
 شكل كل بوست (صورة تتقري في 3 ثواني):
 {"topicKey":"الموضوع في 3-6 كلمات",${IMAGE_FIELDS[seg.format]},
-"caption":"كابشن فيسبوك: سطر أو اتنين هزار من نفس الموضوع من غير ما يكرر الكلام اللي في الصورة، وآخره سؤال بسيط","hashtags":["#...","#...","#..."]}`.trim();
+"caption":"سطر هزار من غير ما يكرر الكلام اللي في الصورة\\nسؤال التفاعل","hashtags":["#...","#...","#..."]}`.trim();
 
 /** Why this joke cannot be used, or "" when it is fine. */
 export function problemWith(seg, j) {
@@ -123,7 +126,9 @@ export function problemWith(seg, j) {
   bad.push(need(j.caption, 400, "caption"));
   const banned = forbiddenIn([...texts, ...(j.hashtags || [])].join(" . "));
   if (banned) bad.push(`forbidden (${banned})`);
+  // Facebook lowers the reach of pages that keep asking for tags, likes or shares; a question brings them by itself.
   if (/لايك|شير|منشن|تاج لصاحبك/.test(j.caption || "")) bad.push("asks for likes, shares or tags");
+  if (!/[؟?]/.test(String(j.caption || "").trim().split("\n").at(-1))) bad.push("the caption does not end with a question");
   return bad.filter(Boolean).join("; ");
 }
 
@@ -240,11 +245,13 @@ async function main() {
     joke = normalise(seg, mine);
     const why = problemWith(seg, joke);
     if (why) throw new Error(`saved joke ${seg.id}: ${why}`);
+    // The owner's own words for this post; the usual caption stays the example for new jokes.
+    if (mine.ownerCaption) joke.caption = mine.ownerCaption;
   } else {
     // The segment's own saved joke, and two more of the same kind that change with the turn.
     const near = SEGMENTS.filter((s) => s.kind === seg.kind && s.id !== seg.id && saved[s.id]);
     const at = Number(process.env.GITHUB_RUN_NUMBER) || state.next;
-    const examples = [mine, near[at % near.length] && saved[near[at % near.length].id], near[(at + 5) % near.length] && saved[near[(at + 5) % near.length].id]].filter(Boolean);
+    const examples = [mine, near[at % near.length] && saved[near[at % near.length].id], near[(at + 5) % near.length] && saved[near[(at + 5) % near.length].id]].filter(Boolean).map(({ ownerCaption, ...e }) => e);
     // Followers' ideas first, then odd news, trends and world days for the segments that live on them.
     const fromPage = arg("topic") ? null : (readJson(path.join(ctx.baseDir, "audience-ideas.json"), {}).ideas || []).find((i) => [seg.id, "any"].includes(i.segment) && !(state.ideas || []).includes(i.idea));
     const sources = readJson(path.join(ctx.baseDir, "idea-sources.json"), {});

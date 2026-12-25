@@ -171,7 +171,9 @@ export function spreadWords(text, startSec, endSec) {
   });
 }
 
-const plain = (t) => t.normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640\u0653-\u0655]/g, "").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^\p{L}]/gu, "");
+// Words that listeners spell in two ways.
+const SPELLED = { دا: "ده", كدا: "كده", قوي: "أوي", هوا: "هو", هيا: "هي", علشان: "عشان", أيوا: "أيوه", ايوا: "أيوه" };
+const plain = (t) => t.replace(/[\p{L}\p{M}]+/gu, (w) => SPELLED[w] || w).normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640\u0653-\u0655]/g, "").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^\p{L}]/gu, "");
 
 /** 0-1: how much of the letters (in pairs) two texts share. */
 export function sameWords(a, b) {
@@ -182,8 +184,14 @@ export function sameWords(a, b) {
   return size ? (2 * same) / size : 1;
 }
 
+/** 0-1: how much of a line is in what was heard. A hum ("مممم") only has to be short: listeners write it in many ways. */
+export function heardAs(line, heard) {
+  if (/^(\p{L})\1*$/u.test(plain(line.text))) return plain(heard).length <= 8 ? 1 : 0;
+  return Math.max(sameWords(line.text, heard), sameWords(line.say || line.text, heard));
+}
+
 /** The recording cut at every pause: [{ startSec, endSec }]. Crumbs under 0.14 s go to the nearer neighbour. */
-function piecesOf(pcm) {
+export function piecesOf(pcm) {
   const { loud } = analyse(pcm);
   const out = [];
   for (let i = 0; i < loud.length; ) {
@@ -204,13 +212,52 @@ function piecesOf(pcm) {
   return out;
 }
 
+/**
+ * Which pieces belong to which line, by the length of every phrase (the words between two punctuation marks): that is
+ * where a voice pauses. Returns [{ startSec, endSec }] or null.
+ */
+export function alignPhrases(lines, pieces) {
+  const phrases = lines.flatMap((l, line) => {
+    const sizes = (l.say || l.text).split(/[.،,؛:؟?!…\n]+/).map((x) => x.replace(/[^\p{L}\p{N}]/gu, "").length).filter(Boolean);
+    return (sizes.length ? sizes : [1]).map((n) => ({ line, size: n + 2 }));
+  });
+  const N = phrases.length, M = pieces.length;
+  const len = pieces.map((p) => p.endSec - p.startSec);
+  const sum = (list) => list.reduce((a, b) => a + b, 0);
+  const pace = sum(len) / sum(phrases.map((p) => p.size));
+  const cost = Array.from({ length: N + 1 }, () => new Float64Array(M + 1).fill(Infinity));
+  const from = Array.from({ length: N + 1 }, () => new Array(M + 1).fill(null));
+  cost[0][0] = 0;
+  for (let p = 0; p < N; p++) for (let q = 0; q < M; q++) {
+    if (!Number.isFinite(cost[p][q])) continue;
+    // Usually one phrase is one piece; a voice can also run phrases of one line together or pause inside one.
+    for (let a = 1; a <= 4 && p + a <= N && phrases[p + a - 1].line === phrases[p].line; a++) for (let b = 1; b <= 4 && q + b <= M; b++) {
+      const size = sum(phrases.slice(p, p + a).map((x) => x.size));
+      let c = (Math.log(sum(len.slice(q, q + b)) / (size * pace)) ** 2 * 2) / (1 + 4 / size) + 0.2 * (a + b - 2);
+      // Between two lines the pause is longer than inside a line.
+      if (q + b < M && p + a < N && phrases[p + a].line !== phrases[p].line) c -= Math.min(0.6, pieces[q + b].startSec - pieces[q + b - 1].endSec) * 1.5;
+      if (cost[p][q] + c < cost[p + a][q + b]) { cost[p + a][q + b] = cost[p][q] + c; from[p + a][q + b] = [p, q]; }
+    }
+  }
+  if (!Number.isFinite(cost[N][M])) return null;
+  const out = lines.map(() => ({ startSec: Infinity, endSec: 0 }));
+  for (let p = N, q = M; p > 0; ) {
+    const [a, b] = from[p][q];
+    const o = out[phrases[a].line];
+    o.startSec = Math.min(o.startSec, pieces[b].startSec);
+    o.endSec = Math.max(o.endSec, pieces[q - 1].endSec);
+    [p, q] = [a, b];
+  }
+  return out;
+}
+
 /** Which pieces belong to which line, by the words heard in them. Returns [{ startSec, endSec, score }] or null. */
 export function groupPieces(lines, pieces, heard) {
   const N = lines.length, M = pieces.length;
   if (M < N) return null;
   const best = Array.from({ length: N + 1 }, () => new Float64Array(M + 1).fill(-Infinity));
   const from = Array.from({ length: N + 1 }, () => new Int32Array(M + 1));
-  const score = (i, k, j) => { const t = heard.slice(k, j).join(" "); return Math.max(sameWords(lines[i].text, t), sameWords(lines[i].say || lines[i].text, t)); };
+  const score = (i, k, j) => heardAs(lines[i], heard.slice(k, j).join(" "));
   best[0][0] = 0;
   for (let i = 1; i <= N; i++) for (let j = i; j <= M - (N - i); j++) for (let k = i - 1; k < j; k++) {
     if (best[i - 1][k] === -Infinity) continue;
@@ -226,55 +273,77 @@ export function groupPieces(lines, pieces, heard) {
   return out;
 }
 
-/** Gemini writes down what it hears in every clip; it is not told the text. */
-async function hear(pcm, clips, model) {
+/**
+ * Gemini writes down what it hears in one clip; it is not told the text. One clip in a call: with eight in one call it
+ * put the right words under the wrong numbers, and a reel went out with his words over other lines (2026-12-25).
+ */
+async function hear(pcm, clip) {
   const at = (sec) => Math.max(0, Math.min(pcm.length, Math.round(sec * SR) * 2));
   const data = await fetchGeminiContent({
     apiKey: process.env.GEMINI_API_KEY,
-    ...(model ? { model } : {}),
-    label: "Clip check",
+    label: "Listening",
     body: {
       contents: [{ role: "user", parts: [
-        ...clips.flatMap((p, i) => [{ text: `Clip ${i + 1}:` }, { inlineData: { mimeType: "audio/wav", data: wav(pcm.subarray(at(p.startSec - 0.04), at(p.endSec + 0.06))).toString("base64") } }]),
-        { text: `Write down exactly what is said in each of these ${clips.length} Egyptian Arabic clips, numbers in words. A clip can be a single word. Answer only with JSON, one entry per clip number: {"1":"text of clip 1","2":"text of clip 2", ...}` },
+        { inlineData: { mimeType: "audio/wav", data: wav(pcm.subarray(at(clip.startSec - 0.04), at(clip.endSec + 0.06))).toString("base64") } },
+        { text: 'Write down exactly what is said in this Egyptian Arabic recording, all in Arabic letters, numbers in words. It can be a single word. Answer only with JSON: {"text":"..."}' },
       ] }],
       generationConfig: { temperature: 0, responseMimeType: "application/json" },
     },
   });
-  const answer = JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, ""));
-  const heard = clips.map((_, i) => String(answer[i + 1] ?? ""));
-  const empty = heard.filter((t) => !t).length;
-  if (empty > clips.length * 0.3) throw new Error(`${empty} of ${clips.length} clips without text: ${JSON.stringify(answer).slice(0, 300)}`);
-  return heard;
+  return String(JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*|```\s*$/g, "")).text ?? "");
 }
 
-/** Where every line is, cut by the words heard. */
-async function findLines(lines, pcm) {
+/** Slowest and fastest line of a cut, in letters a second: far apart means that words sit under the wrong line. */
+export function paceGap(lines, times, pieces) {
+  const pace = lines.map((l, i) => {
+    const speech = pieces.filter((p) => p.startSec >= times[i].startSec - 0.01 && p.endSec <= times[i].endSec + 0.01).reduce((s, p) => s + p.endSec - p.startSec, 0);
+    return ((l.say || l.text).replace(/[^\p{L}\p{N}]/gu, "").length + 3) / Math.max(0.05, speech);
+  });
+  return Math.max(...pace) / Math.min(...pace);
+}
+
+/**
+ * Where every line is. The recording is cut by the length of the phrases and of the lines, and every line is then heard
+ * alone. If the words are not those of the line, the cut is made by the words heard in every piece. A recording that
+ * cannot be proven right is not used.
+ */
+export async function findLines(lines, pcm, listen = hear) {
   const pieces = piecesOf(pcm);
   if (pieces.length < lines.length) throw new Error("the voice has fewer pauses than lines");
-  const byPause = alignLines(lines, pcm)?.times;
-  let heard;
+  const equal = (a, b) => a.every((t, i) => Math.abs(t.startSec - b[i].startSec) < 0.1 && Math.abs(t.endSec - b[i].endSec) < 0.1);
+  const cuts = [alignPhrases(lines, pieces), alignLines(lines, pcm)?.times].filter(Boolean);
+  const agree = cuts.length === 2 && equal(...cuts);
+  const show = (times) => times.map((t) => pieces.filter((p) => p.startSec >= t.startSec - 0.01 && p.endSec <= t.endSec + 0.01).length).join("+");
+  const say = (what, times, scores) => console.log(`   ${what} (${show(times)} pieces): heard as written ${scores.map((x) => `${Math.round(x * 100)}%`).join(" ")}`);
+  const mean = (scores) => scores.reduce((a, b) => a + b, 0) / scores.length;
+  // A one-word line is easily written down differently; the lines around it still have to be right.
+  const good = (scores) => scores.every((x, i) => { const n = plain(lines[i].text).length; return x >= (n < 6 ? 0.4 : n < 12 ? 0.6 : 0.75); });
+  let best = null;
   try {
-    heard = await hear(pcm, pieces);
+    for (const times of agree ? cuts.slice(0, 1) : cuts) {
+      const heard = await Promise.all(times.map((t) => listen(pcm, t)));
+      const scores = lines.map((l, i) => heardAs(l, heard[i]));
+      say("Cut by length", times, scores);
+      if (!best || mean(scores) > mean(best.scores)) best = { times, scores, heard };
+      if (scores.every((x) => x >= 0.9)) return times;
+    }
+    if (!best || !good(best.scores)) {
+      const heard = await Promise.all(pieces.map((p) => listen(pcm, p)));
+      const times = groupPieces(lines, pieces, heard);
+      const scores = times.map((t) => t.score);
+      say("Cut by words", times, scores);
+      if (!best || mean(scores) > mean(best.scores)) best = { times, scores, heard };
+    }
   } catch (err) {
-    console.warn(`⚠️  Clip check skipped (${String(err.message).slice(0, 200)}). Lines cut by their pauses.`);
-    if (!byPause) throw new Error("the voice has fewer pauses than lines");
-    return byPause;
+    // Nobody can listen now: only a cut that both ways of measuring agree on, with an even pace.
+    if (agree && paceGap(lines, cuts[0], pieces) < 2.2) {
+      console.warn(`⚠️  Not heard (${String(err.message).slice(0, 160)}); both measurements give the same cut (${show(cuts[0])}).`);
+      return cuts[0];
+    }
+    throw new Error(`the lines could not be checked: ${String(err.message).slice(0, 200)}`);
   }
-  const times = groupPieces(lines, pieces, heard);
-  console.log(`   Heard as written: ${times.map((t) => `${Math.round(t.score * 100)}%`).join(" ")} (${pieces.length} pieces)`);
-  const wrong = times.flatMap((t, i) => (t.score < 0.5 ? [i + 1] : []));
-  if (!wrong.length) return times;
-  // The listener sometimes puts the right words under the wrong clip number, and three good recordings were thrown
-  // away for it (2026-12-25). So the lines are cut by their pauses and another model hears each whole line.
-  if (byPause) {
-    const again = await hear(pcm, byPause, "gemini-3.8-flash").catch(() => null);
-    const scores = again?.map((t, i) => Math.max(sameWords(lines[i].text, t), sameWords(lines[i].say || lines[i].text, t)));
-    if (scores) console.log(`   Second listening, whole lines: ${scores.map((x) => `${Math.round(x * 100)}%`).join(" ")}`);
-    // Stricter than above: a cut by pauses can be a word or two off.
-    if (scores?.every((x) => x >= 0.75)) return byPause;
-  }
-  throw new Error(`lines not heard as written: ${wrong.join(", ")} | ${heard.join(" / ")}`);
+  if (good(best.scores)) return best.times;
+  throw new Error(`lines not heard as written: ${best.heard.join(" / ")}`);
 }
 
 /* ---------- voices ---------- */
