@@ -8,3 +8,5 @@ studio/public/audio/
 .DS_Store
 Thumbs.db
 .env.postiz
+# On the PC only, never on GitHub (owner 2026-12-25)
+/README.md
