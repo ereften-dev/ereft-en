@@ -52,8 +52,8 @@
     "errorCooldownMinutes": 1440,
     "disableStories": false
   },
-  "_storiesNote": "Owner 2026-12-25: every post also goes up as a story, storyDelayMinutes after it, on Facebook and Instagram. Only if its post was sent; no story for long 16:9 videos. YouTube, Threads and TikTok have no stories in their APIs.",
-  "storyDelayMinutes": 30,
+  "_storiesNote": "Owner 2026-12-25: every post also goes up as a story, together with it (storyDelayMinutes 0: \"مع البوست بدون فرق ال 30 دقيقه\"; the other projects keep 30), on Facebook and Instagram. Only if its post was sent; no story for long 16:9 videos. YouTube, Threads and TikTok have no stories in their APIs.",
+  "storyDelayMinutes": 0,
   "stories": {
     "facebook_story": {
       "postizIntegration": "facebook"

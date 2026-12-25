@@ -2,7 +2,7 @@ name: تهييس دوت كوم — Comedy Page Factory
 
 on:
   # 6 posts a day, 3 reels + 3 pictures (owner 2026-12-24), live since 2026-12-25 (owner: "يلا نبدأ النشر الفعلي").
-  # No quiet-day (mourning) stop: owner 2026-12-25, "الغي موضوع الحداد ده خالص". Each post goes up as a story 30 minutes later. Times in UTC (Cairo = UTC+2 in winter):
+  # No quiet-day (mourning) stop: owner 2026-12-25, "الغي موضوع الحداد ده خالص". Each post goes up as a story at the same time (storyDelayMinutes in postiz-routing.json). Times in UTC (Cairo = UTC+2 in winter):
   # 10:00, 12:40, 15:10, 17:20, 19:40, 22:10 Cairo. The 30 segments go in turn (brands/tahyees-dotcom/state/rotation.json).
   schedule:
     - cron: "0 8 * * *"

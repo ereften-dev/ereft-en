@@ -384,7 +384,8 @@ export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "
 }
 
 /**
- * When a post's story goes up (owner 2026-12-25: "أي بوست يتعمل ينزل بعدها كاستوري بعد 30 دقيقة", all projects).
+ * When a post's story goes up (owner 2026-12-25: "أي بوست يتعمل ينزل بعدها كاستوري بعد 30 دقيقة", all projects;
+ * then for تهييس دوت كوم and عرفت إن؟: "ينزلوا الاستوري مع البوست", storyDelayMinutes 0).
  * `post` is the Postiz payload already sent for the same platform. No post = no story ("").
  */
 export function storyDate(post, delayMinutes, now = Date.now()) {
@@ -660,12 +661,14 @@ async function main() {
   // on the allowed channels whose Postiz provider can post stories (Facebook Page, Instagram).
   // A failed story only logs a warning; it never fails the run.
   const storyOk = wantsStory(outputDir, routing.storiesFor);
-  // storyDelayMinutes: the story follows its own post, that many minutes later, and only if the post was sent;
-  // then the post's limits are the story's limits too. Long 16:9 videos have no story (60 seconds at most).
+  // storyDelayMinutes: the story follows its own post, that many minutes later (0 = together with it), and only if
+  // the post was sent; then the post's limits are the story's limits too. Long 16:9 videos have no story (60 seconds
+  // at most). Without the setting: the old way, on its own limits, whether or not its post was sent.
+  const followsPost = routing.storyDelayMinutes != null;
   const storyDelay = Number(routing.storyDelayMinutes ?? 0);
   let storyMedia = mediaObj;
   const storyPicture = path.join(outputDir, "story-9x16.png");
-  for (const [storyKey, route] of Object.entries(onlyChannel || isLongForm || (isPicture && !storyDelay) ? {} : routing.stories || {})) {
+  for (const [storyKey, route] of Object.entries(onlyChannel || isLongForm || (isPicture && !followsPost) ? {} : routing.stories || {})) {
     if (route.disabled || routing[route.postizIntegration]?.disabled) {
       console.log(`   ⏭️  ${storyKey} skipped: paused in config (postiz-routing.json)`);
       continue;
@@ -673,7 +676,7 @@ async function main() {
     const matching = integrations.filter((i) => (i.identifier || "").toLowerCase() === route.postizIntegration);
     if (matching.length === 0) continue;
     const parent = created.find((c) => c.provider === route.postizIntegration)?.payload;
-    if (storyDelay && !parent) {
+    if (followsPost && !parent) {
       console.log(`   ⏭️  ${storyKey} skipped: its post was not sent.`);
       continue;
     }
@@ -682,7 +685,7 @@ async function main() {
         console.log(`   ⏭️  ${storyKey} skipped: not one of the story videos (config storiesFor).`);
         continue;
       }
-      if (routing.facebook?.disableStories || (facebookStorySkip && !storyDelay)) {
+      if (routing.facebook?.disableStories || (facebookStorySkip && !followsPost)) {
         const reason = routing.facebook?.disableStories ? "Facebook stories paused in config" : facebookStorySkip;
         console.log(`   ⏭️  ${storyKey} skipped: ${reason}`);
         continue;
@@ -691,8 +694,9 @@ async function main() {
       console.log(`   ⏭️  ${storyKey} skipped: not one of the story videos (config storiesFor).`);
       continue;
     }
-    const storyType = storyDelay && postType === "now" ? "schedule" : postType;
-    const storyAt = storyDelay ? storyDate(parent, storyDelay) : publishDate;
+    // With no delay it goes the way its post goes: now, or at the same later time as a post that waits for the gap.
+    const storyType = !followsPost || postType !== "now" ? postType : storyDelay ? "schedule" : parent.type;
+    const storyAt = followsPost ? storyDate(parent, storyDelay) : publishDate;
     if (isPicture && storyMedia === mediaObj && fs.existsSync(storyPicture)) {
       try {
         storyMedia = await uploadMediaToPostiz(baseUrl, apiKey, storyPicture, "image/png");
@@ -718,7 +722,7 @@ async function main() {
         body: JSON.stringify(payload),
       });
       created.push({ channel: storyKey, integrations: matching.map((i) => i.id), response });
-      console.log(`   ✅ [${storyType.toUpperCase()}] ${storyKey} -> ${matching.length} account(s)${storyDelay ? ` at ${storyAt}` : ""}`);
+      console.log(`   ✅ [${storyType.toUpperCase()}] ${storyKey} -> ${matching.length} account(s)${storyType === "now" ? " with its post" : followsPost ? ` at ${storyAt}` : ""}`);
     } catch (err) {
       console.warn(`   ⚠️  Story failed on ${storyKey}: ${err.message}`);
     }
