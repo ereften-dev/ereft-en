@@ -690,6 +690,22 @@ Respond ONLY with valid JSON:
 `.trim();
 }
 
+/**
+ * How every jobs video ends (owner 2026-12-25): the follow line exactly as written in brand.json, and before it
+ * always "free to apply, check the original announcement", also when the model left it out.
+ */
+export function endJobScript(lines, cta) {
+  const body = lines.filter((l) => !(/تابع/.test(l) && /بوابة الوظائف/.test(l)));
+  if (!body.length) return lines;
+  const said = body.join(" ");
+  const free = /مجاني|مجانا|مجانًا|من غير رسوم|بدون رسوم/.test(said);
+  const check = /(الإعلان|الاعلان) (الأصلي|الاصلي|الرسمي)/.test(said);
+  if (!free && !check) body.push("التقديم مجاني، واتأكد من الإعلان الأصلي.");
+  else if (!free) body.push("التقديم مجاني.");
+  else if (!check) body.push("اتأكد من الإعلان الأصلي قبل ما تقدم.");
+  return [...body, cta];
+}
+
 export async function selectAndScriptNews(candidates, recentHeadlines = [], manualNews = "", excludeIds = [], brandCtx = null, usedStories = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -946,10 +962,12 @@ Respond ONLY with valid JSON matching this exact schema (no markdown fences):
     tickerText: parsed.tickerText || parsed.headline || chosen.title,
     visualKeywords: parsed.visualKeywords || (niche === "tech" ? "futuristic microchip neon technology" : "middle east breaking news city"),
     // No phone numbers in the voice-over (owner 2026-12-20).
-    scriptLines: (Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : [])
-      .map((l, i) => (i === 0 ? stripOpener(l) : l))
-      .map((l) => dropInventedContacts(l, "", true))
-      .filter(Boolean),
+    scriptLines: ((lines) => (niche === "jobs" ? endJobScript(lines, brand.outroCta) : lines))(
+      (Array.isArray(parsed.scriptLines) ? parsed.scriptLines.filter(Boolean) : [])
+        .map((l, i) => (i === 0 ? stripOpener(l) : l))
+        .map((l) => dropInventedContacts(l, "", true))
+        .filter(Boolean)
+    ),
     socialCopy: (() => {
       const sc = cleanSocialCopy(parsed.socialCopy, parsed.headline || chosen.title, defaultTags);
       if (niche === "jobs") {
