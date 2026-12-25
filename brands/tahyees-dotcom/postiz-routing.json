@@ -41,17 +41,22 @@
       "postizIntegration": "facebook"
     }
   },
-  "_limitsNote": "Owner 2026-12-24: 6 posts a day (3 reels + 3 pictures), at least 60 minutes apart. The cap is 7 because it counts a rolling 24h and GitHub starts runs a little early or late.",
+  "_limitsNote": "Owner 2026-12-25: 6 posts a day (3 reels + 3 pictures), at least 60 minutes apart. maxPerDay counts the Cairo day; maxPer24h 7 is only a safety net, because GitHub starts runs a little early or late.",
   "lateMaxWaitMinutes": 60,
   "facebook": {
     "disabled": false,
     "startHourCairo": 9,
+    "maxPerDay": 6,
     "maxPer24h": 7,
-    "maxStoriesPer24h": 0,
     "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
-    "disableStories": true,
-    "allVideosAsStories": false
+    "disableStories": false
   },
-  "stories": {}
+  "_storiesNote": "Owner 2026-12-25: every post also goes up as a story, storyDelayMinutes after it, on Facebook and Instagram. Only if its post was sent; no story for long 16:9 videos. YouTube, Threads and TikTok have no stories in their APIs.",
+  "storyDelayMinutes": 30,
+  "stories": {
+    "facebook_story": {
+      "postizIntegration": "facebook"
+    }
+  }
 }

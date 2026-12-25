@@ -66,7 +66,7 @@ const Laughs: React.FC = () => {
   return (
     <>
       {[0, 1, 2].map((i) => (
-        <div key={i} dir="rtl" style={{ position: "absolute", top: 70 + i * 130, right: -160 + (i % 2 ? 1 : -1) * Math.sin(frame / 40) * 40, whiteSpace: "nowrap", fontFamily: DISPLAY_FONT, fontWeight: 900, fontSize: 104, lineHeight: 1.2, color: "rgba(255,255,255,0.2)" }}>هههههههه هاهاها هههههههه هاهاها هههههههه</div>
+        <div key={i} dir="rtl" style={{ position: "absolute", top: 70 + i * 130, right: -160 + (i % 2 ? 1 : -1) * Math.sin(frame / 40) * 40, whiteSpace: "nowrap", fontFamily: DISPLAY_FONT, fontWeight: 900, fontSize: 104, lineHeight: 1.2, color: "#fff", opacity: 0.2 }}>هههههههه هاهاها هههههههه هاهاها هههههههه</div>
       ))}
     </>
   );

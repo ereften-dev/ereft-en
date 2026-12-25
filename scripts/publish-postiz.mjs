@@ -301,6 +301,7 @@ function isStoryPost(p) {
  *   1. Backoff for errorCooldownMinutes after any Facebook ERROR so retries do not extend Meta's block.
  *   2. At least minGapMinutes between non-error Facebook posts (when > 0, for kind === "post").
  *   3. Rolling 24-hour caps: maxPer24h for posts/Reels, maxStoriesPer24h for Stories.
+ *   4. maxPerDay (optional): posts of the same Cairo day, so a late GitHub run never loses its place.
  * Returns a reason string to skip, or "" to post.
  */
 export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "post" } = {}) {
@@ -359,6 +360,12 @@ export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "
   const used = inWindow(targetPosts).length;
   if (used >= effectiveCap) return `${used}/${effectiveCap} Facebook posts in the last 24 hours already`;
 
+  if (cfg.maxPerDay != null) {
+    const today = cairoNow(now).day;
+    const usedToday = targetPosts.filter((p) => !isManualPost(p) && !isStoryPost(p) && cairoNow(new Date(p.publishDate)).day === today).length;
+    if (usedToday >= Number(cfg.maxPerDay)) return `${usedToday}/${cfg.maxPerDay} Facebook posts today already`;
+  }
+
   if (minGapMin > 0) {
     let latestOkMs = -Infinity;
     for (const p of targetPosts) {
@@ -374,6 +381,16 @@ export function facebookSkipReason(posts, cfg = {}, now = new Date(), { kind = "
   }
 
   return "";
+}
+
+/**
+ * When a post's story goes up (owner 2026-12-25: "أي بوست يتعمل ينزل بعدها كاستوري بعد 30 دقيقة", all projects).
+ * `post` is the Postiz payload already sent for the same platform. No post = no story ("").
+ */
+export function storyDate(post, delayMinutes, now = Date.now()) {
+  if (!post) return "";
+  const from = post.type === "schedule" ? new Date(post.date).getTime() : now;
+  return new Date(from + delayMinutes * 60 * 1000).toISOString();
 }
 
 /**
@@ -632,7 +649,7 @@ async function main() {
         body: JSON.stringify(payload),
       });
       createdCount += matching.length;
-      created.push({ channel: channelKey, integrations: matching.map((i) => i.id), payload, response });
+      created.push({ channel: channelKey, provider: route.postizIntegration, integrations: matching.map((i) => i.id), payload, response });
       console.log(`   ✅ [${channelType.toUpperCase()}] ${channelKey} -> ${matching.length} account(s)`);
     } catch (err) {
       console.warn(`   ⚠️  Failed to post to ${channelKey}: ${err.message}`);
@@ -643,19 +660,29 @@ async function main() {
   // on the allowed channels whose Postiz provider can post stories (Facebook Page, Instagram).
   // A failed story only logs a warning; it never fails the run.
   const storyOk = wantsStory(outputDir, routing.storiesFor);
-  for (const [storyKey, route] of Object.entries(onlyChannel || isPicture ? {} : routing.stories || {})) {
+  // storyDelayMinutes: the story follows its own post, that many minutes later, and only if the post was sent;
+  // then the post's limits are the story's limits too. Long 16:9 videos have no story (60 seconds at most).
+  const storyDelay = Number(routing.storyDelayMinutes ?? 0);
+  let storyMedia = mediaObj;
+  const storyPicture = path.join(outputDir, "story-9x16.png");
+  for (const [storyKey, route] of Object.entries(onlyChannel || isLongForm || (isPicture && !storyDelay) ? {} : routing.stories || {})) {
     if (route.disabled || routing[route.postizIntegration]?.disabled) {
       console.log(`   ⏭️  ${storyKey} skipped: paused in config (postiz-routing.json)`);
       continue;
     }
     const matching = integrations.filter((i) => (i.identifier || "").toLowerCase() === route.postizIntegration);
     if (matching.length === 0) continue;
+    const parent = created.find((c) => c.provider === route.postizIntegration)?.payload;
+    if (storyDelay && !parent) {
+      console.log(`   ⏭️  ${storyKey} skipped: its post was not sent.`);
+      continue;
+    }
     if (route.postizIntegration === "facebook") {
       if (!storyOk && !routing.facebook?.allVideosAsStories) {
         console.log(`   ⏭️  ${storyKey} skipped: not one of the story videos (config storiesFor).`);
         continue;
       }
-      if (routing.facebook?.disableStories || facebookStorySkip) {
+      if (routing.facebook?.disableStories || (facebookStorySkip && !storyDelay)) {
         const reason = routing.facebook?.disableStories ? "Facebook stories paused in config" : facebookStorySkip;
         console.log(`   ⏭️  ${storyKey} skipped: ${reason}`);
         continue;
@@ -664,14 +691,23 @@ async function main() {
       console.log(`   ⏭️  ${storyKey} skipped: not one of the story videos (config storiesFor).`);
       continue;
     }
+    const storyType = storyDelay && postType === "now" ? "schedule" : postType;
+    const storyAt = storyDelay ? storyDate(parent, storyDelay) : publishDate;
+    if (isPicture && storyMedia === mediaObj && fs.existsSync(storyPicture)) {
+      try {
+        storyMedia = await uploadMediaToPostiz(baseUrl, apiKey, storyPicture, "image/png");
+      } catch (err) {
+        console.warn(`   ⚠️  Story picture not uploaded (${err.message}); the post's own picture is used.`);
+      }
+    }
     const payload = {
-      type: postType,
-      date: publishDate,
+      type: storyType,
+      date: storyAt,
       shortLink: false,
       tags: [],
       posts: matching.map((integ) => ({
         integration: { id: integ.id },
-        value: [{ content: copyBundle.title || "عرفت إن؟", image: [{ id: mediaObj.id, path: mediaObj.path }] }],
+        value: [{ content: copyBundle.title || "عرفت إن؟", image: [{ id: storyMedia.id, path: storyMedia.path }] }],
         settings: { __type: integ.identifier, post_type: "story", ...(manualRun ? { manualRun: true } : {}) },
       })),
     };
@@ -682,7 +718,7 @@ async function main() {
         body: JSON.stringify(payload),
       });
       created.push({ channel: storyKey, integrations: matching.map((i) => i.id), response });
-      console.log(`   ✅ [${postType.toUpperCase()}] ${storyKey} -> ${matching.length} account(s)`);
+      console.log(`   ✅ [${storyType.toUpperCase()}] ${storyKey} -> ${matching.length} account(s)${storyDelay ? ` at ${storyAt}` : ""}`);
     } catch (err) {
       console.warn(`   ⚠️  Story failed on ${storyKey}: ${err.message}`);
     }

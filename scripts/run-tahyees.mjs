@@ -269,6 +269,8 @@ async function main() {
     const { headline, sub, body, footer, emoji, options, sides } = joke;
     writeJson(propsFile, { ...look, layout: seg.format, noteStyle: seg.noteStyle, headline, sub, body, footer, emoji, options, sides });
     remotion(["still", "src/index.ts", "TahyeesPost", path.join(out, "post-4x5.png"), `--props=${propsFile}`]);
+    // Goes up as a story after the post (storyDelayMinutes in postiz-routing.json).
+    remotion(["still", "src/index.ts", "TahyeesStory", path.join(out, "story-9x16.png"), `--props=${propsFile}`]);
   } else {
     const voice = brand.voice;
     const talk = await dialogueVoice(joke.lines, { ...voice, edgeOnly: flag("edge") }, out);

@@ -72,13 +72,10 @@
     "disabled": false,
     "startHourCairo": 9,
     "maxPer24h": 6,
-    "maxStoriesPer24h": 0,
     "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
-    "disableStories": true,
-    "allVideosAsStories": false
+    "disableStories": false
   },
-  "stories": {},
   "extraHashtags": [
     "#وظائف",
     "#فرص_عمل",
@@ -93,5 +90,15 @@
     "#مصر",
     "#خريجين"
   ],
-  "_hashtagNote": "Jobs hashtags (owner 2026-12-19: more hashtags on every platform; Threads keeps ONE). Do not copy football tags here."
+  "_hashtagNote": "Jobs hashtags (owner 2026-12-19: more hashtags on every platform; Threads keeps ONE). Do not copy football tags here.",
+  "_storiesNote": "Owner 2026-12-25: every post also goes up as a story, storyDelayMinutes after it, on Facebook and Instagram. Only if its post was sent; no story for long 16:9 videos. YouTube, Threads and TikTok have no stories in their APIs.",
+  "storyDelayMinutes": 30,
+  "stories": {
+    "facebook_story": {
+      "postizIntegration": "facebook"
+    },
+    "instagram_story": {
+      "postizIntegration": "instagram"
+    }
+  }
 }

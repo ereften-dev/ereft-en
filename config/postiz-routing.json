@@ -82,18 +82,32 @@
     "startHourCairo": 9,
     "minGapMinutes": 60
   },
-  "_facebookNote": "Owner 2026-12-11: back on after the 48h pause (Meta 368/1390008, 'posting too fast', 2026-12-07: 26 posts and stories in one day). Keep it slow: 6 posts/24h, 180m min gap, none before 9:00 Cairo, no stories, 24h (1440m) stop after any error. The last 3 reels before the block had 951, 563 and 578 views.",
+  "_facebookNote": "Owner 2026-12-11: back on after the 48h pause (Meta 368/1390008, 'posting too fast', 2026-12-07: 26 posts and stories in one day). 9 posts/24h, 60m min gap, none before 9:00 Cairo, 24h (1440m) stop after any error. Stories are back since 2026-12-25 (owner), 30 minutes after each post: up to 18 posts and stories a day, so watch for the same block; disableStories: true stops them. The last 3 reels before the block had 951, 563 and 578 views.",
   "facebook": {
     "disabled": false,
     "startHourCairo": 9,
     "maxPer24h": 9,
-    "maxStoriesPer24h": 0,
     "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
-    "disableStories": true,
-    "allVideosAsStories": false
+    "disableStories": false
   },
-  "_storiesNote": "Owner 2026-12-06: every video also goes up as a Story where the platform allows it through Postiz (Facebook Page, Instagram). TikTok and YouTube have no story posting in their APIs.",
+  "extraHashtags": [
+    "#أخبار_مصر",
+    "#مصر",
+    "#أخبار",
+    "#أخبار_اليوم",
+    "#عاجل",
+    "#الشرق_الأوسط",
+    "#ترند",
+    "#ترند_مصر",
+    "#مصر_النهاردة",
+    "#القاهرة",
+    "#اخبار_عاجلة",
+    "#معلومة"
+  ],
+  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE.",
+  "_storiesNote": "Owner 2026-12-25: every post also goes up as a story, storyDelayMinutes after it, on Facebook and Instagram. Only if its post was sent; no story for long 16:9 videos. YouTube, Threads and TikTok have no stories in their APIs.",
+  "storyDelayMinutes": 30,
   "stories": {
     "facebook_story": {
       "postizIntegration": "facebook"
@@ -101,17 +115,5 @@
     "instagram_story": {
       "postizIntegration": "instagram"
     }
-  },
-  "_storiesForNote": "Owner 2026-12-07: stories count toward the Facebook/Instagram daily limits, so only these videos get a story: the segment types listed, and breaking news (عاجل). Remove storiesFor to put every video in stories again.",
-  "storiesFor": {
-    "segments": [
-      "prices",
-      "currencies",
-      "weather",
-      "fixtures"
-    ],
-    "breakingNews": true
-  },
-  "extraHashtags": ["#أخبار_مصر","#مصر","#أخبار","#أخبار_اليوم","#عاجل","#الشرق_الأوسط","#ترند","#ترند_مصر","#مصر_النهاردة","#القاهرة","#اخبار_عاجلة","#معلومة"],
-  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE."
+  }
 }

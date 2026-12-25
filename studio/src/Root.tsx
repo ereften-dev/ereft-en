@@ -7,7 +7,7 @@ import { TechLongForm, TechLongFormCover } from "./LongFormVideo";
 import { NewsLongForm, NewsLongFormCover } from "./NewsLongForm";
 import { StoryReel } from "./StoryReel";
 import { TahyeesReel } from "./tahyees/TahyeesReel";
-import { TahyeesCast, TahyeesLogo, TahyeesPost } from "./tahyees/TahyeesPost";
+import { TahyeesCast, TahyeesLogo, TahyeesPost, TahyeesStory } from "./tahyees/TahyeesPost";
 import { tahyeesPostDefaults, tahyeesReelDefaults } from "./tahyees/defaults";
 import type { StoryReelProps, NewsReelProps, SegmentReelProps, LongFormVideoProps, NewsLongFormProps } from "./types";
 
@@ -311,6 +311,7 @@ export const RemotionRoot: React.FC = () => {
         calculateMetadata={({ props }) => ({ durationInFrames: clampFrames(props.durationInFrames) })}
       />
       <Still id="TahyeesPost" component={TahyeesPost} width={1080} height={1350} defaultProps={tahyeesPostDefaults} />
+      <Still id="TahyeesStory" component={TahyeesStory} width={1080} height={1920} defaultProps={tahyeesPostDefaults} />
       <Still id="TahyeesLogo" component={TahyeesLogo} width={1080} height={1080} />
       <Still id="TahyeesCast" component={TahyeesCast} width={1900} height={1040} />
     </>

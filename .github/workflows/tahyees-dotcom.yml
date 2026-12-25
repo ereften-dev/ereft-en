@@ -1,16 +1,16 @@
 name: تهييس دوت كوم — Comedy Page Factory
 
 on:
-  # 6 posts a day, 3 reels + 3 pictures (owner 2026-12-24). OFF until the page is connected in Postiz and the owner
-  # says yes to the samples: then remove the "#" of these lines. Times in UTC (Cairo = UTC+2 in winter):
+  # 6 posts a day, 3 reels + 3 pictures (owner 2026-12-24), live since 2026-12-25 (owner: "يلا نبدأ النشر الفعلي").
+  # Each post goes up as a story 30 minutes later. Times in UTC (Cairo = UTC+2 in winter):
   # 10:00, 12:40, 15:10, 17:20, 19:40, 22:10 Cairo. The 30 segments go in turn (brands/tahyees-dotcom/state/rotation.json).
-  # schedule:
-  #   - cron: "0 8 * * *"
-  #   - cron: "40 10 * * *"
-  #   - cron: "10 13 * * *"
-  #   - cron: "20 15 * * *"
-  #   - cron: "40 17 * * *"
-  #   - cron: "10 20 * * *"
+  schedule:
+    - cron: "0 8 * * *"
+    - cron: "40 10 * * *"
+    - cron: "10 13 * * *"
+    - cron: "20 15 * * *"
+    - cron: "40 17 * * *"
+    - cron: "10 20 * * *"
   workflow_dispatch:
     inputs:
       segment:
@@ -164,6 +164,7 @@ jobs:
           path: |
             outputs/tahyees-dotcom-*/reel-9x16.mp4
             outputs/tahyees-dotcom-*/post-4x5.png
+            outputs/tahyees-dotcom-*/story-9x16.png
             outputs/tahyees-dotcom-*/cover.png
             outputs/tahyees-dotcom-*/voiceover.wav
             outputs/tahyees-dotcom-*/props.json

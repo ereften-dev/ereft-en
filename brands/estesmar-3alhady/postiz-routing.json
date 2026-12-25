@@ -72,13 +72,33 @@
     "disabled": false,
     "startHourCairo": 9,
     "maxPer24h": 9,
-    "maxStoriesPer24h": 0,
     "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
-    "disableStories": true,
-    "allVideosAsStories": false
+    "disableStories": false
   },
-  "stories": {},
-  "extraHashtags": ["#استثمار","#الاقتصاد","#فلوسك","#الدهب","#سعر_الدهب","#سعر_الدولار","#البورصة_المصرية","#أسعار","#الاقتصاد_المصري","#توفير","#ادخار","#مصر"],
-  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE."
+  "extraHashtags": [
+    "#استثمار",
+    "#الاقتصاد",
+    "#فلوسك",
+    "#الدهب",
+    "#سعر_الدهب",
+    "#سعر_الدولار",
+    "#البورصة_المصرية",
+    "#أسعار",
+    "#الاقتصاد_المصري",
+    "#توفير",
+    "#ادخار",
+    "#مصر"
+  ],
+  "_hashtagNote": "Owner 2026-12-19: more hashtags on every platform. These are added after the story's own tags (hashtagsFor in publish-postiz.mjs): Instagram 15, YouTube 12, Facebook 8, TikTok 8, X 4. Threads keeps ONE.",
+  "_storiesNote": "Owner 2026-12-25: every post also goes up as a story, storyDelayMinutes after it, on Facebook and Instagram. Only if its post was sent; no story for long 16:9 videos. YouTube, Threads and TikTok have no stories in their APIs.",
+  "storyDelayMinutes": 30,
+  "stories": {
+    "facebook_story": {
+      "postizIntegration": "facebook"
+    },
+    "instagram_story": {
+      "postizIntegration": "instagram"
+    }
+  }
 }

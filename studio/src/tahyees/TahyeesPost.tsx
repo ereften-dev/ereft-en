@@ -157,11 +157,10 @@ const Poll: React.FC<{ p: TahyeesPostProps }> = ({ p }) => {
   );
 };
 
-export const TahyeesPost: React.FC<TahyeesPostProps> = (p) => {
+const PostBody: React.FC<TahyeesPostProps> = (p) => {
   const Layout = { question: Question, choices: Choices, compare: Compare, note: Note, receipt: Receipt, notify: Notify, poll: Poll }[p.layout];
   return (
-    <AbsoluteFill data-canvas="">
-      <Rays soft={p.soft} accent={p.accent} cy="58%" />
+    <>
       <Layout p={p} />
       <div dir="rtl" style={{ position: "absolute", top: 44, left: 70, right: 70, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Pill text={p.segmentLabel} bg={p.accent} fg={p.onAccent} size={46} tilt={-1.5} />
@@ -170,9 +169,27 @@ export const TahyeesPost: React.FC<TahyeesPostProps> = (p) => {
           <Badge size={92} bg={CREAM} />
         </div>
       </div>
-    </AbsoluteFill>
+    </>
   );
 };
+
+export const TahyeesPost: React.FC<TahyeesPostProps> = (p) => (
+  <AbsoluteFill data-canvas="">
+    <Rays soft={p.soft} accent={p.accent} cy="58%" turn={4.5} />
+    <PostBody {...p} />
+  </AbsoluteFill>
+);
+
+/** The same picture as a story, 1080x1920: all of it between the top 230 and the bottom 400 the apps cover, on a floor. */
+export const TahyeesStory: React.FC<TahyeesPostProps> = (p) => (
+  <AbsoluteFill data-canvas="">
+    <Rays soft={p.soft} accent={p.accent} cy="50%" turn={4.5} />
+    <div style={{ position: "absolute", top: 230, left: 0, width: 1080, height: 1350, transform: "scale(0.955)", transformOrigin: "50% 0", clipPath: "inset(0 -60px 0 -60px)" }}><PostBody {...p} /></div>
+    <div style={{ position: "absolute", left: -20, right: -20, top: 1512, bottom: -20, backgroundColor: p.accent, borderTop: `8px solid ${INK}`, overflow: "hidden" }}>
+      {[0, 1, 2].map((i) => <div key={i} dir="rtl" style={{ position: "absolute", top: 40 + i * 130, right: i % 2 ? -200 : -120, whiteSpace: "nowrap", fontFamily: DISPLAY_FONT, fontWeight: 900, fontSize: 104, lineHeight: 1.2, color: "#fff", opacity: 0.22 }}>هههههههه هاهاها هههههههه هاهاها هههههههه</div>)}
+    </div>
+  </AbsoluteFill>
+);
 
 /** Profile picture (1080x1080) and the sheet of the two characters. */
 export const TahyeesLogo: React.FC = () => (
