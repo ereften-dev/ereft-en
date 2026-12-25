@@ -31,9 +31,17 @@ export const fitForComedy = (text) => !BAD_EN.test(text) && !BAD_AR.test(text) &
 
 /** Every usable idea: { kind: "odd" | "life" | "trend" | "day", text }. */
 export async function fetchIdeas(cfg, used = []) {
+  // Google News answers 429 when it is asked for everything at once: its searches go one after another.
+  let line = Promise.resolve();
+  const read = (url) => {
+    if (!url.startsWith("https://news.google.com/")) return headlines(url);
+    const mine = line.then(() => headlines(url));
+    line = mine.catch(() => {}).then(() => new Promise((r) => setTimeout(r, 2500)));
+    return mine;
+  };
   const jobs = [
-    ...(cfg.oddNews || []).map((s) => ({ name: s.name, kind: "odd", get: () => headlines(s.url || googleNews(s.query)) })),
-    ...(cfg.life || []).map((s) => ({ name: s.name, kind: "life", get: () => headlines(s.url || googleNews(s.query)) })),
+    ...(cfg.oddNews || []).map((s) => ({ name: s.name, kind: "odd", get: () => read(s.url || googleNews(s.query)) })),
+    ...(cfg.life || []).map((s) => ({ name: s.name, kind: "life", get: () => read(s.url || googleNews(s.query)) })),
     ...(cfg.trends ? [{ name: cfg.trends.name, kind: "trend", get: () => headlines(cfg.trends.url, 25) }] : []),
     ...(cfg.days ? [{ name: cfg.days.name, kind: "day", get: () => worldDays(cfg.days.url) }] : []),
   ];

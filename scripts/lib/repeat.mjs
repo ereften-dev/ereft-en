@@ -111,6 +111,21 @@ export function onePerStory(items, niche) {
 }
 
 /**
+ * The model sometimes counts the list wrongly (on 2026-12-25 it took one match for another), so the headline it
+ * copied decides which story it means, and the two must share a name or a number.
+ */
+export function confirmRepeat(answer, recent, item, scripted) {
+  const copied = storyWords(answer.headline || "");
+  const score = (s) => shared(copied, storyWords(`${s.headline || ""} ${s.title || ""}`));
+  const best = copied.size ? recent.reduce((a, b) => (score(b) > score(a) ? b : a)) : recent[Number(answer.sameAs) - 1];
+  if (!best || (copied.size && score(best) < Math.min(2, copied.size))) return null;
+  const now = `${item.title}\n${scripted.headline || ""}`;
+  const used = `${best.headline || ""}\n${best.title || ""}\n${best.text || ""}`;
+  const names = [...storyWords(now)].some((w) => !FOOTBALL.has(w) && storyWords(used).has(w));
+  return names || shared(storyNumbers(now), storyNumbers(used)) ? best : null;
+}
+
+/**
  * The words can differ completely, so the chosen story is also read next to the last ones by the model.
  * Returns the used story, or null (also when the check cannot be made: it never blocks a post by itself).
  */
@@ -128,7 +143,8 @@ NEW: ${JSON.stringify({ title: item.title, headline: scripted.headline, text: St
 ALREADY PUBLISHED (newest first):
 ${recent.map((s, i) => `${i + 1}. [${String(s.at || "").slice(0, 10)}] ${[s.headline, s.title, String(s.text || "").slice(0, 160)].filter(Boolean).join(" | ")}`).join("\n")}
 
-Answer ONLY with JSON: {"sameAs": <number from the list, or 0>, "why": "<a few words>"}`.trim();
+Being about the same field, league, company or country is not enough. When in doubt, answer 0.
+Answer ONLY with JSON: {"why": "<the event both tell, in a few words, or what differs>", "headline": "<the headline copied from the list, or empty>", "sameAs": <its number in the list, or 0>}`.trim();
   try {
     const data = await fetchGeminiContent({
       apiKey,
@@ -137,8 +153,10 @@ Answer ONLY with JSON: {"sameAs": <number from the list, or 0>, "why": "<a few w
       body: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0, responseMimeType: "application/json" } },
     });
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const n = Number(JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```\s*$/, "")).sameAs) || 0;
-    return recent[n - 1] || null;
+    const answer = JSON.parse(raw.replace(/^```json\s*/i, "").replace(/```\s*$/, ""));
+    const found = Number(answer.sameAs) ? confirmRepeat(answer, recent, item, scripted) : null;
+    if (Number(answer.sameAs)) console.log(`   🔁 Repeat check: ${found ? "same story" : "said the same, but nothing ties the two together, so it goes on"} (${answer.why || "no reason"})`);
+    return found;
   } catch (err) {
     console.warn(`⚠️  Repeat check not made (${err.message}); the word and number check still counts.`);
     return null;
