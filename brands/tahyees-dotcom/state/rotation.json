@@ -1,5 +1,9 @@
 {
   "next": 0,
-  "seen": {},
-  "lastRunAt": null
+  "seen": {
+    "duo": [
+      "المطر الصيفي"
+    ]
+  },
+  "lastRunAt": "2026-12-25T00:27:13.935Z"
 }
