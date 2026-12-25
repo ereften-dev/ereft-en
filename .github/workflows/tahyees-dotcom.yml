@@ -2,7 +2,7 @@ name: تهييس دوت كوم — Comedy Page Factory
 
 on:
   # 6 posts a day, 3 reels + 3 pictures (owner 2026-12-24), live since 2026-12-25 (owner: "يلا نبدأ النشر الفعلي").
-  # Each post goes up as a story 30 minutes later. Times in UTC (Cairo = UTC+2 in winter):
+  # No quiet-day (mourning) stop: owner 2026-12-25, "الغي موضوع الحداد ده خالص". Each post goes up as a story 30 minutes later. Times in UTC (Cairo = UTC+2 in winter):
   # 10:00, 12:40, 15:10, 17:20, 19:40, 22:10 Cairo. The 30 segments go in turn (brands/tahyees-dotcom/state/rotation.json).
   schedule:
     - cron: "0 8 * * *"
@@ -101,15 +101,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Is it a quiet day (mourning or disaster)
-        id: quiet
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_TAHYEES || secrets.GEMINI_API_KEY }}
-        run: node scripts/tahyees-pause.mjs
-
       - name: Cache studio dependencies & Remotion browser
         id: cache-studio
-        if: steps.quiet.outputs.skip != 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -118,12 +111,12 @@ jobs:
           key: studio-remotion-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json', 'studio/package.json') }}
 
       - name: Install studio dependencies
-        if: steps.quiet.outputs.skip != 'true' && steps.cache-studio.outputs.cache-hit != 'true'
+        if: steps.cache-studio.outputs.cache-hit != 'true'
         working-directory: studio
         run: npm install --no-audit --no-fund
 
       - name: Install ffmpeg & Remotion headless browser deps
-        if: steps.quiet.outputs.skip != 'true' && inputs.joke != 'text'
+        if: inputs.joke != 'text'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
@@ -131,7 +124,6 @@ jobs:
           pip3 install --break-system-packages -q edge-tts || true
 
       - name: Make the next reel or picture
-        if: steps.quiet.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_TAHYEES || secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -148,7 +140,7 @@ jobs:
           node scripts/run-tahyees.mjs "${ARGS[@]}"
 
       - name: Publish to Postiz (Tahyees Dotcom organization only)
-        if: env.PUB != 'none' && steps.quiet.outputs.skip != 'true'
+        if: env.PUB != 'none'
         env:
           POSTIZ_URL: ${{ secrets.POSTIZ_URL }}
           POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY_TAHYEES }}
@@ -175,7 +167,7 @@ jobs:
 
       - name: Record the turn
         # A test run changes nothing: the turn moves only when something was sent to Postiz.
-        if: env.PUB != 'none' && steps.quiet.outputs.skip != 'true'
+        if: env.PUB != 'none'
         run: |
           git config user.name "Ereft En Factory Bot"
           git config user.email "bot@ereft-en.local"

@@ -82,20 +82,3 @@ ${ideas.map((i, n) => `${n + 1}. [${label[i.kind]}] ${i.text}`).join("\n")}
 - اللي عمره ما سمع بالخبر لازم يفهم النكتة ويضحك.
 `;
 }
-
-// ---------------------------------------------------------------------------
-// Days on which the page keeps quiet
-// ---------------------------------------------------------------------------
-
-/** Headlines that can tell of a national mourning or a disaster in Egypt. */
-export async function sadHeadlines() {
-  const urls = [googleNews(""), googleNews("(\"حالة الحداد\" OR \"الحداد العام\" OR \"حداد وطني\") when:2d"), googleNews("مصر (مصرع OR ضحايا OR كارثة) when:1d")];
-  const lists = await Promise.all(urls.map((u) => headlines(u, 30).catch((err) => (console.warn(`⚠️  Headlines: ${err.message}`), []))));
-  return lists.flat().filter((h) => h.ageDays < 2.5);
-}
-
-/** Without the model: only an official mourning in Egypt told by at least two outlets. */
-export function officialMourning(list) {
-  const hits = list.filter((h) => /(الحداد العام|حالة الحداد|حداد وطني|حداد رسمي|الحداد الرسمي)/.test(h.title) && /(مصر|الجمهورية|رئاسة|السيسي)/.test(h.title) && !/(ذكرى|انتهاء)/.test(h.title));
-  return new Set(hits.map((h) => h.outlet || h.title)).size >= 2 ? hits[0].title : "";
-}
