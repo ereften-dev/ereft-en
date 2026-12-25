@@ -122,7 +122,8 @@ export function confirmRepeat(answer, recent, item, scripted) {
   const now = `${item.title}\n${scripted.headline || ""}`;
   const used = `${best.headline || ""}\n${best.title || ""}\n${best.text || ""}`;
   const names = [...storyWords(now)].some((w) => !FOOTBALL.has(w) && storyWords(used).has(w));
-  const inText = [...storyWords(`${now}\n${String(item.text || "").slice(0, 700)}\n${(scripted.scriptLines || []).join(" ")}`)].filter((w) => !FOOTBALL.has(w) && storyWords(used).has(w));
+  const usedWords = storyWords(used);
+  const inText = [...storyWords(`${now}\n${String(item.text || "").slice(0, 700)}\n${(scripted.scriptLines || []).join(" ")}`)].filter((w) => !FOOTBALL.has(w) && (usedWords.has(w) || (w.startsWith("و") && usedWords.has(w.slice(1))))); // "وزد" is "زد"
   return names || inText.length >= 2 || shared(storyNumbers(now), storyNumbers(used)) ? best : null;
 }
 
