@@ -1,6 +1,6 @@
 /**
  * The 30 segments of «تهييس دوت كوم», in the order they are published (owner 2026-12-24: 30 segments that go in turn).
- * Reels and pictures take turns, so 6 posts a day = 3 reels + 3 pictures and the whole list comes back every 5 days.
+ * Reels and pictures take turns, so 10 posts a day = 5 reels + 5 pictures and the whole list comes back every 3 days.
  *
  * kind    reel | image
  * format  reel template (stage, news, chat, list) or picture layout (question, choices, compare, note, receipt, notify, poll)

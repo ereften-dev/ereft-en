@@ -2,14 +2,18 @@ name: غريبة بس حقيقية — Weird But True Facts Factory
 
 on:
   schedule:
-    # 6 videos a day, published live (owner 2026-12-23: "6 في اليوم"). Times in UTC (Cairo = UTC+2 in winter):
-    # 10:45, 13:10, 15:20, 17:45, 20:20, 22:40 Cairo. The 11 kinds take turns.
-    - cron: "45 8 * * *"
-    - cron: "10 11 * * *"
-    - cron: "20 13 * * *"
-    - cron: "45 15 * * *"
-    - cron: "20 18 * * *"
-    - cron: "40 20 * * *"
+    # 10 videos a day, published live (owner 2026-12-25). Times in UTC (Cairo = UTC+2 in winter):
+    # every 85 minutes from 9:10 to 22:00 Cairo. The 11 kinds take turns.
+    - cron: "10 7 * * *"
+    - cron: "35 8 * * *"
+    - cron: "0 10 * * *"
+    - cron: "25 11 * * *"
+    - cron: "50 12 * * *"
+    - cron: "15 14 * * *"
+    - cron: "40 15 * * *"
+    - cron: "5 17 * * *"
+    - cron: "30 18 * * *"
+    - cron: "0 20 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -120,15 +124,19 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ]; then
             KINDS=(whatif impossible_survival human_body weird_history everyday_secret deadly_nature stranger_than_fiction science_q ancient_secrets what_to_do_if world_changers)
             case "${{ github.event.schedule }}" in
-              "45 8 * * *") SLOT=0 ;;
-              "10 11 * * *") SLOT=1 ;;
-              "20 13 * * *") SLOT=2 ;;
-              "45 15 * * *") SLOT=3 ;;
-              "20 18 * * *") SLOT=4 ;;
-              *) SLOT=5 ;;
+              "10 7 * * *") SLOT=0 ;;
+              "35 8 * * *") SLOT=1 ;;
+              "0 10 * * *") SLOT=2 ;;
+              "25 11 * * *") SLOT=3 ;;
+              "50 12 * * *") SLOT=4 ;;
+              "15 14 * * *") SLOT=5 ;;
+              "40 15 * * *") SLOT=6 ;;
+              "5 17 * * *") SLOT=7 ;;
+              "30 18 * * *") SLOT=8 ;;
+              *) SLOT=9 ;;
             esac
             DAY=$(( $(date -u +%s) / 86400 ))
-            MODE=${KINDS[$(( (DAY * 6 + SLOT) % ${#KINDS[@]} ))]}
+            MODE=${KINDS[$(( (DAY * 10 + SLOT) % ${#KINDS[@]} ))]}
             PUB=now
           fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"

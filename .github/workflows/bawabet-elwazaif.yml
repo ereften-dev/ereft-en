@@ -2,13 +2,18 @@ name: بوابة الوظائف — Jobs Factory
 
 on:
   schedule:
-    # 5 videos a day, published live (owner 2026-12-20: "افتح الجدولة"). Times in UTC (Cairo = UTC+2 in winter):
-    # 10:30, 13:00, 16:00, 19:00, 21:30 Cairo
-    - cron: "30 8 * * *"
-    - cron: "0 11 * * *"
-    - cron: "0 14 * * *"
-    - cron: "0 17 * * *"
-    - cron: "30 19 * * *"
+    # 10 videos a day, published live (owner 2026-12-25). Times in UTC (Cairo = UTC+2 in winter):
+    # every 85 minutes from 9:20 to 22:05 Cairo
+    - cron: "20 7 * * *"
+    - cron: "45 8 * * *"
+    - cron: "10 10 * * *"
+    - cron: "35 11 * * *"
+    - cron: "0 13 * * *"
+    - cron: "25 14 * * *"
+    - cron: "50 15 * * *"
+    - cron: "15 17 * * *"
+    - cron: "40 18 * * *"
+    - cron: "5 20 * * *"
   workflow_dispatch:
     inputs:
       mode:

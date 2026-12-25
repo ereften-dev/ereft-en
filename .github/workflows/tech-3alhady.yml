@@ -3,8 +3,8 @@ name: تكنولوجيا على الهادي — Tech & AI Factory
 on:
   schedule:
     # Times in UTC (Cairo = UTC+2 in winter):
-    # 9 videos a day (owner 2026-12-18)
-    # 9:00, 10:30, 14:30, 18:15 Cairo -> Tech & AI News
+    # 10 videos a day (owner 2026-12-25)
+    # 9:00, 10:30, 14:30, 15:50, 18:15 Cairo -> Tech & AI News
     # 12:30 Cairo -> "يعني إيه؟" (whatis)
     # 17:00 Cairo -> "الفرق بين" (compare)
     # 19:30 Cairo -> "نصيحة على الهادي" (techtip)
@@ -14,6 +14,7 @@ on:
     - cron: "30 8 * * *"
     - cron: "30 10 * * *"
     - cron: "30 12 * * *"
+    - cron: "50 13 * * *"
     - cron: "0 15 * * *"
     - cron: "15 16 * * *"
     - cron: "30 17 * * *"

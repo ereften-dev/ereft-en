@@ -197,6 +197,8 @@ export function youtubeSkipReason(posts, cfg = {}, now = new Date(), { isBreakin
   const times = recent.map(({ t }) => t);
   const used = recent.filter(({ uncounted }) => !uncounted).length;
   if (used >= cap && !isLongForm) return `${used}/${cap} YouTube videos in the last 24 hours already`;
+  const today = countToday(recent.filter(({ uncounted }) => !uncounted), now);
+  if (cfg.maxPerDay != null && today >= Number(cfg.maxPerDay) && !isLongForm) return `${today}/${cfg.maxPerDay} YouTube videos today already`;
   const minGap = Number(cfg.minGapMinutes ?? 0);
   if (minGap > 0 && times.length && !isBreaking) {
     const ago = Math.max(0, Math.round((now.getTime() - Math.max(...times)) / 60000));
@@ -235,6 +237,8 @@ export function channelSkipReason(posts, provider, cfg = {}, now = new Date(), {
   const used = recent.filter(({ manual }) => !manual).length;
   const cap = Number(cfg.maxPer24h ?? Infinity);
   if (used >= cap) return `${used}/${cap} ${provider} posts in the last 24 hours already`;
+  const today = countToday(recent.filter(({ manual }) => !manual), now);
+  if (cfg.maxPerDay != null && today >= Number(cfg.maxPerDay)) return `${today}/${cfg.maxPerDay} ${provider} posts today already`;
   const minGap = Number(cfg.minGapMinutes ?? 0);
   if (minGap > 0 && times.length && !isBreaking) {
     const ago = Math.max(0, Math.round((now.getTime() - Math.max(...times)) / 60000));
@@ -288,6 +292,12 @@ function postSettings(p) {
  */
 export function isManualPost(p) {
   return postSettings(p).manualRun === true;
+}
+
+/** How many of these posts ({ t }) are of the same Cairo day (maxPerDay: a late GitHub run never loses its place). */
+function countToday(list, now) {
+  const today = cairoNow(now).day;
+  return list.filter(({ t }) => cairoNow(new Date(t)).day === today).length;
 }
 
 function isStoryPost(p) {

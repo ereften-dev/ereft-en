@@ -50,28 +50,36 @@
   "tiktok": {
     "disabled": true
   },
-  "_limitsNote": "About 5 videos a day on every platform (cap 6 because it counts a rolling 24h), at least 60 minutes apart. Facebook stories stay off.",
+  "_limitsNote": "Owner 2026-12-25: 10 a day on every platform and in every project (\"زود الحد لكل المشاريع 10 في اليوم\"), at least 60 minutes apart. maxPerDay counts the Cairo day; maxPer24h 11 is only a safety net, because GitHub starts runs a little early or late. Facebook blocked the Ereft En page on 2026-12-07 after 26 posts and stories in one day: any Facebook error still stops it for 24h.",
   "lateMaxWaitMinutes": 60,
   "youtube": {
-    "maxPer24h": 6,
+    "maxPerDay": 10,
+
+    "maxPer24h": 11,
     "startHourCairo": 9,
     "minGapMinutes": 60,
     "segments": []
   },
   "instagram": {
-    "maxPer24h": 6,
+    "maxPerDay": 10,
+
+    "maxPer24h": 11,
     "startHourCairo": 9,
     "minGapMinutes": 60
   },
   "threads": {
-    "maxPer24h": 6,
+    "maxPerDay": 10,
+
+    "maxPer24h": 11,
     "startHourCairo": 9,
     "minGapMinutes": 60
   },
   "facebook": {
     "disabled": false,
     "startHourCairo": 9,
-    "maxPer24h": 6,
+    "maxPerDay": 10,
+
+    "maxPer24h": 11,
     "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
     "disableStories": false
