@@ -111,8 +111,8 @@ export function onePerStory(items, niche) {
 }
 
 /**
- * The model sometimes counts the list wrongly (on 2026-12-25 it took one match for another), so the headline it
- * copied decides which story it means, and the two must share a name or a number.
+ * The model can count the list wrongly, so the headline it copied decides which story it means. The two must share a
+ * name or a number in their titles, or two names anywhere: a title like "32 minutes of added time" names no team.
  */
 export function confirmRepeat(answer, recent, item, scripted) {
   const copied = storyWords(answer.headline || "");
@@ -122,7 +122,8 @@ export function confirmRepeat(answer, recent, item, scripted) {
   const now = `${item.title}\n${scripted.headline || ""}`;
   const used = `${best.headline || ""}\n${best.title || ""}\n${best.text || ""}`;
   const names = [...storyWords(now)].some((w) => !FOOTBALL.has(w) && storyWords(used).has(w));
-  return names || shared(storyNumbers(now), storyNumbers(used)) ? best : null;
+  const inText = [...storyWords(`${now}\n${String(item.text || "").slice(0, 700)}\n${(scripted.scriptLines || []).join(" ")}`)].filter((w) => !FOOTBALL.has(w) && storyWords(used).has(w));
+  return names || inText.length >= 2 || shared(storyNumbers(now), storyNumbers(used)) ? best : null;
 }
 
 /**
@@ -143,7 +144,7 @@ NEW: ${JSON.stringify({ title: item.title, headline: scripted.headline, text: St
 ALREADY PUBLISHED (newest first):
 ${recent.map((s, i) => `${i + 1}. [${String(s.at || "").slice(0, 10)}] ${[s.headline, s.title, String(s.text || "").slice(0, 160)].filter(Boolean).join(" | ")}`).join("\n")}
 
-Being about the same field, league, company or country is not enough. When in doubt, answer 0.
+Read the text of the NEW story too, not only its title: another angle of the same match (its goals, an odd moment, a statement after it) is SAME. Being about the same field, league, company or country is not enough.
 Answer ONLY with JSON: {"why": "<the event both tell, in a few words, or what differs>", "headline": "<the headline copied from the list, or empty>", "sameAs": <its number in the list, or 0>}`.trim();
   try {
     const data = await fetchGeminiContent({
