@@ -184,20 +184,46 @@ export function sameWords(a, b) {
   return size ? (2 * same) / size : 1;
 }
 
+/** The words between two punctuation marks: a voice pauses there. */
+const phrasesOf = (l) => (l.say || l.text).split(/[.،,؛:؟?!…\n]+/).filter((x) => /[\p{L}\p{N}]/u.test(x));
+
+/** 0-1: the place in what was heard that is most like this phrase. */
+function inside(phrase, heard) {
+  const p = plain(phrase), h = plain(heard);
+  let best = 0;
+  for (let i = 0; i === 0 || i + p.length <= h.length; i++) best = Math.max(best, sameWords(p, h.slice(i, i + p.length + 1)));
+  return best;
+}
+
+/**
+ * Is every line in its own clip? `heard` has the words of every clip. A listener writes "يا عيسى" for "يا هيصة", so single
+ * words prove nothing: a cut is wrong when a phrase of one line is clearly heard in the clip of another line, or when
+ * a line is hardly there.
+ */
+export function judgeCut(lines, heard) {
+  const own = lines.map((l, i) => heardAs(l, heard[i]));
+  const moved = lines.flatMap((l, i) => phrasesOf(l).filter((p) => plain(p).length >= 4 && heard.some((h, j) => { const there = j === i ? 0 : inside(p, h); return there >= 0.6 && there > inside(p, heard[i]) + 0.3; })));
+  // A long phrase is never misheard as a whole: when nothing of it is there, the voice left it out.
+  const missing = lines.flatMap((l, i) => (own[i] < 0.4 && plain(l.text).length > 5 ? [l.text] : phrasesOf(l).filter((p) => plain(p).length >= 12 && inside(p, heard[i]) < 0.35)));
+  const mean = own.reduce((a, b) => a + b, 0) / own.length;
+  return { own, mean, moved, missing, ok: !moved.length && !missing.length && mean >= 0.6 };
+}
+
 /** 0-1: how much of a line is in what was heard. A hum ("مممم") only has to be short: listeners write it in many ways. */
 export function heardAs(line, heard) {
   if (/^(\p{L})\1*$/u.test(plain(line.text))) return plain(heard).length <= 8 ? 1 : 0;
   return Math.max(sameWords(line.text, heard), sameWords(line.say || line.text, heard));
 }
 
-/** The recording cut at every pause: [{ startSec, endSec }]. Crumbs under 0.14 s go to the nearer neighbour. */
-export function piecesOf(pcm) {
+/** The recording cut at every pause of 0.16 s (or `shortest`): [{ startSec, endSec }]. Crumbs under 0.14 s go to the nearer neighbour. */
+export function piecesOf(pcm, shortest = 0.16) {
+  const enough = Math.round(shortest / WIN);
   const { loud } = analyse(pcm);
   const out = [];
   for (let i = 0; i < loud.length; ) {
     if (loud[i] < 0.012) { i++; continue; }
     let e = i, q = 0;
-    while (e + q < loud.length && q < 8) if (loud[e + q] < 0.012) q++; else { e += q + 1; q = 0; }
+    while (e + q < loud.length && q < enough) if (loud[e + q] < 0.012) q++; else { e += q + 1; q = 0; }
     out.push({ startSec: i * WIN, endSec: e * WIN });
     i = e + q;
   }
@@ -218,7 +244,7 @@ export function piecesOf(pcm) {
  */
 export function alignPhrases(lines, pieces) {
   const phrases = lines.flatMap((l, line) => {
-    const sizes = (l.say || l.text).split(/[.،,؛:؟?!…\n]+/).map((x) => x.replace(/[^\p{L}\p{N}]/gu, "").length).filter(Boolean);
+    const sizes = phrasesOf(l).map((x) => x.replace(/[^\p{L}\p{N}]/gu, "").length);
     return (sizes.length ? sizes : [1]).map((n) => ({ line, size: n + 2 }));
   });
   const N = phrases.length, M = pieces.length;
@@ -231,7 +257,7 @@ export function alignPhrases(lines, pieces) {
   for (let p = 0; p < N; p++) for (let q = 0; q < M; q++) {
     if (!Number.isFinite(cost[p][q])) continue;
     // Usually one phrase is one piece; a voice can also run phrases of one line together or pause inside one.
-    for (let a = 1; a <= 4 && p + a <= N && phrases[p + a - 1].line === phrases[p].line; a++) for (let b = 1; b <= 4 && q + b <= M; b++) {
+    for (let a = 1; a <= 4 && p + a <= N && phrases[p + a - 1].line === phrases[p].line; a++) for (let b = 1; b <= 6 && q + b <= M; b++) {
       const size = sum(phrases.slice(p, p + a).map((x) => x.size));
       let c = (Math.log(sum(len.slice(q, q + b)) / (size * pace)) ** 2 * 2) / (1 + 4 / size) + 0.2 * (a + b - 2);
       // Between two lines the pause is longer than inside a line.
@@ -282,6 +308,8 @@ async function hear(pcm, clip) {
   const data = await fetchGeminiContent({
     apiKey: process.env.GEMINI_API_KEY,
     label: "Listening",
+    timeoutMs: 30000,
+    attemptsPerModel: 2,
     body: {
       contents: [{ role: "user", parts: [
         { inlineData: { mimeType: "audio/wav", data: wav(pcm.subarray(at(clip.startSec - 0.04), at(clip.endSec + 0.06))).toString("base64") } },
@@ -303,47 +331,41 @@ export function paceGap(lines, times, pieces) {
 }
 
 /**
- * Where every line is. The recording is cut by the length of the phrases and of the lines, and every line is then heard
- * alone. If the words are not those of the line, the cut is made by the words heard in every piece. A recording that
- * cannot be proven right is not used.
+ * Where every line is. The recording is cut by the length of its phrases, and every line is then heard alone. When a
+ * line is in the wrong place, other cuts are tried: by whole lines, at shorter pauses, by the words of every piece.
+ * A recording that no cut fits is not used.
  */
 export async function findLines(lines, pcm, listen = hear) {
   const pieces = piecesOf(pcm);
   if (pieces.length < lines.length) throw new Error("the voice has fewer pauses than lines");
   const equal = (a, b) => a.every((t, i) => Math.abs(t.startSec - b[i].startSec) < 0.1 && Math.abs(t.endSec - b[i].endSec) < 0.1);
-  const cuts = [alignPhrases(lines, pieces), alignLines(lines, pcm)?.times].filter(Boolean);
-  const agree = cuts.length === 2 && equal(...cuts);
   const show = (times) => times.map((t) => pieces.filter((p) => p.startSec >= t.startSec - 0.01 && p.endSec <= t.endSec + 0.01).length).join("+");
-  const say = (what, times, scores) => console.log(`   ${what} (${show(times)} pieces): heard as written ${scores.map((x) => `${Math.round(x * 100)}%`).join(" ")}`);
-  const mean = (scores) => scores.reduce((a, b) => a + b, 0) / scores.length;
-  // A one-word line is easily written down differently; the lines around it still have to be right.
-  const good = (scores) => scores.every((x, i) => { const n = plain(lines[i].text).length; return x >= (n < 6 ? 0.4 : n < 12 ? 0.6 : 0.75); });
-  let best = null;
+  const byPhrases = alignPhrases(lines, pieces), byLines = alignLines(lines, pcm)?.times;
+  const cuts = [["phrases", byPhrases], ["lines", byLines], ["short pauses", alignPhrases(lines, piecesOf(pcm, 0.08))]].filter(([, times]) => times);
+  const fits = (how, times, heard) => {
+    const v = judgeCut(lines, heard);
+    console.log(`   Cut by ${how} (${show(times)}): heard as written ${v.own.map((x) => `${Math.round(x * 100)}%`).join(" ")}${v.moved.length ? `, in another line: ${v.moved.map((p) => `"${p.trim()}"`).join(" ")}` : ""}${v.missing.length ? `, not said: ${v.missing.map((p) => `"${p.trim()}"`).join(" ")}` : ""}${v.ok ? "" : " → no"}`);
+    return v.ok;
+  };
+  let last = [];
   try {
-    for (const times of agree ? cuts.slice(0, 1) : cuts) {
-      const heard = await Promise.all(times.map((t) => listen(pcm, t)));
-      const scores = lines.map((l, i) => heardAs(l, heard[i]));
-      say("Cut by length", times, scores);
-      if (!best || mean(scores) > mean(best.scores)) best = { times, scores, heard };
-      if (scores.every((x) => x >= 0.9)) return times;
+    for (const [i, [how, times]] of cuts.entries()) {
+      if (cuts.slice(0, i).some(([, other]) => equal(times, other))) continue;
+      last = await Promise.all(times.map((t) => listen(pcm, t)));
+      if (fits(how, times, last)) return times;
     }
-    if (!best || !good(best.scores)) {
-      const heard = await Promise.all(pieces.map((p) => listen(pcm, p)));
-      const times = groupPieces(lines, pieces, heard);
-      const scores = times.map((t) => t.score);
-      say("Cut by words", times, scores);
-      if (!best || mean(scores) > mean(best.scores)) best = { times, scores, heard };
-    }
+    const words = await Promise.all(pieces.map((p) => listen(pcm, p)));
+    const times = groupPieces(lines, pieces, words);
+    if (fits("words", times, times.map((t) => pieces.flatMap((p, i) => (p.startSec >= t.startSec - 0.01 && p.endSec <= t.endSec + 0.01 ? [words[i]] : [])).join(" ")))) return times;
   } catch (err) {
     // Nobody can listen now: only a cut that both ways of measuring agree on, with an even pace.
-    if (agree && paceGap(lines, cuts[0], pieces) < 2.2) {
-      console.warn(`⚠️  Not heard (${String(err.message).slice(0, 160)}); both measurements give the same cut (${show(cuts[0])}).`);
-      return cuts[0];
+    if (byPhrases && byLines && equal(byPhrases, byLines) && paceGap(lines, byPhrases, pieces) < 2.2) {
+      console.warn(`⚠️  Not heard (${String(err.message).slice(0, 160)}); both measurements give the same cut (${show(byPhrases)}).`);
+      return byPhrases;
     }
     throw new Error(`the lines could not be checked: ${String(err.message).slice(0, 200)}`);
   }
-  if (good(best.scores)) return best.times;
-  throw new Error(`lines not heard as written: ${best.heard.join(" / ")}`);
+  throw new Error(`lines not heard as written: ${last.join(" / ")}`);
 }
 
 /* ---------- voices ---------- */
