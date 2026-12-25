@@ -70,6 +70,7 @@
   },
   "_instagramNote": "Owner 2026-12-11: at most 8 reels per rolling 24h, none before startHourCairo, at least minGapMinutes apart (was about 22 a day with a median of 2 views). alwaysSegments (prayer times, weather: the best ones there) are posted whatever the limits say, and count. Stories are not counted.",
   "instagram": {
+    "pausedOn": "2026-12-25",
     "maxPerDay": 10,
 
     "maxPer24h": 11,
@@ -82,6 +83,7 @@
   },
   "_threadsNote": "Owner 2026-12-11: at most 6 posts per rolling 24h, at least 2 hours apart, Egyptian talk with a question and one hashtag (threadsText in publish-postiz.mjs). Was about 19 dry headlines a day with almost no views.",
   "threads": {
+    "pausedOn": "2026-12-25",
     "maxPerDay": 10,
 
     "maxPer24h": 11,

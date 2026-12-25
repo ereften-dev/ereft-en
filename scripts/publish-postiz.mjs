@@ -182,6 +182,15 @@ export function cairoNow(now = new Date()) {
 }
 
 /**
+ * Is this channel off in the config? "disabled": true = until changed; "pausedOn": "YYYY-MM-DD" = that Cairo day only,
+ * then it goes on by itself. Runs started by hand are held back too.
+ */
+export function isPaused(cfg, now = new Date()) {
+  if (!cfg) return false;
+  return Boolean(cfg.disabled) || (Boolean(cfg.pausedOn) && cfg.pausedOn === now.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }));
+}
+
+/**
  * Long 16:9 videos (owner 2026-12-24) are posted even when maxPer24h is used up, and are not counted in it;
  * minGapMinutes still holds, so they may be scheduled a little later.
  */
@@ -589,7 +598,7 @@ async function main() {
   const created = [];
   for (const [channelKey, route] of Object.entries(routing.channels || {})) {
     if (onlyChannel && route.postizIntegration !== onlyChannel) continue;
-    if (route.disabled || routing[route.postizIntegration]?.disabled) {
+    if (route.disabled || isPaused(routing[route.postizIntegration])) {
       console.log(`   ⏭️  ${channelKey} skipped: paused in config (postiz-routing.json)`);
       continue;
     }
@@ -679,7 +688,7 @@ async function main() {
   let storyMedia = mediaObj;
   const storyPicture = path.join(outputDir, "story-9x16.png");
   for (const [storyKey, route] of Object.entries(onlyChannel || isLongForm || (isPicture && !followsPost) ? {} : routing.stories || {})) {
-    if (route.disabled || routing[route.postizIntegration]?.disabled) {
+    if (route.disabled || isPaused(routing[route.postizIntegration])) {
       console.log(`   ⏭️  ${storyKey} skipped: paused in config (postiz-routing.json)`);
       continue;
     }
