@@ -1,5 +1,6 @@
 {
   "seenTopics": [
+    "ai-hallucination",
     "claude-ai-free",
     "router-best-place",
     "integrated-vs-dedicated-gpu",
@@ -49,5 +50,5 @@
     "ssd-vs-hdd",
     "google-notebooklm"
   ],
-  "lastRunAt": "2026-12-25T20:01:21.850Z"
+  "lastRunAt": "2026-12-26T11:02:26.350Z"
 }
