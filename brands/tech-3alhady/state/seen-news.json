@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:xda:https://www.xda-developers.com/turned-old-android-tablet-into-second-screen-for-windows-pc-use-it-more-than-second-monitor/",
     "rss:arabhardware-rss:https://arabhardware.net/post-55600",
     "rss:macrumors:https://www.macrumors.com/2026/12/26/how-to-collect-christmas-photos-from-iphone-and-android-users/",
     "rss:arabhardware-rss:https://arabhardware.net/post-55596",
@@ -39,6 +40,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "تحويل تابلت أندرويد القديم لشاشة ثانية للكمبيوتر",
     "انت غروپ تطلق نموذج الذكاء الاصطناعي Ling-3.3-flash بسياق مليون رمز",
     "تحديث أبل يتيح لمستخدمي أندرويد رفع الصور لألبومات آيفون المشتركة",
     "سبيس إكس تدرب نموذج ذكاء اصطناعي بحجم 3.6 تريليون رمز",
@@ -78,6 +80,12 @@
     "جوجل تتيح للمستخدمين جعل مساعد جيميناي التجربة الافتراضية بالموبايل"
   ],
   "recentStories": [
+    {
+      "at": "2026-12-26T14:16:44.909Z",
+      "headline": "تحويل تابلت أندرويد القديم لشاشة ثانية للكمبيوتر",
+      "title": "I turned an old Android tablet into a second screen for my Windows PC, and I use it more than my second monitor",
+      "text": "طريقة ذكية للاستفادة من أجهزتك القديمة وزيادة الإنتاجية حول تابلت أندرويد القديم لشاشة تانية لجهازك الويندوز بكل سهولة. الطريقة دي بتوفر عليك فلوس شراء شاشة إضافية وتزود إنتاجيتك في الشغل."
+    },
     {
       "at": "2026-12-26T13:21:45.759Z",
       "headline": "انت غروپ تطلق نموذج الذكاء الاصطناعي Ling-3.3-flash بسياق مليون رمز",
@@ -385,5 +393,5 @@
       "text": " تفتكر أدوات الذكاء الاصطناعي ممكن تقضي تماماً على محركات البحث القديمة زي جوجل؟ شاركنا رأيك في الكومنتات! 🔗 رابط الأداة: https://www.perplexity.ai ⏱️ فصول الحلقة: 00:00 إيه هي الأداة؟ 00:51 جولة جوه الأداة 02:01 خطوات البداية 02:50 المميزات والعيوب 03:48 الخلاصة والتقييم 📺 تابعنا على يوتيوب: http"
     }
   ],
-  "lastRunAt": "2026-12-26T13:21:45.759Z"
+  "lastRunAt": "2026-12-26T14:16:44.909Z"
 }
