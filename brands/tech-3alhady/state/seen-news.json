@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:engadget:https://www.engadget.com/2352582/wear-os-watches-save-battery-using-phone-gps/",
     "rss:xda:https://www.xda-developers.com/turned-old-android-tablet-into-second-screen-for-windows-pc-use-it-more-than-second-monitor/",
     "rss:arabhardware-rss:https://arabhardware.net/post-55600",
     "rss:macrumors:https://www.macrumors.com/2026/12/26/how-to-collect-christmas-photos-from-iphone-and-android-users/",
@@ -40,6 +41,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "ساعات وير أو إس توفر البطارية عبر تحديد الموقع بالموبايل",
     "تحويل تابلت أندرويد القديم لشاشة ثانية للكمبيوتر",
     "انت غروپ تطلق نموذج الذكاء الاصطناعي Ling-3.3-flash بسياق مليون رمز",
     "تحديث أبل يتيح لمستخدمي أندرويد رفع الصور لألبومات آيفون المشتركة",
@@ -80,6 +82,12 @@
     "جوجل تتيح للمستخدمين جعل مساعد جيميناي التجربة الافتراضية بالموبايل"
   ],
   "recentStories": [
+    {
+      "at": "2026-12-26T16:51:37.522Z",
+      "headline": "ساعات وير أو إس توفر البطارية عبر تحديد الموقع بالموبايل",
+      "title": "Your Wear OS smartwatch can use your phone to save battery when finding your location",
+      "text": "جوجل تحدث خدمات بلاي لتغيير طريقة تعامل الساعات مع التتبع الخارجي ساعتك الذكية بقت تستخدم نظام تحديد الموقع في هاتفك لتوفير البطارية. التحديث الجديد من جوجل يغير طريقة تتبع الأنشطة الخارجية لساعات وير أو إس. الخطوة دي بتساعد في تقليل استهلاك الطاقة بشكل ملحوظ أثناء الخروج."
+    },
     {
       "at": "2026-12-26T14:16:44.909Z",
       "headline": "تحويل تابلت أندرويد القديم لشاشة ثانية للكمبيوتر",
@@ -393,5 +401,5 @@
       "text": " تفتكر أدوات الذكاء الاصطناعي ممكن تقضي تماماً على محركات البحث القديمة زي جوجل؟ شاركنا رأيك في الكومنتات! 🔗 رابط الأداة: https://www.perplexity.ai ⏱️ فصول الحلقة: 00:00 إيه هي الأداة؟ 00:51 جولة جوه الأداة 02:01 خطوات البداية 02:50 المميزات والعيوب 03:48 الخلاصة والتقييم 📺 تابعنا على يوتيوب: http"
     }
   ],
-  "lastRunAt": "2026-12-26T14:16:44.909Z"
+  "lastRunAt": "2026-12-26T16:51:37.523Z"
 }
