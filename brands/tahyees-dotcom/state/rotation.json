@@ -1,5 +1,5 @@
 {
-  "next": 6,
+  "next": 7,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -26,6 +26,7 @@
       "تستغنى عن إيه أسبوع"
     ],
     "types": [
+      "أنواع الناس في السوبر ماركت",
       "أنواع الناس في الأسانسير"
     ],
     "dictionary": [
@@ -98,7 +99,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-28T13:52:38.634Z",
+  "lastRunAt": "2026-12-28T15:03:32.890Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
