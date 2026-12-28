@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:androidauthority-rss:https://www.androidauthority.com/android-file-picker-preview-files-apk-teardown-3750264/",
     "rss:xda:https://www.xda-developers.com/i-cancelled-my-chatgpt-perplexity-and-gemini-subscriptions-for-claude-and-i-should-have-sooner/",
     "rss:arabhardware-rss:https://arabhardware.net/post-55624",
     "rss:arabhardware-rss:https://arabhardware.net/post-55620",
@@ -50,6 +51,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "ميزة جديدة في أندرويد لمعاينة الملفات قبل اختيارها",
     "مستخدمون يلغون اشتراكات تشات جي بي تي لصالح كلود",
     "سامسونج تكشف عن مستشعر كاميرا ISOCELL HPU بدقة 200 ميجابكسل",
     "البريد المصري يطلق منصة بريدي الرقمية كبديل للبريد المسجل",
@@ -88,10 +90,15 @@
     "جوجل تتيح نموذج Gemini Helium مجانًا في التطبيق",
     "جوجل تتيح ميزات تعديل الصور بالذكاء الاصطناعي عبر محرك البحث",
     "لاعب أردني يحصد أول لقب عالمي في eFootball",
-    "شاومي تبدأ اختبارات نظام التشغيل الجديد لعشرة أجهزة",
-    "فريق سيري في أبل يبني الجيل القادم من الوكلاء الذكيين"
+    "شاومي تبدأ اختبارات نظام التشغيل الجديد لعشرة أجهزة"
   ],
   "recentStories": [
+    {
+      "at": "2026-12-28T17:05:29.072Z",
+      "headline": "ميزة جديدة في أندرويد لمعاينة الملفات قبل اختيارها",
+      "title": "Android’s file picker redesign also adds full-screen previews for PDFs, photos, and videos",
+      "text": "أندرويد يختبر تصميماً جديداً لمدير الملفات لعرض معاينة كاملة للصور والملفات أندرويد بيجهز ميزة جديدة لمعاينة الملفات قبل اختيارها. لو بتضطر تفتح كل ملف عشان تعرف هو إيه، التحديث الجديد هيخليك تدوس ضغطة مطولة على أي صورة أو مستند. وتشوفه بملء الشاشة مع معلومات كاملة تحت."
+    },
     {
       "at": "2026-12-28T14:34:51.216Z",
       "headline": "مستخدمون يلغون اشتراكات تشات جي بي تي لصالح كلود",
@@ -465,5 +472,5 @@
       "text": " تفتكر أدوات الذكاء الاصطناعي ممكن تقضي تماماً على محركات البحث القديمة زي جوجل؟ شاركنا رأيك في الكومنتات! 🔗 رابط الأداة: https://www.perplexity.ai ⏱️ فصول الحلقة: 00:00 إيه هي الأداة؟ 00:51 جولة جوه الأداة 02:01 خطوات البداية 02:50 المميزات والعيوب 03:48 الخلاصة والتقييم 📺 تابعنا على يوتيوب: http"
     }
   ],
-  "lastRunAt": "2026-12-28T14:34:51.216Z"
+  "lastRunAt": "2026-12-28T17:05:29.072Z"
 }
