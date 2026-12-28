@@ -1,5 +1,5 @@
 {
-  "next": 5,
+  "next": 6,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -22,6 +22,7 @@
       "مفاتيح العربية"
     ],
     "pick_one": [
+      "النضارة اللي على جبهتك",
       "تستغنى عن إيه أسبوع"
     ],
     "types": [
@@ -97,7 +98,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-28T12:15:05.597Z",
+  "lastRunAt": "2026-12-28T13:52:38.634Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
