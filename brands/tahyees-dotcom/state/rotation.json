@@ -1,5 +1,5 @@
 {
-  "next": 3,
+  "next": 4,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -14,6 +14,7 @@
       "اختفاء الشاحن وفردة الشراب"
     ],
     "expect_reality": [
+      "قراءة الكتاب قبل النوم",
       "هصحى بدري أذاكر"
     ],
     "chat": [
@@ -95,7 +96,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-28T09:43:49.130Z",
+  "lastRunAt": "2026-12-28T11:02:00.657Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
