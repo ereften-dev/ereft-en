@@ -1,5 +1,5 @@
 {
-  "next": 10,
+  "next": 11,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -42,6 +42,7 @@
       "اكتب استراتيجياتهم وعينك مقفولة"
     ],
     "talking_things": [
+      "كرسي الأوضة وجبل الهدوم",
       "المنبه والبطانية"
     ],
     "receipt": [
@@ -102,7 +103,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-28T19:26:38.862Z",
+  "lastRunAt": "2026-12-28T20:37:04.631Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
