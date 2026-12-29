@@ -1,0 +1,22 @@
+{
+ "_about": "Where the daily jokes of «تهييس دوت كوم» start (owner 2026-12-29). Google News search feeds: only the headline is read; the joke, the wording and the picture are always ours (Meta lowers pages that mostly repost).",
+ "news": {
+  "maxAgeDays": 2,
+  "oddNews": [
+   { "name": "تصدر التريند", "query": "(تصدر التريند OR \"يتصدر التريند\") when:2d" },
+   { "name": "مواقف طريفة", "query": "(\"موقف طريف\" OR \"واقعة طريفة\" OR طرائف) when:3d" },
+   { "name": "سخرية", "query": "(\"سخرية واسعة\" OR \"تعليقات ساخرة\" OR كوميكس) when:3d" },
+   { "name": "أغرب", "query": "(أغرب OR \"واقعة غريبة\") when:3d" },
+   { "name": "دراسات", "query": "دراسة (النوم OR القهوة OR الموبايل OR الكسل OR الأكل) when:3d" }
+  ]
+ },
+ "prices": [
+  { "product": "الفراخ", "query": "أسعار (الدواجن OR الفراخ) اليوم when:1d", "photo": "rooster" },
+  { "product": "الطماطم والخضار", "query": "أسعار (الطماطم OR الخضراوات) اليوم when:1d", "photo": "tomatoes" },
+  { "product": "الدهب", "query": "أسعار الذهب اليوم مصر when:1d", "photo": "gold jewelry" },
+  { "product": "البيض", "query": "سعر كرتونة البيض اليوم when:1d", "photo": "eggs carton" },
+  { "product": "السمك", "query": "أسعار الأسماك اليوم when:1d", "photo": "fresh fish market" },
+  { "product": "اللحمة", "query": "أسعار اللحوم اليوم when:1d", "photo": "cow face" },
+  { "product": "الفاكهة", "query": "أسعار الفاكهة اليوم when:1d", "photo": "fruit market" }
+ ]
+}

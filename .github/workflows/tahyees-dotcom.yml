@@ -1,72 +1,45 @@
 name: تهييس دوت كوم — Comedy Page Factory
 
 on:
-  # 10 posts a day, 5 reels + 5 pictures (owner 2026-12-25), live since 2026-12-25 (owner: "يلا نبدأ النشر الفعلي").
-  # No quiet-day (mourning) stop: owner 2026-12-25, "الغي موضوع الحداد ده خالص". Each post goes up as a story at the same time (storyDelayMinutes in postiz-routing.json). Times in UTC (Cairo = UTC+2 in winter):
-  # Every 85 minutes from 9:15 to 22:00 Cairo. The 30 segments go in turn (brands/tahyees-dotcom/state/rotation.json).
+  # 4 posts a day, 2 pictures + 2 reels (owner 2026-12-29: 4 good ones instead of 10), new look since 2026-12-30.
+  # Each post goes up as a story at the same time (storyDelayMinutes in postiz-routing.json).
+  # Times in UTC; Cairo (UTC+2 in winter): 12:05, 15:35, 19:05, 21:35. The formats go in turn (ORDER in scripts/run-tahyees-memes.mjs).
   schedule:
-    - cron: "15 7 * * *"
-    - cron: "40 8 * * *"
     - cron: "5 10 * * *"
-    - cron: "30 11 * * *"
-    - cron: "55 12 * * *"
-    - cron: "20 14 * * *"
-    - cron: "45 15 * * *"
-    - cron: "10 17 * * *"
-    - cron: "35 18 * * *"
-    - cron: "0 20 * * *"
+    - cron: "35 13 * * *"
+    - cron: "5 17 * * *"
+    - cron: "35 19 * * *"
   workflow_dispatch:
     inputs:
-      segment:
-        description: "Which segment (auto = the next one in turn)"
+      type:
+        description: "Which format (auto = the next one in turn)"
         required: true
         default: "auto"
         type: choice
         options:
           - auto
-          - duo
-          - hot_question
           - news
-          - expect_reality
+          - price
+          - meme
           - chat
-          - pick_one
-          - types
-          - dictionary
-          - if_egyptian
-          - eyes_closed
-          - talking_things
-          - receipt
-          - court
-          - then_now
-          - interview
-          - law
-          - call_center
-          - notify
-          - mama
-          - poll
-          - commentator
-          - fake_ad
-          - expert
-          - complete
-          - documentary
-          - certificate
-          - how_to_fail
-          - says_means
-          - trip
-          - invention
+          - reaction
+      saved:
+        description: "Optional id of a saved joke (brands/tahyees-dotcom/jokes.json)"
+        required: false
+        default: ""
+        type: string
       topic:
-        description: "Optional topic for the joke"
+        description: "Optional topic for a new joke"
         required: false
         default: ""
         type: string
       joke:
-        description: "auto = the saved joke if it was not published yet, else a new one; saved; new; text = write a new one and stop"
+        description: "auto = a saved joke if one is left, else a new one; new; text = write a new one and stop"
         required: false
         default: "auto"
         type: choice
         options:
           - auto
-          - saved
           - new
           - text
       publish_mode:
@@ -125,7 +98,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
           sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
-          pip3 install --break-system-packages -q edge-tts || true
 
       - name: Make the next reel or picture
         env:
@@ -133,16 +105,17 @@ jobs:
           GEMINI_API_KEY_PAID: ${{ secrets.GEMINI_API_KEY_PAID }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          SEGMENT: ${{ inputs.segment || 'auto' }}
+          TYPE: ${{ inputs.type || 'auto' }}
+          SAVED: ${{ inputs.saved }}
           TOPIC: ${{ inputs.topic }}
           JOKE: ${{ inputs.joke }}
         run: |
-          ARGS=("--type=$SEGMENT" "--concurrency=4")
+          ARGS=("--type=$TYPE" "--concurrency=4")
+          if [ -n "$SAVED" ]; then ARGS+=("--joke=$SAVED"); fi
           if [ -n "$TOPIC" ]; then ARGS+=("--topic=$TOPIC"); fi
-          if [ "$JOKE" = "saved" ]; then ARGS+=("--samples"); fi
           if [ "$JOKE" = "new" ]; then ARGS+=("--fresh"); fi
           if [ "$JOKE" = "text" ]; then ARGS+=("--fresh" "--text"); fi
-          node scripts/run-tahyees.mjs "${ARGS[@]}"
+          node scripts/run-tahyees-memes.mjs "${ARGS[@]}"
 
       - name: Publish to Postiz (Tahyees Dotcom organization only)
         if: env.PUB != 'none'
@@ -162,8 +135,6 @@ jobs:
             outputs/tahyees-dotcom-*/reel-9x16.mp4
             outputs/tahyees-dotcom-*/post-4x5.png
             outputs/tahyees-dotcom-*/story-9x16.png
-            outputs/tahyees-dotcom-*/cover.png
-            outputs/tahyees-dotcom-*/voiceover.wav
             outputs/tahyees-dotcom-*/props.json
             outputs/tahyees-dotcom-*/social-copy.md
             outputs/tahyees-dotcom-*/social-copy.json

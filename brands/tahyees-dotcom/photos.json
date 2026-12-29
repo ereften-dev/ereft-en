@@ -1,0 +1,281 @@
+{
+ "_about": "Real photos free of rights (CC0 or public domain) for the memes of «تهييس دوت كوم», in studio/public/brands/tahyees/<id>.jpg. Animals only: never a real person inside a joke. pos = the part that must stay visible.",
+ "photos": [
+  {
+   "id": "judge",
+   "pos": "50% 50%",
+   "what": "قطة بتبصلك ببرود وحكم عليك",
+   "license": "Public domain",
+   "source": "https://www.flickr.com/photos/187189686@N02/50051010387"
+  },
+  {
+   "id": "two",
+   "pos": "50% 50%",
+   "what": "قطتين جنب بعض باصين بقلق",
+   "license": "CC0",
+   "source": "https://www.flickr.com/photos/37996646802@N01/50631032861"
+  },
+  {
+   "id": "scream",
+   "pos": "50% 38%",
+   "what": "قطة فاتحة بقها على الآخر وبتصرخ",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/w/index.php?curid=70147171"
+  },
+  {
+   "id": "cat-stare",
+   "pos": "45% 50%",
+   "what": "قطة باصة في الكاميرا مباشرة وعينيها مفتوحة، مصدومة وساكتة",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/234370227"
+  },
+  {
+   "id": "cat-side",
+   "pos": "50% 45%",
+   "what": "قطة لافة راسها وباصة بشك",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kitten_Looking.jpg"
+  },
+  {
+   "id": "cat-yawn",
+   "pos": "60% 50%",
+   "what": "قطة سودا وبيضا فاتحة بقها كأنها بتزعق",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Cat_yawning.jpg"
+  },
+  {
+   "id": "cat-mouth",
+   "pos": "50% 50%",
+   "what": "قطة برتقاني بقها مفتوح على الآخر، صريخ أو تتاؤب",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Yawning_cat_by_David_Montolio.jpg"
+  },
+  {
+   "id": "cat-keyboard",
+   "pos": "45% 50%",
+   "what": "قطة نايمة بالعرض على كيبورد الكمبيوتر",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cat_Sleeping_on_Keyboard.jpg"
+  },
+  {
+   "id": "cat-grumpy",
+   "pos": "40% 50%",
+   "what": "قطة نايمة مكشرة ومتضايقة",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cute-wildlife-pet-cat-sleeping-feline.jpg"
+  },
+  {
+   "id": "kitten-flower",
+   "pos": "45% 50%",
+   "what": "قطة صغيرة بتشم وردة برقة",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_curious_kitten_(Pixabay).jpg"
+  },
+  {
+   "id": "kitten-sleep",
+   "pos": "35% 50%",
+   "what": "قطة صغيرة نايمة على ضهرها ومرفوعة إيديها، في سابع نومة",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Kitten_sleeping.jpg"
+  },
+  {
+   "id": "dog-flat",
+   "pos": "50% 70%",
+   "what": "كلب مفرود على الأرض خلصان طاقته ونايم",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/401993003"
+  },
+  {
+   "id": "dog-guilty",
+   "pos": "85% 35%",
+   "what": "كلب ماشي بالراحة وباصصلك وهو عامل عملة",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/146515389"
+  },
+  {
+   "id": "bulldog",
+   "pos": "40% 40%",
+   "what": "بولدوج واقف مكشر وشايل الهم",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Dog_swollen_in_the_face_salivary_gland_blockage_07.jpg"
+  },
+  {
+   "id": "corgi",
+   "pos": "50% 35%",
+   "what": "كلب صغير واقف على رجليه الاتنين مبسوط ومتحمس جدًا",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fawn_and_white_Welsh_Corgi_puppy_standing_on_rear_legs_and_sticking_out_the_tongue.jpg"
+  },
+  {
+   "id": "pug",
+   "pos": "50% 45%",
+   "what": "كلب صغير باصص لفوق ببراءة ومش فاهم حاجة",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Pug_puppy_001.jpg"
+  },
+  {
+   "id": "pug-red",
+   "pos": "50% 40%",
+   "what": "كلب لابس جاكت أحمر ومحبط",
+   "license": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Pablo_the_pug_in_a_red_sweater.jpg"
+  },
+  {
+   "id": "goats",
+   "pos": "30% 50%",
+   "what": "معزتين صغيرين نايمين على بعض، واحدة باصة للكاميرا، شكلهم أبرياء",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/20281755"
+  },
+  {
+   "id": "donkey",
+   "pos": "50% 25%",
+   "what": "حمار مدخل وشه في الكاميرا وفضولي",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/111410934"
+  },
+  {
+   "id": "donkey-car",
+   "pos": "50% 60%",
+   "what": "حمار واقف قدام شباك العربية",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/263546922"
+  },
+  {
+   "id": "camel-road",
+   "pos": "62% 50%",
+   "what": "جمل ماشي بثقة في نص الشارع ناحيتك",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/105943432"
+  },
+  {
+   "id": "camels-eat",
+   "pos": "50% 50%",
+   "what": "مجموعة جمال ملمومة حوالين الأكل",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/102009887"
+  },
+  {
+   "id": "llama",
+   "pos": "85% 50%",
+   "what": "لاما وشها قريب ومتضايقة ومش عاجبها الكلام",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/10405013"
+  },
+  {
+   "id": "rooster",
+   "pos": "50% 25%",
+   "what": "ديك مغرور باصص بتكبر",
+   "product": "فراخ",
+   "license": "CC0",
+   "source": "https://www.rawpixel.com/image/6065993/free-public-domain-cc0-photo"
+  },
+  {
+   "id": "hen-chicks",
+   "pos": "35% 60%",
+   "what": "فرخة ماشية ووراها الكتاكيت",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/260453285"
+  },
+  {
+   "id": "goose",
+   "pos": "50% 50%",
+   "what": "وزة بيضا واقفة لوحدها وسط وز تاني كله غامق",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/174019699"
+  },
+  {
+   "id": "ducks-secret",
+   "pos": "55% 50%",
+   "what": "بطتين لازقين راسهم في بعض كأنهم بيتهامسوا",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/70789068"
+  },
+  {
+   "id": "pigeons-bus",
+   "pos": "55% 70%",
+   "what": "حمامتين قاعدين على كراسي أتوبيس فاضي مستنيين",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/319939673"
+  },
+  {
+   "id": "ostrich",
+   "pos": "45% 30%",
+   "what": "نعامة فاتحة بقها وبتزعق",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/68215135"
+  },
+  {
+   "id": "monkey-hug",
+   "pos": "40% 50%",
+   "what": "قرد كبير حاضن قرد صغير",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/338437379"
+  },
+  {
+   "id": "monkey-view",
+   "pos": "60% 50%",
+   "what": "قرد قاعد لوحده باصص للبحر وبيفكر",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/9299960"
+  },
+  {
+   "id": "monkey-stare",
+   "pos": "30% 50%",
+   "what": "قرد واقف باصصلك بتحدي",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/332417421"
+  },
+  {
+   "id": "raccoons",
+   "pos": "50% 50%",
+   "what": "شلة راكون باصين للكاميرا كأنهم اتقفشوا",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/60391299"
+  },
+  {
+   "id": "raccoon-tired",
+   "pos": "40% 45%",
+   "what": "راكون مرمي على الشجرة تعبان",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/119810642"
+  },
+  {
+   "id": "marmots",
+   "pos": "40% 50%",
+   "what": "مجموعة حيوانات صغيرة مطلعين راسهم وبيتفرجوا بفضول",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/207907595"
+  },
+  {
+   "id": "marmot-shout",
+   "pos": "45% 45%",
+   "what": "حيوان واقف على رجليه الاتنين وبينادي بصوت عالي",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/383849189"
+  },
+  {
+   "id": "meerkat",
+   "pos": "45% 35%",
+   "what": "سرقاط باصص بتركيز وهو بياكل",
+   "license": "CC0",
+   "source": "https://www.inaturalist.org/observations/311141612"
+  },
+  {
+   "id": "tomatoes",
+   "pos": "50% 50%",
+   "what": "طماطم كتير في السوق",
+   "product": "طماطم",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tomatoes_at_a_market_in_Maracaibo.jpg"
+  },
+  {
+   "id": "tomatoes2",
+   "pos": "50% 50%",
+   "what": "طماطم معروضة للبيع",
+   "product": "طماطم",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tomatoes_for_sale.jpg"
+  }
+ ]
+}

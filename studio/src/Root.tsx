@@ -9,6 +9,7 @@ import { StoryReel } from "./StoryReel";
 import { TahyeesReel } from "./tahyees/TahyeesReel";
 import { TahyeesCast, TahyeesLogo, TahyeesPost, TahyeesStory } from "./tahyees/TahyeesPost";
 import { tahyeesPostDefaults, tahyeesReelDefaults } from "./tahyees/defaults";
+import { MemePost, MemeReel, MemeStory, memePostDefaults, memeReelDefaults } from "./tahyees/Memes";
 import type { StoryReelProps, NewsReelProps, SegmentReelProps, LongFormVideoProps, NewsLongFormProps } from "./types";
 
 const defaultProps: NewsReelProps = {
@@ -310,6 +311,18 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={tahyeesReelDefaults}
         calculateMetadata={({ props }) => ({ durationInFrames: clampFrames(props.durationInFrames) })}
       />
+      <Composition
+        id="MemeReel"
+        component={MemeReel}
+        durationInFrames={memeReelDefaults.durationInFrames}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={memeReelDefaults}
+        calculateMetadata={({ props }) => ({ durationInFrames: clampFrames(props.durationInFrames) })}
+      />
+      <Still id="MemePost" component={MemePost} width={1080} height={1350} defaultProps={memePostDefaults} />
+      <Still id="MemeStory" component={MemeStory} width={1080} height={1920} defaultProps={memePostDefaults} />
       <Still id="TahyeesPost" component={TahyeesPost} width={1080} height={1350} defaultProps={tahyeesPostDefaults} />
       <Still id="TahyeesStory" component={TahyeesStory} width={1080} height={1920} defaultProps={tahyeesPostDefaults} />
       <Still id="TahyeesLogo" component={TahyeesLogo} width={1080} height={1080} />
