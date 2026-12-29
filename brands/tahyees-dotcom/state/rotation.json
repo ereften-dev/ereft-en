@@ -1,5 +1,5 @@
 {
-  "next": 12,
+  "next": 13,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -50,6 +50,7 @@
       "هنشرب شاي بس"
     ],
     "court": [
+      "رزع باب العربية",
       "آخر حتة بسبوسة"
     ],
     "then_now": [
@@ -104,7 +105,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-29T08:29:52.869Z",
+  "lastRunAt": "2026-12-29T09:35:35.539Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
