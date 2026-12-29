@@ -1,0 +1,17 @@
+{
+  "name": "معجونين",
+  "englishName": "Ma3gonen",
+  "slug": "ma3gonen",
+  "niche": "clay-cartoon",
+  "primaryHashtag": "#معجونين",
+  "tagline": "حكايات من طينة تانية",
+  "links": {
+    "youtube": "https://www.youtube.com/@ma3gonen",
+    "facebook": "https://www.facebook.com/ma3gonen"
+  },
+  "video": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920
+  }
+}

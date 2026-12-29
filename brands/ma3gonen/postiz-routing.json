@@ -1,0 +1,72 @@
+{
+  "brandName": "معجونين",
+  "videoFile": "reel-9x16.mp4",
+  "expectedOrganizationName": "Ma3gonen",
+  "allowedIntegrationIds": [
+    "cmy8y055j02fcpd7dvv90wpl9",
+    "cmy8y36kf02fepd7dy9ez8l92"
+  ],
+  "blockedAccountNamePatterns": [
+    "grand",
+    "pavilion",
+    "pavilions",
+    "جراند",
+    "بافيليون",
+    "gp ",
+    "عرفت إن",
+    "ereft",
+    "تكنولوجيا على الهادي",
+    "tech3alhady",
+    "استثمار على الهادي",
+    "estesmar3alhady",
+    "ليك في الكورة",
+    "leekfelkora",
+    "بوابة الوظائف",
+    "bawabtelwazaif",
+    "غريبة بس حقيقية",
+    "ghariba",
+    "تهييس",
+    "tahyees"
+  ],
+  "allowedAccountNamePatterns": [],
+  "extraHashtags": [
+    "#معجونين",
+    "#كرتون",
+    "#كرتون_مصري",
+    "#صلصال",
+    "#ضحك",
+    "#كوميديا",
+    "#مصر"
+  ],
+  "channels": {
+    "facebook_reel": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "facebook"
+    },
+    "youtube_shorts": {
+      "videoFile": "reel-9x16.mp4",
+      "postizIntegration": "youtube"
+    }
+  },
+  "facebook": {
+    "disabled": false,
+    "startHourCairo": 9,
+    "maxPerDay": 2,
+    "maxPer24h": 2,
+    "minGapMinutes": 60,
+    "errorCooldownMinutes": 1440,
+    "disableStories": false
+  },
+  "youtube": {
+    "maxPerDay": 2,
+    "maxPer24h": 2,
+    "startHourCairo": 9,
+    "minGapMinutes": 60
+  },
+  "storyDelayMinutes": 30,
+  "stories": {
+    "facebook_story": {
+      "postizIntegration": "facebook"
+    }
+  }
+}
