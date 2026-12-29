@@ -1,5 +1,5 @@
 {
-  "next": 14,
+  "next": 15,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -58,6 +58,7 @@
       "صورة العيلة"
     ],
     "interview": [
+      "مقابلة شغل في شركة متأخرة",
       "خبير مقابلات شغل"
     ],
     "law": [
@@ -106,7 +107,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-29T10:56:39.972Z",
+  "lastRunAt": "2026-12-29T12:14:46.270Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
