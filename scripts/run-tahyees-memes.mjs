@@ -22,7 +22,7 @@ export const ORDER = ["news", "chat", "meme", "reaction", "price", "chat", "meme
 const NAMES = { news: "خبر وكومنت", price: "سعر النهارده", meme: "ميم", chat: "ريل شات", reaction: "ريل مواقف" };
 const isReel = (type) => type === "chat" || type === "reaction";
 
-const tidy = (s) => fixLetters(String(s || "")).split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").replace(/\.{2,}/g, "…");
+const tidy = (s) => fixLetters(String(s || "")).split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n").replace(/\.{2,}/g, "…").replace(/(^|\s)فى(?=\s|$)/gm, "$1في").replace(/(?<=[\u0600-\u06FF]),/g, "،");
 const oneLine = (s) => tidy(s).replace(/\n/g, " ");
 const parse = (data) => JSON.parse(String(data?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim());
 
@@ -45,11 +45,11 @@ const SHAPES = {
   meme: '{"who":"اللي بيتكلم في السطر الأول، أو فاضي","setup":"السطر الأول: الموقف أو الجملة (لحد 60 حرف)","twist":"السطر التاني اللي الصورة بترد عليه، وغالبًا بينتهي بنقطتين (لحد 60 حرف)","photo":"id صورة من القايمة","caption":"...\\n...","hashtags":["#...","#..."]}',
   chat: '{"with":{"name":"اسم اللي بنكلمه زي ما هو متسجل على الموبايل (ماما، المدير، اسم عادي)","avatar":"إيموجي واحد"},"female":true لو ست,"messages":[[0,"رسالة منه"],[1,"رسالة مني"]],"caption":"...\\n...","hashtags":["#...","#..."]}\n- من 6 ل8 رسايل، كل رسالة لحد 38 حرف. 0 = الطرف التاني، 1 = أنا (راجل). آخر رسالة هي القفلة.\n- كل رسالة رد مباشر على اللي قبلها، والمتفرج فاكر إنه فاهم لحد آخر رسالة تقلب الموقف.',
   reaction: '{"steps":[{"text":"مين أو إمتى:\\nالجملة","photo":"id صورة من القايمة"}],"end":"scream" لو آخر صورة بتصرخ وإلا "boom","caption":"...\\n...","hashtags":["#...","#..."]}\n- 3 أو 4 خطوات، كل text سطرين بالكتير ولحد 60 حرف. الموقف بيتعقد خطوة خطوة وآخر خطوة هي القفلة وصورتها مختلفة عن اللي قبلها.\n- ممكن نفس الصورة تتكرر في خطوتين ورا بعض (بتقرّب لوحدها) لو نفس الشخص لسه مستحمل.',
-  news: '{"source":رقم العنوان,"headline":"الخبر الحقيقي في سطر أو اتنين بالعامية الخفيفة (لحد 75 حرف)، صح زي ما هو من غير زيادة أي معلومة","comment":"تعليق هايص (لحد 85 حرف): إزاي الخبر ده لبّسه هو شخصيًا في موقف","photo":"2-3 كلمات إنجليزي لحاجة أو حيوان من الخبر يتصور، ممنوع أشخاص","caption":"...\\n...","hashtags":["#...","#..."]}',
+  news: '{"source":رقم العنوان,"headline":"الخبر الحقيقي في سطر أو اتنين بالعامية الخفيفة (لحد 75 حرف)، صح زي ما هو من غير زيادة أي معلومة","comment":"تعليق هايص (لحد 85 حرف): إزاي الخبر ده لبّسه هو شخصيًا في موقف","photo":["كلمة أو كلمتين بالإنجليزي لحاجة أو حيوان من الخبر أو من التعليق سهل نلاقي له صورة (tangerines)","بديل تاني","بديل تالت"] ممنوع أشخاص,"caption":"...\\n...","hashtags":["#...","#..."]}',
   price: '{"source":رقم العنوان,"headline":"اسم الحاجة + النهارده: + اتجاه السعر زي ما العناوين قالته بالظبط (لحد 55 حرف)، من غير أي أرقام","says":"الحاجة نفسها بتتكلم بلسانها كأنها بقت مغرورة أو مكسوفة أو زعلانة (لحد 60 حرف)، ممكن سطرين","caption":"...\\n...","hashtags":["#...","#..."]}',
 };
 const TASTE = {
-  news: [{ headline: "مصري يهدي سائحة روسية «بوكيه يوسفي»", comment: "خطيبتي شافت الخبر… وأنا دلوقتي واقف عند الفكهاني.", photo: "tangerines", caption: "الورد بيدبل، بس اليوسفي بيتاكل 🍊\nتفضّل حد يجيبلك ورد ولا فاكهة؟" }],
+  news: [{ headline: "مصري يهدي سائحة روسية «بوكيه يوسفي»", comment: "خطيبتي شافت الخبر… وأنا دلوقتي واقف عند الفكهاني.", photo: ["tangerines", "fruit market", "orange fruit"], caption: "الورد بيدبل، بس اليوسفي بيتاكل 🍊\nتفضّل حد يجيبلك ورد ولا فاكهة؟" }],
   price: [{ headline: "الفراخ النهارده: ارتفاع طفيف في الأسعار", says: "كلّمني بأسلوب أحسن من كده\nأنا غليت النهارده", caption: "وبقى يمشي في السوق ومناخيره لفوق 🐓\nهتتغدى فراخ النهارده ولا هتخليها مكرونة؟" }],
 };
 
@@ -73,7 +73,7 @@ export function problemWith(type, j, photos) {
     for (const x of s) { need(x.text, 72, "a step"); real(x.photo); if ((x.text || "").split("\n").length > 3) bad.push("a step has too many lines"); }
     if (s.length > 1 && s.at(-1).photo === s.at(-2).photo) bad.push("the last picture is not new");
   }
-  if (type === "news") { need(j.headline, 90, "headline"); need(j.comment, 100, "comment"); if (!/^[a-z ]{3,40}$/i.test(j.photo || "")) bad.push("no photo words"); }
+  if (type === "news") { need(j.headline, 90, "headline"); need(j.comment, 100, "comment"); if (!j.photo?.length) bad.push("no photo words"); }
   if (type === "price") { need(j.headline, 65, "headline"); need(j.says, 72, "says"); if (/[\d٠-٩]/.test(j.headline || "")) bad.push("a number in the price"); }
   need(j.caption, 260, "caption");
   // An animal in a true headline is only an animal; everywhere else its name would be an insult.
@@ -89,6 +89,7 @@ export function normalise(type, j) {
   const o = { ...j, caption: tidy(j.caption), hashtags: (Array.isArray(j.hashtags) ? j.hashtags : []).map((h) => `#${String(h).replace(/^#/, "").trim().replace(/\s+/g, "_")}`).filter((h) => h.length > 2).slice(0, 3) };
   for (const k of ["who", "setup", "twist", "headline", "comment"]) if (k in j) o[k] = oneLine(j[k]);
   if (o.who) o.who = o.who.replace(/\s*:$/, "");
+  if (type === "news") o.photo = [j.photo].flat().map((w) => String(w || "").trim()).filter((w) => /^[a-z ]{3,40}$/i.test(w)).slice(0, 3);
   if (type === "price") o.says = tidy(j.says);
   if (type === "chat") { o.with = { name: oneLine(j.with?.name), avatar: String(j.with?.avatar || "").trim() }; o.female = j.female === true; o.messages = (j.messages || []).map((m) => [Number(m?.[0]), oneLine(m?.[1])]); }
   if (type === "reaction") { o.steps = (j.steps || []).map((s) => ({ text: tidy(s.text), photo: String(s.photo || "") })); o.end = j.end === "scream" ? "scream" : "boom"; }
@@ -98,11 +99,14 @@ export function normalise(type, j) {
 /** One line that says what the joke is, so it is not told twice. */
 const topicOf = (type, j) => (type === "chat" ? `${j.with.name}: ${j.messages.at(-1)[1]}` : type === "reaction" ? j.steps.map((s) => s.text.replace(/\n/g, " ")).join(" ← ") : j.headline || `${j.setup} / ${j.twist}`).slice(0, 170);
 
-async function ask(label, prompt, temperature, images = []) {
+// The small models write cold jokes and give them 9 of 10, so they are used only when no hand-written joke is left.
+let smallModels = false;
+
+async function ask(label, prompt, temperature, images = [], small = smallModels) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
   return parse(await fetchGeminiContent({
-    apiKey, label, timeoutMs: 120000, model: process.env.JOKE_MODEL || "gemini-3.8-flash", fallbackModels: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite-preview"],
+    apiKey, label, timeoutMs: 120000, model: images.length ? "gemini-3.5-flash-lite" : process.env.JOKE_MODEL || "gemini-3.8-flash", fallbackModels: small ? ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite-preview"] : [],
     body: { contents: [{ parts: [{ text: prompt }, ...images.map((data) => ({ inlineData: { mimeType: "image/jpeg", data } }))] }], generationConfig: { temperature, responseMimeType: "application/json" } },
   }));
 }
@@ -145,10 +149,10 @@ async function findPhoto(words, about) {
   try {
     const res = await fetchWithTimeout(`https://pixabay.com/api/?${new URLSearchParams({ key, q: words, image_type: "photo", safesearch: "true", per_page: "30", min_width: "1200" })}`, {}, 15000);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const hits = ((await res.json()).hits || []).filter((h) => !h.isAiGenerated && !/ai generated|people|person|man|woman|child|girl|boy|church|mosque|alcohol|beer|wine|pork/i.test(h.tags || "")).slice(0, 8);
+    const hits = ((await res.json()).hits || []).filter((h) => !h.isAiGenerated && !/ai generated|people|person|man|woman|child|girl|boy|church|mosque|alcohol|beer|wine|pork/i.test(h.tags || "")).slice(0, 12);
     const small = await Promise.all(hits.map(async (h) => Buffer.from(await (await fetchWithTimeout(h.webformatURL, {}, 15000)).arrayBuffer()).toString("base64")));
     if (!small.length) return null;
-    const v = await ask("photo", `${small.length} صور بالترتيب. عايز صورة حقيقية (مش رسمة ولا 3D) لبوست كوميدي مصري عن: ${about}\nلازم الحاجة اللي في الموضوع تبقى واضحة وكبيرة، ومفيش وشوش ناس ولا كتابة ولا لوجو ولا حاجة دينية أو مقرفة. رد بـJSON فقط: {"pick":رقم أحسن صورة، أو 0 لو مفيش حاجة مناسبة,"x":مكان الحاجة المهمة أفقي من 0 ل100,"y":رأسي من 0 ل100}`, 0.1, small);
+    const v = await ask("photo", `${small.length} صور بالترتيب. عايز صورة حقيقية (مش رسمة ولا 3D) باين فيها بوضوح: ${words}. هتتحط في بوست كوميدي مصري عن «${about}»، ومش لازم تحكي الموضوع كله.\nمفيش وشوش ناس ولا كتابة ولا لوجو ولا حاجة دينية أو مقرفة. رد بـJSON فقط: {"pick":رقم أحسن صورة، أو 0 لو مفيش حاجة مناسبة,"x":مكان الحاجة المهمة أفقي من 0 ل100,"y":رأسي من 0 ل100}`, 0.1, small, true);
     const hit = hits[Number(v.pick) - 1];
     if (!hit) { console.log(`   🖼️  "${words}": none of ${hits.length} fits.`); return null; }
     const file = await fetchWithTimeout(hit.largeImageURL, {}, 30000);
@@ -177,7 +181,8 @@ async function dailyJoke(type, ctx, state, common, bank) {
       const joke = headlines.length && (await writeJoke(type, { ...shared, headlines }));
       if (!joke) continue;
       const source = headlines[Number(joke.source) - 1];
-      const picture = await findPhoto(joke.photo, joke.headline);
+      let picture = null;
+      for (const words of joke.photo) if ((picture = await findPhoto(words, joke.headline))) break;
       if (picture) return { joke, picture, source };
     }
     return null;
@@ -185,7 +190,7 @@ async function dailyJoke(type, ctx, state, common, bank) {
   const at = state.priceTurn || 0;
   for (let n = 0; n < 4; n++) {
     const p = cfg.prices[(at + n) % cfg.prices.length];
-    const headlines = (await fetchIdeas({ oddNews: [{ name: p.product, query: p.query }], maxAgeDays: 1.2 }, state.headlines)).map((i) => i.text).slice(0, 10);
+    const headlines = (await fetchIdeas({ oddNews: [{ name: p.product, query: p.query }], maxAgeDays: 0.6 }, state.headlines)).map((i) => i.text).slice(0, 10);
     if (headlines.length < 2) continue;
     const joke = await writeJoke(type, { ...shared, headlines, product: p.product });
     if (!joke) continue;
@@ -250,6 +255,9 @@ async function main() {
   console.log(`\n🎩 ${NAMES[type]} (${type})`);
 
   const common = () => ({ photos, usedPhotos: state.photos.slice(0, 10), seen: (state.seen[type] || []).slice(0, 60), asks: state.asks.slice(0, 6), topic: arg("topic") });
+  const waiting = (t) => jokes[t].filter((j) => !state.saved.includes(j.id));
+  // A test run (nothing published) may use them too, so it always shows something.
+  smallModels = process.env.TEST_RUN === "true" || !["meme", "chat", "reaction"].some((t) => waiting(t).length);
   let joke, picture, source;
   if (type === "news" || type === "price") {
     let got = null;
@@ -259,15 +267,24 @@ async function main() {
     else { console.log("   ↪️  Nothing good today: a meme instead."); type = "meme"; }
   }
   if (!joke) {
-    const waiting = jokes[type].filter((j) => !state.saved.includes(j.id));
-    let mine = wantedJoke?.j || (!flag("fresh") && !arg("topic") ? waiting[0] : null);
+    let mine = wantedJoke?.j || (!flag("fresh") && !arg("topic") ? waiting(type)[0] : null);
     if (!mine) {
       const at = Number(process.env.GITHUB_RUN_NUMBER) || state.next;
       const examples = [0, 3, 5].map((n) => jokes[type][(at + n) % jokes[type].length]).map(({ id, ...j }) => j);
       const c = common();
-      joke = await writeJoke(type, { ...c, examples, seen: [...c.seen, ...jokes[type].map((j) => topicOf(type, j))] });
-      if (!joke) throw new Error(`no ${type} good enough was written`);
-    } else {
+      try {
+        joke = await writeJoke(type, { ...c, examples, seen: [...c.seen, ...jokes[type].map((j) => topicOf(type, j))] });
+        if (!joke) throw new Error(`no ${type} good enough was written`);
+      } catch (err) {
+        // Better a good joke of another format than none: the hand-written ones that are left.
+        const other = asked === "auto" && ["meme", "chat", "reaction"].find((t) => waiting(t).length);
+        if (!other) throw err;
+        console.log(`   ↪️  ${err.message.slice(0, 120)}: a saved ${other} instead.`);
+        type = other;
+        mine = waiting(other)[0];
+      }
+    }
+    if (mine) {
       console.log(`   ✍️  Saved joke ${mine.id}.`);
       joke = normalise(type, mine);
       const why = problemWith(type, joke, photos);
