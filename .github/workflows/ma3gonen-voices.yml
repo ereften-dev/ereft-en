@@ -27,7 +27,7 @@ jobs:
           node-version: "22"
       - name: Record
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_MA3GONEN }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
         run: node scripts/ma3gonen-voices.mjs ideas/ma3gonen/voices-01/cast.json "$RUNNER_TEMP/voices" 2>&1 | tee "$RUNNER_TEMP/log.txt"; exit ${PIPESTATUS[0]}
       - name: Put the recordings on their own branch
