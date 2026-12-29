@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-offline-chat-apk-teardown-3750608/",
     "rss:arabhardware-rss:https://arabhardware.net/post-55639",
     "rss:arabhardware-rss:https://arabhardware.net/post-55634",
     "rss:androidauthority-rss:https://www.androidauthority.com/android-file-picker-preview-files-apk-teardown-3750264/",
@@ -53,6 +54,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "جوجل تختبر محادثات جيميناي بدون الحاجة للإنترنت قريباً",
     "أنثروبيك توقف اختبار مكافحة الاحتيال في Claude وتحذف بياناته",
     "أوبن إيه آي تتيح معاينة تطبيقات آيفون وآيباد دون إعداد Xcode",
     "ميزة جديدة في أندرويد لمعاينة الملفات قبل اختيارها",
@@ -91,10 +93,15 @@
     "موتورولا تستعد لإطلاق هاتف رازور فليكس 27 القابل للطي",
     "أوبن إيه آي تعلّق استخدام نموذج EIM1 لانحراف وكلائه",
     "أوبن إيه آي تعلن حل مسألة رياضية عجز عنها العلماء عقوداً",
-    "جوجل تتيح نموذج Gemini Helium مجانًا في التطبيق",
-    "جوجل تتيح ميزات تعديل الصور بالذكاء الاصطناعي عبر محرك البحث"
+    "جوجل تتيح نموذج Gemini Helium مجانًا في التطبيق"
   ],
   "recentStories": [
+    {
+      "at": "2026-12-29T13:34:38.900Z",
+      "headline": "جوجل تختبر محادثات جيميناي بدون الحاجة للإنترنت قريباً",
+      "title": "Google could soon let you chat with Gemini even when your phone is offline",
+      "text": "ميزة مرتقبة تتيح للعملاء استخدام الذكاء الاصطناعي أوفلاين جوجل بتجهز لميزة جديدة عشان تخلي جيميناي يشتغل من غير إنترنت. المستخدم هيقدر يحمل النموذج ويسأله في أي وقت بدون ما يحتاج شبكة."
+    },
     {
       "at": "2026-12-29T09:25:44.583Z",
       "headline": "أنثروبيك توقف اختبار مكافحة الاحتيال في Claude وتحذف بياناته",
@@ -486,5 +493,5 @@
       "text": " تفتكر أدوات الذكاء الاصطناعي ممكن تقضي تماماً على محركات البحث القديمة زي جوجل؟ شاركنا رأيك في الكومنتات! 🔗 رابط الأداة: https://www.perplexity.ai ⏱️ فصول الحلقة: 00:00 إيه هي الأداة؟ 00:51 جولة جوه الأداة 02:01 خطوات البداية 02:50 المميزات والعيوب 03:48 الخلاصة والتقييم 📺 تابعنا على يوتيوب: http"
     }
   ],
-  "lastRunAt": "2026-12-29T09:25:44.583Z"
+  "lastRunAt": "2026-12-29T13:34:38.900Z"
 }
