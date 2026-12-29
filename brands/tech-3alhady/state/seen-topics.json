@@ -1,5 +1,6 @@
 {
   "seenTopics": [
+    "photo-metadata-location",
     "fingerprint-vs-face-unlock",
     "deepfake",
     "krisp-noise",
@@ -63,5 +64,5 @@
     "ssd-vs-hdd",
     "google-notebooklm"
   ],
-  "lastRunAt": "2026-12-29T15:41:20.092Z"
+  "lastRunAt": "2026-12-29T18:10:28.638Z"
 }
