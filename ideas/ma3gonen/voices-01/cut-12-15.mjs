@@ -1,7 +1,7 @@
 // Cuts the long recordings of episodes 12 to 15 into lines (times read from the silences). Run from the repo root.
-// Take 13 (2026-12-22) has all voices but the phone and the lantern (free daily limit); the quiet slipper and some lines were placed by a finer loudness look, not the take report.
+// Take 13 (2026-12-22) has all voices but the phone and the lantern, which are take 14 (2026-12-29); the quiet slipper and some lines were placed by a finer loudness look, not the take report.
 import { execFile } from "node:child_process"; import fs from "node:fs"; import { promisify } from "node:util";
-const x = promisify(execFile), V = "outputs/ma3gonen/voices-ep12-15", F = { k: "take-13/kanaka-Erinome", K: "take-13/kanaka2-Erinome", f: "take-13/fan-Achernar", s: "take-13/shibshib-Fenrir", b: "take-13/bread-Achird", B: "take-13/bread2-Achird", m: "take-13/mama-Despina" };
+const x = promisify(execFile), V = "outputs/ma3gonen/voices-ep12-15", F = { k: "take-13/kanaka-Erinome", K: "take-13/kanaka2-Erinome", f: "take-13/fan-Achernar", s: "take-13/shibshib-Fenrir", b: "take-13/bread-Achird", B: "take-13/bread2-Achird", m: "take-13/mama-Despina", p: "take-14/phone-Rasalgethi", n: "take-14/fanous-Enceladus" };
 const L = {
   "12/01-kanaka": ["k", [0.28, 3.84]], "12/03-kanaka": ["k", [4.42, 7.26]], "12/05-kanaka": ["k", [7.82, 8.96]], "12/07-kanaka": ["k", [9.6, 10.72]], "12/09-kanaka": ["k", [11.36, 13.5]], "12/13-kanaka": ["k", [14.08, 15.3], [15.6, 16.52]], "12/15-kanaka": ["k", [17.12, 20.52]], "12/17-kanaka": ["k", [21.08, 21.62], [22.14, 23.48]],
   "12/11-mama": ["m", [0.25, 0.75], [1.55, 1.75], [2.1, 2.9], [3.0, 3.45]], "13/13-mama": ["m", [4.1, 6.05]], "14/11-mama": ["m", [6.6, 7.5], [7.8, 8.6]], "15/12-mama": ["m", [9.25, 10.7], [11.2, 11.9]],
@@ -10,6 +10,8 @@ const L = {
   "14/02-bread": ["b", [0.26, 3.22]], "14/04-bread": ["b", [4.0, 8.6]], "14/07-bread": ["b", [9.38, 12.4]], "14/08-bread": ["b", [13.2, 16.04]], "14/12-bread": ["b", [16.78, 21.0]],
   "15/01-bread": ["B", [0.3, 1.5]], "15/03-bread": ["B", [2.2, 7.2]], "15/05-bread": ["B", [7.95, 9.4]], "15/07-bread": ["B", [10.05, 10.9], [11.6, 13.1]], "15/09-bread": ["B", [13.75, 14.45], [14.95, 16.2]], "15/11-bread": ["B", [16.8, 17.45], [17.85, 18.35], [18.9, 19.9]], "15/13-bread": ["B", [20.6, 22.1]],
   "15/02-kanaka": ["K", [0.28, 1.54], [1.92, 4.32]], "15/04-kanaka": ["K", [5.05, 6.55], [7.1, 8.8]], "15/06-kanaka": ["K", [9.35, 11.15]], "15/08-kanaka": ["K", [11.75, 12.3], [13.05, 14.85]], "15/10-kanaka": ["K", [15.5, 18.8]], "15/14-kanaka": ["K", [19.65, 20.4], [21.05, 22.6]],
+  "12/02-phone": ["p", [0.27, 0.92], [1.26, 3.02]], "12/04-phone": ["p", [3.77, 5.49], [6.1, 7.64]], "12/06-phone": ["p", [8.4, 9.73], [10.07, 11.1]], "12/08-phone": ["p", [11.91, 12.53], [13.31, 14.17]], "12/10-phone": ["p", [14.96, 16.04], [16.4, 17.2], [17.56, 18.44]], "12/12-phone": ["p", [19.23, 20.02]], "12/14-phone": ["p", [20.79, 22.9]], "12/16-phone": ["p", [24.02, 25.38]], "12/18-phone": ["p", [26.66, 27.07], [28, 29.33]],
+  "14/01-fanous": ["n", [0.28, 1.08], [1.42, 2.78]], "14/03-fanous": ["n", [3.61, 4.59], [5.25, 6.83]], "14/05-fanous": ["n", [7.74, 9.32], [9.83, 10.68]], "14/06-fanous": ["n", [11.6, 13.13], [13.48, 14.81]], "14/09-fanous": ["n", [15.76, 17.19]], "14/10-fanous": ["n", [18.2, 18.72], [19.28, 20.16]], "14/13-fanous": ["n", [21.35, 23.06]],
 };
 const PAUSE = 0.26; // silence kept between the parts of one line
 const jobs = Object.entries(L).map(([n, [k, ...r]]) => async () => {
