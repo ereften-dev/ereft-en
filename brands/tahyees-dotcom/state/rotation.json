@@ -1,5 +1,5 @@
 {
-  "next": 17,
+  "next": 18,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -70,6 +70,7 @@
       "خدمة عملاء النوم"
     ],
     "notify": [
+      "إشعارات السرير الصبح",
       "إشعارات المحفظة"
     ],
     "mama": [
@@ -109,7 +110,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-29T15:02:26.047Z",
+  "lastRunAt": "2026-12-29T16:33:36.262Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
