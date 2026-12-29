@@ -1,5 +1,5 @@
 {
-  "next": 20,
+  "next": 21,
   "seen": {
     "duo": [
       "وسواس قفل الباب",
@@ -82,6 +82,7 @@
       "براحتك"
     ],
     "commentator": [
+      "النضارة الضايعة",
       "ماتش التلاجة"
     ],
     "fake_ad": [
@@ -112,7 +113,7 @@
       "كنبة بترجع الريموت"
     ]
   },
-  "lastRunAt": "2026-12-29T19:33:37.272Z",
+  "lastRunAt": "2026-12-29T20:42:32.283Z",
   "ideas": [
     "A Japanese robot solved a puzzle cube in 0.081 seconds and reclaimed the record"
   ]
