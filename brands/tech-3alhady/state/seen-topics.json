@@ -1,5 +1,6 @@
 {
   "seenTopics": [
+    "upscayl-image-quality",
     "photo-metadata-location",
     "fingerprint-vs-face-unlock",
     "deepfake",
@@ -64,5 +65,5 @@
     "ssd-vs-hdd",
     "google-notebooklm"
   ],
-  "lastRunAt": "2026-12-29T18:10:28.638Z"
+  "lastRunAt": "2026-12-29T20:15:17.185Z"
 }
