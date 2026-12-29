@@ -123,7 +123,7 @@
   {
    "id": "goats",
    "pos": "30% 50%",
-   "what": "معزتين صغيرين نايمين على بعض، واحدة باصة للكاميرا، شكلهم أبرياء",
+   "what": "معزة صغيرة نايمة على أخوها ببراءة",
    "license": "CC0",
    "source": "https://www.inaturalist.org/observations/20281755"
   },
@@ -154,13 +154,6 @@
    "what": "مجموعة جمال ملمومة حوالين الأكل",
    "license": "CC0",
    "source": "https://www.inaturalist.org/observations/102009887"
-  },
-  {
-   "id": "llama",
-   "pos": "85% 50%",
-   "what": "لاما وشها قريب ومتضايقة ومش عاجبها الكلام",
-   "license": "CC0",
-   "source": "https://www.inaturalist.org/observations/10405013"
   },
   {
    "id": "rooster",

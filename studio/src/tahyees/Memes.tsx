@@ -33,7 +33,7 @@ const Pic: React.FC<{ photo: Photo; style?: React.CSSProperties }> = ({ photo, s
 const sizeFor = (text: string, big: number) => (text.length > 105 ? big - 12 : text.length > 78 ? big - 6 : big);
 
 const Card: React.FC<MemePostProps> = (p) => {
-  const text: React.CSSProperties = { padding: "42px 50px 34px", fontFamily: FONT, fontWeight: 700, lineHeight: 1.52, color: "#111" };
+  const text: React.CSSProperties = { padding: "42px 50px 34px", fontFamily: FONT, fontWeight: 700, lineHeight: 1.52, color: "#111", textWrap: "balance" };
   const all = `${p.who || ""}${p.setup || ""}${p.twist || ""}`;
   return (
     <div dir="rtl" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", backgroundColor: "#fff", overflow: "hidden" }}>
