@@ -1,86 +1,18 @@
 {
   "episode": "12-15",
-  "take": 14,
+  "take": 15,
   "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 4,
+  "maxRequests": 1,
   "characters": {
     "phone": {
       "voices": [
         "Rasalgethi"
       ],
-      "direction": "A funny old rotary home telephone in a family comedy cartoon: a proud grandfather of the house, warm, deep and slow, a little dramatic. Line 4 is suddenly delighted. Line 5 is a playful whisper. Line 7 is disappointed. Line 8 is quiet. Line 9 is overjoyed. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "A funny old rotary home telephone in a family comedy cartoon: a proud grandfather of the house, warm and deep. The phone starts ringing after a very long silence and he is suddenly delighted. Natural Cairo Egyptian dialect, never formal Arabic. The word بَرِنّ is said clearly as ba-RINN.",
       "lines": [
-        {
-          "shot": "12-02",
-          "text": "لأ… محدش بيقولي حاجة."
-        },
-        {
-          "shot": "12-04",
-          "text": "آخر مكالمة جت لي… من سنة ونص."
-        },
-        {
-          "shot": "12-06",
-          "text": "واحد بيسأل: مش ده الفرن؟"
-        },
         {
           "shot": "12-08",
-          "text": "بيرن! أنا اللي برن!"
-        },
-        {
-          "shot": "12-10",
-          "text": "بالراحة… وطّوا صوتكم… عشان أسمع."
-        },
-        {
-          "shot": "12-12",
-          "text": "كانوا مين؟"
-        },
-        {
-          "shot": "12-14",
-          "text": "حتى العروض… بتيجي لي غلط؟"
-        },
-        {
-          "shot": "12-16",
-          "text": "…وقولي إنه كان مهم."
-        },
-        {
-          "shot": "12-18",
-          "text": "أنا… بيكلّموني من برّه!"
-        }
-      ]
-    },
-    "fanous": {
-      "voices": [
-        "Enceladus"
-      ],
-      "direction": "A Ramadan lantern who comes out once a year and acts like a film star. Showy, grand, vain, funny. Line 5 is offended. Line 6 is proudly glowing. Line 7 is small, alone and hopeful. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
-      "lines": [
-        {
-          "shot": "14-01",
-          "text": "أنا رجعت! وسّعوا للنجم!"
-        },
-        {
-          "shot": "14-03",
-          "text": "فوق الدولاب. ده مكان النجوم."
-        },
-        {
-          "shot": "14-05",
-          "text": "ده اسمه شغل… مش نجومية."
-        },
-        {
-          "shot": "14-06",
-          "text": "الناس بتتصور معايا! بيحطوني في الستوري!"
-        },
-        {
-          "shot": "14-09",
-          "text": "دي حجارة مستوردة!"
-        },
-        {
-          "shot": "14-10",
-          "text": "شُفت؟ أنا بنوّر!"
-        },
-        {
-          "shot": "14-13",
-          "text": "…طب حد يصوّرني؟"
+          "text": "بيرِنّ! أنا اللي بَرِنّ!"
         }
       ]
     }
