@@ -1,0 +1,20 @@
+{
+  "episode": "12-15",
+  "take": 15,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 1,
+  "characters": {
+    "phone": {
+      "voices": [
+        "Rasalgethi"
+      ],
+      "direction": "A funny old rotary home telephone in a family comedy cartoon: a proud grandfather of the house, warm and deep. The phone starts ringing after a very long silence and he is suddenly delighted. Natural Cairo Egyptian dialect, never formal Arabic. The word بَرِنّ is said clearly as ba-RINN.",
+      "lines": [
+        {
+          "shot": "12-08",
+          "text": "بيرِنّ! أنا اللي بَرِنّ!"
+        }
+      ]
+    }
+  }
+}
