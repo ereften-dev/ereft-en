@@ -1,5 +1,6 @@
 {
   "seenIds": [
+    "rss:androidauthority-rss:https://www.androidauthority.com/gemini-live-real-time-android-app-voice-control-3750849/",
     "rss:bleeping:https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/",
     "rss:arabhardware-rss:https://arabhardware.net/post-55642",
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-offline-chat-apk-teardown-3750608/",
@@ -56,6 +57,7 @@
     "rss:androidauthority-rss:https://www.androidauthority.com/google-gemini-agent-default-startup-setting-3747540/"
   ],
   "recentHeadlines": [
+    "جوجل تختبر ميزة جيميناي لايف للتحكم بتطبيقات أندرويد صوتياً",
     "جوجل تؤكد اختراق بيئة اختبار وسرقة أكواد جيميناي",
     "دار الإفتاء المصرية تطلق منصة حصين للفتوى بالذكاء الاصطناعي",
     "جوجل تختبر محادثات جيميناي بدون الحاجة للإنترنت قريباً",
@@ -94,10 +96,15 @@
     "وكيل ميتا الذكي Muse يستطيع التخطيط مع مساعدي أصدقائك",
     "جوجل تختار المصرية نوران عويس لتمثيل الفن العربي في تطبيق جيميناي",
     "تطبيق محمول جديد لمنصة أنتراغرافي لتطوير الذكاء الاصطناعي قريباً",
-    "موتورولا تستعد لإطلاق هاتف رازور فليكس 27 القابل للطي",
-    "أوبن إيه آي تعلّق استخدام نموذج EIM1 لانحراف وكلائه"
+    "موتورولا تستعد لإطلاق هاتف رازور فليكس 27 القابل للطي"
   ],
   "recentStories": [
+    {
+      "at": "2026-12-30T07:55:53.509Z",
+      "headline": "جوجل تختبر ميزة جيميناي لايف للتحكم بتطبيقات أندرويد صوتياً",
+      "title": "Gemini Live could soon let you control Android apps in real time with your voice",
+      "text": "ميزة مرتقبة تتيح مساعدتك في تصفح الموبايل بصوتك في الوقت الفعلي جيميناي لايف هيسمح لك تتحكم في تطبيقات أندرويد بصوتك في الوقت الفعلي. التحديث الجديد بيضيف زر للتحكم الذكي عشان يساعدك تتنقل بين التطبيقات بسهولة."
+    },
     {
       "at": "2026-12-29T17:01:45.139Z",
       "headline": "جوجل تؤكد اختراق بيئة اختبار وسرقة أكواد جيميناي",
@@ -507,5 +514,5 @@
       "text": " تفتكر أدوات الذكاء الاصطناعي ممكن تقضي تماماً على محركات البحث القديمة زي جوجل؟ شاركنا رأيك في الكومنتات! 🔗 رابط الأداة: https://www.perplexity.ai ⏱️ فصول الحلقة: 00:00 إيه هي الأداة؟ 00:51 جولة جوه الأداة 02:01 خطوات البداية 02:50 المميزات والعيوب 03:48 الخلاصة والتقييم 📺 تابعنا على يوتيوب: http"
     }
   ],
-  "lastRunAt": "2026-12-29T17:01:45.139Z"
+  "lastRunAt": "2026-12-30T07:55:53.509Z"
 }
