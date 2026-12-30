@@ -43,6 +43,11 @@ const MOOD = {
   sad: (a, b) => [62, 60, 58, 57, 50].forEach((m, i) => { if (a + i * 0.8 < b) put(music, pluck(m, 2, 0.35), a + i * 0.8, 0.5, 0.1); }),
   hope: (a, b) => { [50, 57, 62, 66].forEach((m, i) => put(music, pad(m, b - a + 0.5, 0.07), a, 1, (i - 1.5) * 0.3)); [62, 66, 69, 74, 78].forEach((m, i) => put(music, bell(hz(m), 2, 0.06), a + 0.1 + i * 0.3, 1, 0.3 - i * 0.12)); },
   tender: (a, b) => { [50, 57, 62, 65].forEach((m, i) => put(music, pad(m, b - a + 0.5, 0.06), a, 1, (i - 1.5) * 0.3)); [69, 65, 67, 64, 0, 65, 69, 74].forEach((m, i) => { const t = a + 0.3 + i * 1.15; if (m && t < b) put(music, bell(hz(m), 2.4, 0.06), t, 1, 0.2); }); },
+  // film moods (episodes 16 to 18): spooky drone with a heartbeat, a lonely cowboy guitar and whistle, a ticking bomb that climbs
+  horror: (a, b) => { [38, 39, 45].forEach((m, i) => put(music, pad(m, b - a + 0.5, 0.11), a, 1, (i - 1) * 0.5)); for (let t = a + 0.2; t < b - 0.3; t += 1.05) for (const [d, g] of [[0, 0.42], [0.2, 0.28]]) put(music, make(0.22, (x) => g * Math.sin(6.2832 * (58 - 60 * x) * x) * Math.exp(-16 * x)), t + d); [74, 75, 0, 68, 69, 0, 0, 0].forEach((m, i, l) => { for (let t = a + 0.7 + i * 0.7; m && t < b - 0.4; t += l.length * 0.7) put(music, bell(hz(m), 1.7, 0.05), t, 1, i % 2 ? 0.6 : -0.6); }); },
+  western: (a, b) => { const tw = (m, d, g) => { const p = pluck(m, d, 0.8); return p.map((q, i) => g * q * (0.72 + 0.28 * Math.sin((6.2832 * 6.2 * i) / SR))); }; const q = 0.46; [38, 0, 45, 50, 0, 45, 0, 0, 38, 0, 45, 48, 0, 46, 45, 0].forEach((m, i, l) => { for (let t = a + i * q; m && t < b - 0.2; t += l.length * q) put(music, tw(m, 1.8, 0.75), t, 0.62, -0.25); });
+    const wh = (m, d) => { let ph = 0; return make(d, (x) => { ph += hz(m) * (1 + 0.012 * Math.sin(6.2832 * 5.4 * x) * Math.min(1, x * 3) - 0.05 * Math.exp(-22 * x)) / SR; return 0.075 * Math.sin(6.2832 * ph) * Math.min(1, x * 14, (d - x) * 9); }); }; [[0, 74, 0.8], [2, 79, 0.4], [3, 74, 1.6], [8, 72, 0.8], [10, 70, 0.4], [11, 69, 1.8]].forEach(([i, m, d]) => { for (let t = a + i * q; t < b - 0.6; t += 16 * q) put(music, wh(m, Math.min(d, b - t)), t, 1, 0.35); }); },
+  tension: (a, b) => { const n = b - a; for (let t = a, i = 0; t < b - 0.05; i++) { const k = (t - a) / n; put(music, make(0.05, (x) => 0.3 * Math.sin(6.2832 * (i % 2 ? 1500 : 1900) * x) * Math.exp(-90 * x)), t, 0.5 + k * 0.5, 0.3); put(music, pluck(38 + Math.floor(k * 7), 0.4, 0.4), t, 0.45 + 0.25 * k, -0.2); t += 0.42 - 0.2 * k; } let ph = 0; put(music, make(n, (x) => { ph += hz(50 + (12 * x) / n) / SR; return 0.05 * (x / n) * (Math.sin(6.2832 * ph) + 0.4 * Math.sin(12.566 * ph)) * Math.min(1, (n - x) * 20); }), a); },
 };
 const endHit = () => [38, 50, 57, 62, 66, 69].forEach((m, i) => put(music, pluck(m, 2.4, 0.5), STORY + END_CARD - 0.25 + i * 0.03, 0.45, (i - 3) * 0.15));
 if (TL.SCORE) {
@@ -107,7 +112,27 @@ const FX = {
   dust: (t) => put(sfx, noise(0.5, (x) => 0.18 * Math.exp(-7 * x) * Math.min(1, x * 40), 0.08), t, 1, 0.1),
   clink: (t) => [2900, 3650].forEach((f, i) => put(sfx, bell(f, 0.7, 0.09), t + i * 0.13, 1, 0.3 - i * 0.6)),
 };
-for (const s of SHOTS) for (const [n, t] of s.sfx) FX[n](s.start + t);
+Object.assign(FX, {
+  // episodes 16 to 18
+  click: (t) => { put(sfx, noise(0.03, (x) => 0.9 * Math.exp(-150 * x), 0.7), t); put(sfx, make(0.09, (x) => 0.4 * Math.sin(6.2832 * 210 * x) * Math.exp(-50 * x)), t); },
+  hum: (t, d = 1) => put(sfx, noise(d, (x) => 0.16 * Math.min(1, x * 8, (d - x) * 5), 0.07), t, 1, -0.2),
+  spindown: (t) => { let ph = 0; put(sfx, make(1.8, (x) => { ph += (150 * Math.exp(-1.7 * x)) / SR; return 0.16 * Math.sin(6.2832 * ph) * Math.exp(-1.1 * x) * Math.min(1, x * 40); }), t, 1, -0.2); },
+  spinup: (t) => { let ph = 0; put(sfx, make(1.6, (x) => { ph += (40 + 130 * Math.min(1, x)) / SR; return 0.13 * Math.sin(6.2832 * ph) * Math.min(1, x * 4, (1.6 - x) * 3); }), t, 1, -0.2); },
+  scratch: (t) => { for (const d of [0, 0.16, 0.3, 0.62, 0.74]) put(sfx, noise(0.11, (x) => 0.55 * Math.sin((3.1416 * x) / 0.11) * (0.5 + 0.5 * Math.sin(6.2832 * 85 * x)), 0.55, 0.3), t + d, 1, 0.7); },
+  sting: (t) => { [62, 63, 68, 69, 74, 75].forEach((m, i) => { let ph = 0; put(sfx, make(1.1, (x) => { ph += hz(m) * (1 + 0.006 * Math.sin(38 * x + i)) / SR; return 0.075 * ((ph % 1) * 2 - 1) * Math.exp(-3.2 * x) * Math.min(1, x * 90); }), t, 1, (i - 2.5) * 0.25); }); FX.thunk(t); },
+  riser: (t, d = 1.5) => { let ph = 0; put(sfx, make(d, (x) => { ph += (110 + 520 * (x / d) ** 2) / SR; return 0.13 * (x / d) ** 1.6 * ((ph % 1) * 2 - 1) * Math.min(1, (d - x) * 40); }), t); put(sfx, noise(d, (x) => 0.5 * (x / d) ** 2.2 * Math.min(1, (d - x) * 40), (x) => 0.03 + 0.35 * (x / d)), t); },
+  match: (t) => put(sfx, noise(0.7, (x) => 0.6 * Math.min(1, x * 30) * Math.exp(-5 * x), (x) => 0.55 - 0.45 * Math.min(1, x * 2.5), 0.12), t),
+  tick: (t) => put(sfx, bell(2100, 0.07, 0.32), t),
+  heart: (t) => [[0, 0.8], [0.18, 0.55]].forEach(([d, g]) => put(sfx, make(0.25, (x) => g * Math.sin(6.2832 * (62 - 70 * x) * x) * Math.exp(-14 * x)), t + d)),
+  wind: (t, d = 3) => put(sfx, noise(d, (x) => 0.55 * Math.min(1, x * 1.5, (d - x) * 1.5) * (0.6 + 0.4 * Math.sin(1.9 * x + 1)), (x) => 0.02 + 0.018 * Math.sin(2.3 * x)), t, 1, -0.3),
+  tap: (t, n = 3) => { for (let k = 0; k < n; k++) put(sfx, make(0.07, (x) => 0.3 * Math.sin(6.2832 * 620 * x) * Math.exp(-70 * x)), t + k * 0.13, 1, 0.3); },
+  slap: (t, n = 1, g = 0.32) => { for (let k = 0; k < n; k++) { put(sfx, noise(0.07, (x) => 0.75 * Math.exp(-60 * x), 0.4, 0.1), t + k * g); put(sfx, make(0.09, (x) => 0.3 * Math.sin(6.2832 * 170 * x) * Math.exp(-40 * x)), t + k * g); } },
+  flap: (t, d = 1.5) => put(sfx, make(d, (x) => 0.17 * Math.sign(Math.sin(6.2832 * 46 * x)) * (0.5 + 0.5 * Math.sin(6.2832 * 23 * x)) * Math.min(1, x * 8, (d - x) * 6)), t, 0.8, 0.2),
+  steam: (t, d = 1, g = 1) => put(sfx, noise(d, (x) => 0.4 * g * Math.min(1, x * 12, (d - x) * 2.5), 0.8, 0.3), t),
+  whistle: (t, d = 1.2) => { let ph = 0; put(sfx, make(d, (x) => { ph += (2150 + 260 * Math.min(1, x * 2) + 40 * Math.sin(6.2832 * 13 * x)) / SR; return 0.13 * Math.sin(6.2832 * ph) * Math.min(1, x * 6, (d - x) * 10); }), t, 1, 0.1); FX.steam(t, d, 0.7); },
+  shake: (t, d = 1) => { for (let x = 0; x < d; x += 0.055) put(sfx, bell(700 + rnd() * 500, 0.08, 0.13), t + x, 1, rnd() * 0.4); },
+});
+for (const s of SHOTS) for (const [n, t, ...z] of s.sfx) FX[n](s.start + t, ...z);
 [0, 0.2, 0.42].forEach((d, i) => put(sfx, make(0.16, (x) => (0.5 - i * 0.1) * Math.sin(6.2832 * (150 + i * 40) * x) * Math.exp(-24 * x)), STORY + END_CARD + 0.28 + d));
 
 function write(file, [l, r]) {

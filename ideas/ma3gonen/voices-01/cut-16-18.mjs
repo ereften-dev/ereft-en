@@ -1,0 +1,98 @@
+// Cuts the long recordings of episodes 16 to 18 (take 16, 2026-12-30) into lines; times read from the loudness. Run from the repo root.
+import { execFile } from "node:child_process"; import fs from "node:fs"; import { promisify } from "node:util";
+const x = promisify(execFile), V = "outputs/ma3gonen/voices-ep16-18/take-16", F = {"k":"kanaka-Erinome","f":"fan-Achernar","s":"shibshib-Fenrir","n":"fanous-Enceladus","h":"halla-Gacrux","c":"sorsar-Algenib","m":"mama-Despina","b":"bread-Achird"}; for (const k of Object.keys(F)) F[k + "2"] = "../take-17/" + F[k]; // k2, f2...: the extra lines of the longer cut
+const L = {
+  "16/01-fan": ["f", [0.3, 0.76], [1.14, 2.04]],
+  "16/03-fan": ["f", [3.16, 5.6]],
+  "16/05-fan": ["f", [6.6, 7.38]],
+  "16/06-fan": ["f", [9, 9.74]],
+  "16/08-fan": ["f", [11.56, 12.36], [12.5, 14.64]],
+  "16/11-fan": ["f", [16.16, 16.56], [17.08, 17.98]],
+  "16/14-fan": ["f", [19.86, 20.5], [20.74, 22.22]],
+  "16/17-fan": ["f", [24.22, 24.68]],
+  "16/18-fan": ["f", [27.32, 28.44]],
+  "16/02-shibshib": ["s", [0.24, 1.02]],
+  "16/04-shibshib": ["s", [1.7, 2.02], [2.5, 3.2]],
+  "16/07-shibshib": ["s", [3.94, 4.92], [5.52, 6.08]],
+  "16/12-shibshib": ["s", [6.94, 7.92], [8.08, 8.98]],
+  "16/15-shibshib": ["s", [9.82, 10.86], [11.22, 12.62]],
+  "17/03-shibshib": ["s", [13.46, 14.78], [15.26, 16.24]],
+  "17/05-shibshib": ["s", [17.08, 17.86], [18.5, 19.56]],
+  "17/08-shibshib": ["s", [20.44, 21.72], [22.16, 23.28]],
+  "17/11-shibshib": ["s", [24.1, 25.08], [25.54, 26.2]],
+  "17/14-shibshib": ["s", [27, 27.82], [28.38, 29.78]],
+  "17/16-shibshib": ["s", [30.52, 31.18], [31.46, 32.76]],
+  "16/09-fanous": ["n", [0.22, 1.8], [2.46, 3.68]],
+  "16/10-fanous": ["n", [4.46, 5.42], [6.06, 7.44]],
+  "16/13-fanous": ["n", [8.22, 9.08], [9.58, 10.6]],
+  "16/19-fanous": ["n", [11.32, 11.54], [12.48, 13.56]],
+  "16/16-kanaka": ["k", [0.22, 3.24]],
+  "17/01-kanaka": ["k", [3.74, 4.84], [5.34, 7.16]],
+  "17/06-kanaka": ["k", [7.84, 9.96]],
+  "17/09-kanaka": ["k", [10.52, 11.14], [11.9, 12.6]],
+  "17/13-kanaka": ["k", [13.26, 14.36], [14.44, 15.38]],
+  "18/02-kanaka": ["k", [15.98, 16.96], [17.42, 18.64]],
+  "18/04-kanaka": ["k", [19.34, 20.16], [20.34, 21.28]],
+  "18/07-kanaka": ["k", [22.04, 23.72], [24.18, 25.38]],
+  "18/10-kanaka": ["k", [26.16, 26.74], [27, 28.34]],
+  "18/12-kanaka": ["k", [28.92, 29.34], [29.72, 31.12]],
+  "18/17-kanaka": ["k", [31.78, 33.3]],
+  "17/02-sorsar": ["c", [0.26, 2.54]],
+  "17/04-sorsar": ["c", [4.54, 6.14], [6.76, 8.96]],
+  "17/07-sorsar": ["c", [9.82, 12.18]],
+  "17/10-sorsar": ["c", [18.12, 19.26]],
+  "17/12-sorsar": ["c", [20.72, 21.7]],
+  "18/01-halla": ["h", [0.28, 1.02], [1.84, 3.16]],
+  "18/03-halla": ["h", [3.88, 4.6], [5.44, 6.56]],
+  "18/05-halla": ["h", [7.24, 8.08]],
+  "18/08-halla": ["h", [8.92, 9.8], [10.34, 12.06]],
+  "18/11-halla": ["h", [12.82, 13.76]],
+  "18/13-halla": ["h", [14.72, 15.34], [16.02, 18.04]],
+  "18/16-halla": ["h", [19.12, 19.86]],
+  "18/06-bread": ["b", [0.2, 2.68]],
+  "18/09-bread": ["b", [3.58, 4.34], [4.6, 5.84]],
+  "18/14-bread": ["b", [6.82, 8.9]],
+  "18/18-bread": ["b", [9.74, 10.56]],
+  "17/15-mama": ["m", [0.2, 2.02]],
+  "18/15-mama": ["m", [2.58, 6.58]],
+  // take 17, longer cut
+  "16/21-fan": ["f2", [0.28, 0.94], [1.44, 2.42]],
+  "16/23-fan": ["f2", [3.38, 4.34], [5.04, 6.2]],
+  "16/25-fan": ["f2", [7.26, 8.84]],
+  "16/28-fan": ["f2", [9.62, 10.5]],
+  "16/33-fan": ["f2", [11.32, 11.62], [11.9, 12.52]],
+  "16/20-shibshib": ["s2", [0.28, 0.8]],
+  "16/22-shibshib": ["s2", [1.46, 2.34], [2.64, 3.28]],
+  "16/24-shibshib": ["s2", [4.12, 4.78], [5.2, 5.64]],
+  "16/30-shibshib": ["s2", [6.52, 7.92]],
+  "16/32-shibshib": ["s2", [8.86, 9.36], [9.78, 10.64]],
+  "17/18-shibshib": ["s2", [11.48, 12.36], [13.08, 14.5]],
+  "17/21-shibshib": ["s2", [15.6, 16.34], [17.36, 17.88]],
+  "16/29-kanaka": ["k2", [0.28, 1.08], [1.48, 2.72], [3.08, 5.24]],
+  "16/31-kanaka": ["k2", [6.04, 6.88], [7.1, 8.04]],
+  "17/19-kanaka": ["k2", [8.8, 9.96], [10.7, 11.54], [12.06, 12.82]],
+  "17/22-kanaka": ["k2", [13.46, 14.56], [15.1, 16.32]],
+  "17/25-kanaka": ["k2", [17.12, 18.12], [18.3, 18.72]],
+  "18/19-kanaka": ["k2", [19.46, 20.08], [20.48, 21.3]],
+  "18/23-kanaka": ["k2", [22.18, 24.24], [25.14, 26.36]],
+  "18/24-kanaka": ["k2", [27.18, 28.0], [28.22, 29.4]],
+  "18/27-kanaka": ["k2", [30.18, 31.16], [31.36, 31.8]],
+  "18/20-halla": ["h2", [0.28, 2.66], [3.0, 4.98]],
+  "18/22-halla": ["h2", [5.52, 7.0]],
+  "18/26-halla": ["h2", [11.22, 12.38], [12.84, 14.28]],
+  "18/29-halla": ["h2", [16.48, 19.06]],
+  "18/30-halla": ["h2", [21.86, 22.32], [22.8, 24.66]],
+  "17/27-mama": ["m2", [0.3, 1.84]],
+};
+const PAUSE = 0.26; // silence kept between the parts of one line
+for (const n of Object.keys(L)) if (!fs.existsSync(`${V}/${F[L[n][0]]}.wav`)) { console.log("not recorded yet", n); delete L[n]; }
+const jobs = Object.entries(L).map(([n, [k, ...r]]) => async () => {
+  const [ep, name] = n.split("/"), out = `outputs/ma3gonen/episode-${ep}/voices/lines/${name}.wav`; fs.mkdirSync(`outputs/ma3gonen/episode-${ep}/voices/lines`, { recursive: true });
+  const f = r.map(([a, b], i) => `[0:a]atrim=${Math.max(0, a - 0.05)}:${b + 0.09},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,areverse,afade=t=in:d=0.04,areverse,apad=pad_dur=${i < r.length - 1 ? PAUSE - 0.14 : 0.02}[p${i}]`);
+  await x("ffmpeg", ["-y", "-loglevel", "error", "-i", `${V}/${F[k]}.wav`, "-filter_complex", `${f.join(";")};${r.map((_, i) => `[p${i}]`).join("")}concat=n=${r.length}:v=0:a=1`, out]);
+  return [n, (await x("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out])).stdout.trim()];
+});
+const parts = {}; for (const [n, [, ...r]] of Object.entries(L)) { const [ep, name] = n.split("/"); let x = 0; (parts[ep] ||= {})[name] = r.map(([a, b], i) => { const s = x, d = b + 0.09 - Math.max(0, a - 0.05); x += d + (i < r.length - 1 ? PAUSE - 0.14 : 0); return [+s.toFixed(3), +(s + d).toFixed(3)]; }); }
+for (const [ep, o] of Object.entries(parts)) { const f = `outputs/ma3gonen/episode-${ep}/voices/lines/parts.json`; fs.mkdirSync(f.replace("/parts.json", ""), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, 1)); }
+const res = []; await Promise.all([1, 2, 3, 4, 5, 6].map(async () => { while (jobs.length) res.push(await jobs.shift()()); }));
+console.log(res.sort().map(([n, d]) => `${n} ${Number(d).toFixed(2)}`).join("\n"));

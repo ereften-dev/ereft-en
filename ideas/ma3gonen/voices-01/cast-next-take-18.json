@@ -1,0 +1,80 @@
+{
+  "episode": "16-18",
+  "take": 18,
+  "model": "gemini-3.1-flash-tts-preview",
+  "maxRequests": 6,
+  "characters": {
+    "fanous": {
+      "voices": [
+        "Enceladus"
+      ],
+      "direction": "A Ramadan lantern who acts like a film star in a family comedy cartoon. Showy, grand, vain. Line 1 is mysterious and proud. Line 2 is heroic, then fussy about the camera. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "16-26",
+          "text": "النجم… بيعمل ظهور خاص."
+        },
+        {
+          "shot": "16-27",
+          "text": "خلاص… أنا هواجهه. بس صوّروني من اليمين."
+        }
+      ]
+    },
+    "sorsar": {
+      "voices": [
+        "Algenib"
+      ],
+      "direction": "A small cockroach who behaves like the calm villain of an old cowboy film, in a family comedy cartoon. Gravelly, slow, relaxed, amused. Line 1 lists things, unimpressed. Line 2 is quiet. Line 3 is mock sad. Line 4 is innocent. Line 5 is cheerful. Line 6 is a soft amused whisper. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "17-17",
+          "text": "رشّ… وبودرة… ومصيدة لزّاقة. كله جرّبوه."
+        },
+        {
+          "shot": "17-20",
+          "text": "كان عندهم… نيزك."
+        },
+        {
+          "shot": "17-23",
+          "text": "كانت بلاطة طيبة."
+        },
+        {
+          "shot": "17-24",
+          "text": "محدش سألني."
+        },
+        {
+          "shot": "17-26",
+          "text": "رايح فين؟ لسه هنفطر!"
+        },
+        {
+          "shot": "17-28",
+          "text": "بس أنا… شايفه."
+        }
+      ]
+    },
+    "bread": {
+      "voices": [
+        "Achird"
+      ],
+      "direction": "A round Egyptian baladi bread loaf in a family comedy cartoon: kind and very nervous. Line 1 is a resigned whisper. Line 2 is horrified. Line 3 is stammering flattery in a panic. Line 4 is exhausted relief. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "lines": [
+        {
+          "shot": "18-21",
+          "text": "يا ساتر… قالتها."
+        },
+        {
+          "shot": "18-25",
+          "text": "دي مش بترقص… دي بتعدّ!"
+        },
+        {
+          "shot": "18-28",
+          "text": "إنتي… إنتي أحسن حلة في المطبخ!"
+        },
+        {
+          "shot": "18-31",
+          "text": "الحمد لله… كنا هنبقى فتّة."
+        }
+      ]
+    }
+  }
+}
