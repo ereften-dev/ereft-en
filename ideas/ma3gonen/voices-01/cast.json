@@ -1,50 +1,34 @@
 {
   "episode": "16-18",
-  "take": 16,
+  "take": 17,
   "model": "gemini-3.1-flash-tts-preview",
-  "maxRequests": 9,
+  "maxRequests": 10,
   "characters": {
     "fan": {
       "voices": [
         "Achernar"
       ],
-      "direction": "An old desk fan in a family comedy cartoon: a breathy, nervous lady. The electricity goes out at night and she gets scared, like a playful spooky film. Line 1 slows down, confused. Line 2 is panicky. Lines 3 and 4 are whispered. Line 5 is an offended whisper. Line 6 is a trembling whisper. Line 7 is an urgent whisper. Line 8 is relieved and annoyed. Line 9 is overjoyed. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "An old desk fan in a family comedy cartoon: a breathy, nervous lady, in the dark after the electricity went out. Line 1 is a frightened whisper. Line 2 is suspicious. Line 3 is curious. Line 4 is urgent. Line 5 is dry teasing, not believing him. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "16-01",
-          "text": "أنا… بقف ليه؟"
+          "shot": "16-21",
+          "text": "هنا فين؟! كل حاجة سودا!"
         },
         {
-          "shot": "16-03",
-          "text": "يا ماما! أنا بخاف من الضلمة!"
+          "shot": "16-23",
+          "text": "يمكن الفاتورة؟ إنتوا دفعتوا الفاتورة؟"
         },
         {
-          "shot": "16-05",
-          "text": "إنت فين؟"
+          "shot": "16-25",
+          "text": "إنت مش بتطلع في رمضان بس؟"
         },
         {
-          "shot": "16-06",
-          "text": "إيه الصوت ده؟"
+          "shot": "16-28",
+          "text": "ده بيقرّب!"
         },
         {
-          "shot": "16-08",
-          "text": "هوا إيه؟! الهوا أنا… وأنا واقفة!"
-        },
-        {
-          "shot": "16-11",
-          "text": "بُصّوا… على الحيطة!"
-        },
-        {
-          "shot": "16-14",
-          "text": "روح اضربه! مش إنت السلاح السري؟"
-        },
-        {
-          "shot": "16-17",
-          "text": "إنتي؟!"
-        },
-        {
-          "shot": "16-18",
-          "text": "النور جه!"
+          "shot": "16-33",
+          "text": "آه… بالنهار."
         }
       ]
     },
@@ -52,51 +36,35 @@
       "voices": [
         "Fenrir"
       ],
-      "direction": "A cocky plastic slipper who talks like an action hero in a family comedy cartoon, but is a coward inside. Lines 1 to 5 are a playful spooky story in the dark: line 1 flat, line 2 brave, line 3 unsure, line 4 frightened, line 5 embarrassed. Lines 6 to 11 are a cowboy duel: lines 6, 7 and 8 are slow, low and very cool, line 9 is embarrassed, line 10 is shocked and panicking, line 11 is a hiding whisper. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "A cocky plastic slipper who talks like an action hero in a family comedy cartoon, but is a coward inside. Line 1 is a flat voice in the dark. Line 2 is proud of himself. Line 3 is dry and offended. Line 4 is suspicious. Line 5 is trying to save his pride. Lines 6 and 7 are from a cowboy duel: slow, low and very cool. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "16-02",
-          "text": "النور قطع."
+          "shot": "16-20",
+          "text": "أنا هنا."
         },
         {
-          "shot": "16-04",
-          "text": "اهدي… أنا معاكي."
+          "shot": "16-22",
+          "text": "ما أنا مش باين… دي موهبة."
         },
         {
-          "shot": "16-07",
-          "text": "ده… الهوا."
+          "shot": "16-24",
+          "text": "متبصّيليش. أنا شبشب."
         },
         {
-          "shot": "16-12",
-          "text": "ده وحش! وإيده طويلة!"
+          "shot": "16-30",
+          "text": "طب وإيه الإيد الطويلة دي؟"
         },
         {
-          "shot": "16-15",
-          "text": "السلاح السري… بيشتغل بالنهار بس."
+          "shot": "16-32",
+          "text": "على فكرة… أنا كنت لسه هاضربه."
         },
         {
-          "shot": "17-03",
-          "text": "أنا مبدوّرش على حد. أنا بنزل عليه."
+          "shot": "17-18",
+          "text": "بس مجرّبوش… مقاس أربعة وأربعين."
         },
         {
-          "shot": "17-05",
-          "text": "النهارده… آخر فطار."
-        },
-        {
-          "shot": "17-08",
-          "text": "والديناصورات… كان عندها شبشب؟"
-        },
-        {
-          "shot": "17-11",
-          "text": "دي كانت… تسخين."
-        },
-        {
-          "shot": "17-14",
-          "text": "بيطير؟! محدش قال لي إنه بيطير!"
-        },
-        {
-          "shot": "17-16",
-          "text": "قولولها… الشبشب مش موجود."
+          "shot": "17-21",
+          "text": "اعتبرني… النيزك."
         }
       ]
     },
@@ -104,23 +72,15 @@
       "voices": [
         "Enceladus"
       ],
-      "direction": "A Ramadan lantern who acts like a film star in a family comedy cartoon. Showy, grand, vain. Line 1 is mysterious, enjoying his entrance. Line 2 is grand. Line 3 is offended. Line 4 is small and hopeful. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "A Ramadan lantern who acts like a film star in a family comedy cartoon. Showy, grand, vain. Line 1 is mysterious and proud. Line 2 is heroic, then fussy about the camera. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "16-09",
-          "text": "حد قال… نور؟"
+          "shot": "16-26",
+          "text": "النجم… بيعمل ظهور خاص."
         },
         {
-          "shot": "16-10",
-          "text": "متخافوش… النجم وصل."
-        },
-        {
-          "shot": "16-13",
-          "text": "وحش؟! في المشهد بتاعي؟"
-        },
-        {
-          "shot": "16-19",
-          "text": "طب… ممكن تقطعوه تاني؟"
+          "shot": "16-27",
+          "text": "خلاص… أنا هواجهه. بس صوّروني من اليمين."
         }
       ]
     },
@@ -128,51 +88,43 @@
       "voices": [
         "Erinome"
       ],
-      "direction": "A gossipy Egyptian neighbour auntie: a brass coffee pot in a family comedy cartoon. Warm, nosy, fast. Line 1 is cheerful and innocent. Lines 2 to 5 comment on a cowboy duel: line 2 is a slow dramatic whisper, line 3 is thrilled, line 4 counts slowly, line 5 is amazed. Lines 6 to 11 are kitchen gossip: line 6 is cheerful, line 7 teasing, line 8 whispers a secret, line 9 quickly calms someone down, line 10 is innocent, line 11 is wicked. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "A gossipy Egyptian neighbour auntie: a brass coffee pot in a family comedy cartoon. Warm, nosy, fast. Line 1 is excited gossip. Line 2 is offended and proud. Lines 3 to 5 comment on a cowboy duel: line 3 changes her mind halfway, line 4 is shocked, line 5 is cheering. Lines 6 to 9 are kitchen gossip: line 6 is surprised, line 7 is slow and wicked, line 8 is delighted, line 9 is hurried. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "16-16",
-          "text": "مساء الخير… هو النور قاطع عندكم إنتوا كمان؟"
+          "shot": "16-29",
+          "text": "أيوه أنا! العمارة كلها ضلمة… وأم حسن بتصوّت من الدور التالت!"
         },
         {
-          "shot": "17-01",
-          "text": "المطبخ ده… مكانش بيكفّي الاتنين."
+          "shot": "16-31",
+          "text": "دي إيدي! بتاعة القهوة!"
         },
         {
-          "shot": "17-06",
-          "text": "يا نهار! حد يعمل فشار!"
+          "shot": "17-19",
+          "text": "أنا فلوسي على الشبشب… لأ استنى… على الصرصار!"
         },
         {
-          "shot": "17-09",
-          "text": "تلاتة… اتنين…"
+          "shot": "17-22",
+          "text": "ده ضرب البلاطة! البلاطة معملتش حاجة!"
         },
         {
-          "shot": "17-13",
-          "text": "يا نهار أبيض! ده بيطير!"
+          "shot": "17-25",
+          "text": "اجري يا بطل! اجري!"
         },
         {
-          "shot": "18-02",
-          "text": "صباح الفل! شكلك متضايقة."
+          "shot": "18-19",
+          "text": "كوارع؟! على الصبح كده؟"
         },
         {
-          "shot": "18-04",
-          "text": "طب مش هقولك… على اللي سمعته."
+          "shot": "18-23",
+          "text": "حلة… كهربا. بشاشة!"
         },
         {
-          "shot": "18-07",
-          "text": "سمعت إنهم جابوا… حلة كهربا."
+          "shot": "18-24",
+          "text": "الله! صفّارتها بترقص!"
         },
         {
-          "shot": "18-10",
-          "text": "استني! دي بتعمل رز بس!"
-        },
-        {
-          "shot": "18-12",
-          "text": "آه… وبتتكلم صيني."
-        },
-        {
-          "shot": "18-17",
-          "text": "طب أقولك على الميكروويف؟"
+          "shot": "18-27",
+          "text": "قول لها كلمة حلوة! بسرعة!"
         }
       ]
     },
@@ -180,27 +132,31 @@
       "voices": [
         "Algenib"
       ],
-      "direction": "A small cockroach who behaves like the calm villain of an old cowboy film, in a family comedy cartoon. Gravelly, slow, relaxed, amused, never in a hurry. Line 4 is bored. Line 5 is quiet and confident. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "A small cockroach who behaves like the calm villain of an old cowboy film, in a family comedy cartoon. Gravelly, slow, relaxed, amused. Line 1 lists things, unimpressed. Line 2 is quiet. Line 3 is mock sad. Line 4 is innocent. Line 5 is cheerful. Line 6 is a soft amused whisper. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "17-02",
-          "text": "سمعت إنك بتدوّر عليّا."
+          "shot": "17-17",
+          "text": "رشّ… وبودرة… ومصيدة لزّاقة. كله جرّبوه."
         },
         {
-          "shot": "17-04",
-          "text": "ناس كتير قالت كده… وأنا لسه بفطر هنا كل يوم."
+          "shot": "17-20",
+          "text": "كان عندهم… نيزك."
         },
         {
-          "shot": "17-07",
-          "text": "أنا عشت مع الديناصورات."
+          "shot": "17-23",
+          "text": "كانت بلاطة طيبة."
         },
         {
-          "shot": "17-10",
-          "text": "خلّصت؟"
+          "shot": "17-24",
+          "text": "محدش سألني."
         },
         {
-          "shot": "17-12",
-          "text": "طب دوري أنا."
+          "shot": "17-26",
+          "text": "رايح فين؟ لسه هنفطر!"
+        },
+        {
+          "shot": "17-28",
+          "text": "بس أنا… شايفه."
         }
       ]
     },
@@ -208,35 +164,27 @@
       "voices": [
         "Gacrux"
       ],
-      "direction": "An old pressure cooker in a family comedy cartoon: a proud mature Egyptian lady trying very hard to stay calm. Line 1 is forced calm through her teeth. Line 2 is stiff. Line 3 is suspicious. Line 4 is outraged. Line 5 is suddenly soft and hopeful. Line 6 is outraged again. Line 7 is one long relaxed sigh. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "An old pressure cooker in a family comedy cartoon: a proud mature Egyptian lady trying very hard to stay calm. Line 1 is forced patience. Line 2 is quiet and dangerous. Line 3 is relaxed and superior. Line 4 is outraged. Line 5 is proud and very pleased. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "18-01",
-          "text": "أنا هادية… أنا هادية جدًا."
+          "shot": "18-20",
+          "text": "الكوارع عايزة صبر… وأنا كلي صبر."
         },
         {
-          "shot": "18-03",
-          "text": "مش متضايقة. بطبخ كوارع."
+          "shot": "18-22",
+          "text": "قولي تاني كده؟"
         },
         {
-          "shot": "18-05",
-          "text": "سمعتي إيه؟"
+          "shot": "18-26",
+          "text": "الرز ده… لعب عيال."
         },
         {
-          "shot": "18-08",
-          "text": "كهربا؟! بعد عشرين سنة كوارع؟!"
+          "shot": "18-29",
+          "text": "أنا الحلة الوحيدة في المطبخ!"
         },
         {
-          "shot": "18-11",
-          "text": "رز بس؟"
-        },
-        {
-          "shot": "18-13",
-          "text": "صيني؟! وأنا اللي بصفّر لهم بالعربي!"
-        },
-        {
-          "shot": "18-16",
-          "text": "أنا هادية."
+          "shot": "18-30",
+          "text": "سمعتوا؟ زيّي… مفيش."
         }
       ]
     },
@@ -244,23 +192,23 @@
       "voices": [
         "Achird"
       ],
-      "direction": "A round Egyptian baladi bread loaf in a family comedy cartoon: kind and very nervous. He is afraid the pressure cooker will lose her temper. Line 1 is an urgent whisper. Lines 2 and 3 are panicking. Line 4 is one short desperate no. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "A round Egyptian baladi bread loaf in a family comedy cartoon: kind and very nervous. Line 1 is a resigned whisper. Line 2 is horrified. Line 3 is stammering flattery in a panic. Line 4 is exhausted relief. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "18-06",
-          "text": "متقوليلهاش! دي على آخرها!"
+          "shot": "18-21",
+          "text": "يا ساتر… قالتها."
         },
         {
-          "shot": "18-09",
-          "text": "هتفرقع! كله ينزل على الأرض!"
+          "shot": "18-25",
+          "text": "دي مش بترقص… دي بتعدّ!"
         },
         {
-          "shot": "18-14",
-          "text": "النار! حد يوطّي النار!"
+          "shot": "18-28",
+          "text": "إنتي… إنتي أحسن حلة في المطبخ!"
         },
         {
-          "shot": "18-18",
-          "text": "لأ!"
+          "shot": "18-31",
+          "text": "الحمد لله… كنا هنبقى فتّة."
         }
       ]
     },
@@ -268,15 +216,11 @@
       "voices": [
         "Despina"
       ],
-      "direction": "A busy Egyptian mother in her forties, heard from another room, in a family comedy cartoon. Line 1 is loud and startled, calling the family. Line 2 is delighted and loving, smelling the food. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
+      "direction": "A busy Egyptian mother in her forties, heard from another room, in a family comedy cartoon. She is annoyed, looking for something she lost. Natural Cairo Egyptian dialect, never formal Arabic. Every word is pronounced clearly, with real comic acting and a short pause between lines.",
       "lines": [
         {
-          "shot": "17-15",
-          "text": "صرصار! هاتوا الشبشب!"
-        },
-        {
-          "shot": "18-15",
-          "text": "الله! ريحتها تجنّن… محدش بيعملها زيّك."
+          "shot": "17-27",
+          "text": "فين الشبشب؟! كان هنا!"
         }
       ]
     }
