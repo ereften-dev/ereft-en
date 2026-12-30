@@ -1,14 +1,16 @@
 name: تهييس دوت كوم — Comedy Page Factory
 
 on:
-  # 4 posts a day, 2 pictures + 2 reels (owner 2026-12-29: 4 good ones instead of 10), new look since 2026-12-30.
+  # 6 posts a day, 3 pictures + 3 reels (owner 2026-12-30: "6 في اليوم"), new look since 2026-12-30.
   # Each post goes up as a story at the same time (storyDelayMinutes in postiz-routing.json).
-  # Times in UTC; Cairo (UTC+2 in winter): 12:05, 15:35, 19:05, 21:35. The formats go in turn (ORDER in scripts/run-tahyees-memes.mjs).
+  # Times in UTC; Cairo (UTC+2 in winter): 10:05, 12:35, 15:05, 17:35, 20:05, 22:05. The formats go in turn (ORDER in scripts/run-tahyees-memes.mjs).
   schedule:
-    - cron: "5 10 * * *"
-    - cron: "35 13 * * *"
-    - cron: "5 17 * * *"
-    - cron: "35 19 * * *"
+    - cron: "5 8 * * *"
+    - cron: "35 10 * * *"
+    - cron: "5 13 * * *"
+    - cron: "35 15 * * *"
+    - cron: "5 18 * * *"
+    - cron: "5 20 * * *"
   workflow_dispatch:
     inputs:
       type:

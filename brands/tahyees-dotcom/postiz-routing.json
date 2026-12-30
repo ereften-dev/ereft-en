@@ -41,13 +41,13 @@
       "postizIntegration": "facebook"
     }
   },
-  "_limitsNote": "Owner 2026-12-29: 4 a day (2 pictures + 2 reels) instead of 10, at least 60 minutes apart. maxPerDay counts the Cairo day; maxPer24h 5 is only a safety net, because GitHub starts runs a little early or late. Facebook blocked the Ereft En page on 2026-12-07 after 26 posts and stories in one day: any Facebook error still stops it for 24h.",
+  "_limitsNote": "Owner 2026-12-30: 6 a day (3 pictures + 3 reels), at least 60 minutes apart. maxPerDay counts the Cairo day; maxPer24h 7 is only a safety net, because GitHub starts runs a little early or late. Facebook blocked the Ereft En page on 2026-12-07 after 26 posts and stories in one day: any Facebook error still stops it for 24h.",
   "lateMaxWaitMinutes": 60,
   "facebook": {
     "disabled": false,
     "startHourCairo": 9,
-    "maxPerDay": 4,
-    "maxPer24h": 5,
+    "maxPerDay": 6,
+    "maxPer24h": 7,
     "minGapMinutes": 60,
     "errorCooldownMinutes": 1440,
     "disableStories": false

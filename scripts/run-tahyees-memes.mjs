@@ -17,7 +17,7 @@ import { fetchIdeas } from "./lib/comedy-ideas.mjs";
 import { chatSounds, reactionSounds } from "./lib/meme-sounds.mjs";
 import { fixLetters } from "./select-and-script.mjs";
 
-/** Pictures and reels take turns; with 4 posts a day the whole list comes back every 2 days. */
+/** Pictures and reels take turns; with 6 posts a day the whole list comes back 3 times in 4 days. */
 export const ORDER = ["news", "chat", "meme", "reaction", "price", "chat", "meme", "reaction"];
 const NAMES = { news: "خبر وكومنت", price: "سعر النهارده", meme: "ميم", chat: "ريل شات", reaction: "ريل مواقف" };
 const isReel = (type) => type === "chat" || type === "reaction";
