@@ -1,6 +1,6 @@
 // Cuts the long recordings of episodes 16 to 18 (take 16, 2026-12-30) into lines; times read from the loudness. Run from the repo root.
 import { execFile } from "node:child_process"; import fs from "node:fs"; import { promisify } from "node:util";
-const x = promisify(execFile), V = "outputs/ma3gonen/voices-ep16-18/take-16", F = {"k":"kanaka-Erinome","f":"fan-Achernar","s":"shibshib-Fenrir","n":"fanous-Enceladus","h":"halla-Gacrux","c":"sorsar-Algenib","m":"mama-Despina","b":"bread-Achird"}; for (const k of Object.keys(F)) F[k + "2"] = "../take-17/" + F[k]; // k2, f2...: the extra lines of the longer cut
+const x = promisify(execFile), V = "outputs/ma3gonen/voices-ep16-18/take-16", F = {"k":"kanaka-Erinome","f":"fan-Achernar","s":"shibshib-Fenrir","n":"fanous-Enceladus","h":"halla-Gacrux","c":"sorsar-Algenib","m":"mama-Despina","b":"bread-Achird"}; for (const k of Object.keys(F)) { F[k + "2"] = "../take-17/" + F[k]; F[k + "3"] = "../take-18/" + F[k]; } // k2, f2...: the extra lines of the longer cut
 const L = {
   "16/01-fan": ["f", [0.3, 0.76], [1.14, 2.04]],
   "16/03-fan": ["f", [3.16, 5.6]],
@@ -83,6 +83,19 @@ const L = {
   "18/29-halla": ["h2", [16.48, 19.06]],
   "18/30-halla": ["h2", [21.86, 22.32], [22.8, 24.66]],
   "17/27-mama": ["m2", [0.3, 1.84]],
+  // take 18
+  "16/26-fanous": ["n3", [0.3, 1.22], [1.78, 4.22]],
+  "16/27-fanous": ["n3", [5.36, 5.94], [6.54, 7.18], [8.08, 9.2]],
+  "17/17-sorsar": ["c3", [0.3, 2.4], [3.14, 4.68], [5.78, 7.12]],
+  "17/20-sorsar": ["c3", [8.06, 9.1], [10.12, 10.82]],
+  "17/23-sorsar": ["c3", [12.48, 14.22]],
+  "17/24-sorsar": ["c3", [15.44, 16.76]],
+  "17/26-sorsar": ["c3", [17.74, 18.58], [19.16, 20.3]],
+  "17/28-sorsar": ["c3", [21.28, 21.86], [22.64, 23.2]],
+  "18/21-bread": ["b3", [0.24, 1.12], [1.46, 1.9]],
+  "18/25-bread": ["b3", [2.54, 3.52], [3.76, 4.48]],
+  "18/28-bread": ["b3", [5.12, 5.38], [5.72, 7.74]],
+  "18/31-bread": ["b3", [8.4, 9.6], [10.18, 11.18]],
 };
 const PAUSE = 0.26; // silence kept between the parts of one line
 for (const n of Object.keys(L)) if (!fs.existsSync(`${V}/${F[L[n][0]]}.wav`)) { console.log("not recorded yet", n); delete L[n]; }
